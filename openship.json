@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openship.io/openship.schema.json",
+  "framework": "nextjs",
+  "packageManager": "npm",
+  "composePath": "docker-compose.yml",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "startCommand": "node server.js",
+  "port": 3040,
+  "runtime": "docker",
+  "buildImage": "node:22-alpine"
+}
