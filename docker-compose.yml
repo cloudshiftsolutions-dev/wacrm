@@ -24,6 +24,8 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       META_APP_SECRET: ${META_APP_SECRET}
       AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET:-}
+      # Genesis API (orders, catalogue, chats). Empty = its screens say "not connected".
+      GENESIS_API_URL: ${GENESIS_API_URL:-}
       TRUSTED_CLIENT_IP_HEADER: ${TRUSTED_CLIENT_IP_HEADER:-x-forwarded-for}
     ports:
       - "${APP_PORT:-3040}:3040"
