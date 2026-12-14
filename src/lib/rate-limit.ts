@@ -210,6 +210,9 @@ export const RATE_LIMITS = {
   whatsappAdmin: { limit: 30, windowMs: 60_000 },
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },
+  /** Sign-in attempts to Genesis, per CRM user. Genesis also locks an
+   *  email after repeated failures; this bounds trying many emails. */
+  genesisLogin: { limit: 10, windowMs: 60_000 },
   automationTrigger: { limit: 30, windowMs: 60_000 },
 } as const;
 

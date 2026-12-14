@@ -195,6 +195,8 @@ Key pages:
 - [Rotating the encryption key](./docs/encryption-key-rotation.md) —
   add a newer key with `ENCRYPTION_KEYS`, re-encrypt stored secrets
   with `npm run secrets:reencrypt`, then retire the old key
+- [Genesis screens](./docs/genesis.md) — orders, paused chats and catalogue
+  from the Genesis sales agent; set `GENESIS_API_URL` to turn them on
 - [Auth emails](./docs/auth-emails.md) — what Supabase must allow so
   confirmation and password-reset links come back to *your* domain
   instead of `localhost:3000`, and how `/auth/callback` handles them
