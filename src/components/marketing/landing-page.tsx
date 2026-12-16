@@ -1,45 +1,64 @@
 import Link from 'next/link';
+import { Bot, CreditCard, Hand, Languages, Package, Smartphone } from 'lucide-react';
 import { BrandMark } from '@/components/brand-mark';
 
 import { AgentChat } from './agent-chat';
+import { AgentShareCard, HandoverCard, OrdersCard, OrdersScreen, PaidToast, TodayCard } from './feature-cards';
 import { BroadcastScreen, InboxScreen, PipelineScreen } from './product-screens';
 import { RoiCalculator } from './roi-calculator';
 import { ScreenSwitcher } from './screen-switcher';
 import { BRAND } from '@/lib/brand';
 import './marketing.css';
 
-/** What the agent does in one chat, in the order a customer meets it. */
-const SALE = [
-  ['Answers in their language', 'Tamil, Tanglish or English, the way the customer wrote.'],
-  ['Builds the cart', 'Prices and stock come from your catalogue, never a guess.'],
-  ['Takes the address', 'Checks the pincode is one you deliver to.'],
-  ['Sends the payment link', 'Razorpay in the chat. Paid only when Razorpay says so.'],
+/** Real capabilities, set under the hero where a template would put invented stats. */
+const FACTS = [
+  { icon: Languages, label: 'Tamil, Tanglish and English' },
+  { icon: CreditCard, label: 'Razorpay links in the chat' },
+  { icon: Smartphone, label: 'Your own WhatsApp number' },
 ] as const;
 
-const GATEWAY = [
-  ['No templates to approve', 'Message any customer, any time, in plain text.'],
-  ['Your own number', 'Linked like WhatsApp Web. Customers keep the chat they know.'],
-  ['Staff take over', 'Hand any chat to a person, and back to the agent.'],
-  ['One off switch', 'Pause the agent for the whole shop in a click.'],
+const PILLARS = [
+  { icon: Bot, title: 'Sells in the chat', line: 'Answers, builds the cart and takes the address.' },
+  { icon: Hand, title: 'Hands over to staff', line: 'Any chat moves to a person in one tap.' },
+  { icon: Package, title: 'Tracks every order', line: 'Payment, packing and dispatch in one list.' },
+] as const;
+
+const ROWS = [
+  {
+    id: 'agent',
+    title: 'It sells while you sleep',
+    line: 'Prices and stock come from your catalogue. Paid only when Razorpay says so.',
+    card: <AgentShareCard />,
+  },
+  {
+    id: 'handover',
+    title: 'Your team steps in when it matters',
+    line: 'Complaints and odd requests go to a person, with the whole chat in view.',
+    card: <HandoverCard />,
+  },
+  {
+    id: 'orders',
+    title: 'Orders, payments and dispatch together',
+    line: 'Every chat that ends in a sale lands in one order list.',
+    card: <OrdersCard />,
+  },
 ] as const;
 
 const QUESTIONS = [
   [
     'Is this the official WhatsApp Business API?',
-    'No. Your number is linked as a device, like WhatsApp Web, so there is no template approval. Keep broadcasts to people who know you: WhatsApp limits numbers that spam.',
+    'No. Your number is linked as a device, like WhatsApp Web, so there are no templates to approve. Keep broadcasts to people who know you: WhatsApp limits numbers that spam.',
   ],
   [
     'Can the AI quote a wrong price?',
-    'It reads prices, sizes and stock from your catalogue in each reply, and totals come from checkout.',
+    'It reads prices, sizes and stock from your catalogue in every reply, and totals come from checkout.',
   ],
   [
     'What happens when a customer complains?',
     'The agent hands the chat to your team and tells the customer a person will reply.',
   ],
-  [
-    'Who sees the conversations?',
-    'Your team, in one inbox with roles: owner, admin, agent and viewer.',
-  ],
+  ['Can I switch the agent off?', 'Yes, for one chat or for the whole shop, in one click.'],
+  ['Who sees the conversations?', 'Your team, in one inbox with roles: owner, admin, agent and viewer.'],
 ] as const;
 
 function Brand() {
@@ -62,8 +81,8 @@ export function LandingPage() {
         <div className="lp-container">
           <Brand />
           <nav aria-label="Page" className="lp-nav-links">
-            <a href="#sale" className="lp-link">
-              How it sells
+            <a href="#features" className="lp-link">
+              Features
             </a>
             <a href="#roi" className="lp-link">
               Your return
@@ -84,7 +103,7 @@ export function LandingPage() {
       </header>
 
       <main id="main">
-        <section className="lp-hero">
+        <section className="lp-hero lp-hero-v3">
           <div className="lp-container lp-hero-grid">
             <div className="lp-hero-copy">
               <h1>Your WhatsApp shop never closes.</h1>
@@ -97,41 +116,77 @@ export function LandingPage() {
                   Work out your return
                 </a>
               </div>
+              <ul className="lp-facts-v3">
+                {FACTS.map(({ icon: Icon, label }) => (
+                  <li key={label}>
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <AgentChat />
+            <div className="lp-stage lp-hero-stage">
+              <AgentChat />
+              <TodayCard className="lp-float lp-float-a" />
+              <PaidToast className="lp-float lp-float-b" />
+            </div>
           </div>
         </section>
 
-        <section id="sale" className="lp-section-s" aria-labelledby="lp-sale">
+        <section id="features" className="lp-section" aria-labelledby="lp-app">
           <div className="lp-container">
-            <div className="lp-head">
-              <h2 id="lp-sale">One chat, from hello to paid</h2>
+            <div className="lp-head lp-head-center">
+              <h2 id="lp-app">The agent and your team, in one app</h2>
+              <p className="lp-lead">Chats, orders, deals and broadcasts, from one WhatsApp number.</p>
             </div>
-            <ol className="lp-steps lp-sale">
-              {SALE.map(([title, line]) => (
-                <li key={title} className="lp-step">
-                  <h3>{title}</h3>
+            <div className="lp-stage lp-app-stage">
+              <ScreenSwitcher
+                label="App screens"
+                tabs={[
+                  { id: 'inbox', label: 'Inbox', panel: <InboxScreen className="lp-screen-wide" /> },
+                  { id: 'orders', label: 'Orders', panel: <OrdersScreen className="lp-screen-wide" /> },
+                  { id: 'pipeline', label: 'Pipeline', panel: <PipelineScreen className="lp-screen-wide" /> },
+                  { id: 'broadcasts', label: 'Broadcasts', panel: <BroadcastScreen className="lp-screen-wide" /> },
+                ]}
+              />
+            </div>
+            <ul className="lp-pillars">
+              {PILLARS.map(({ icon: Icon, title, line }) => (
+                <li key={title}>
+                  <h3>
+                    <Icon size={20} aria-hidden="true" />
+                    {title}
+                  </h3>
                   <p>{line}</p>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
         </section>
 
-        <section className="lp-section" aria-labelledby="lp-team">
-          <div className="lp-container">
-            <div className="lp-head lp-head-split">
-              <h2 id="lp-team">Your team sees every chat</h2>
-              <p className="lp-lead">Step in, track the deal or message everyone who ordered last month.</p>
+        {ROWS.map((row, i) => (
+          <section key={row.id} className="lp-section-s" aria-labelledby={`lp-row-${row.id}`}>
+            <div className={`lp-container lp-feature${i % 2 ? ' lp-feature-flip' : ''}`}>
+              <div className="lp-feature-copy">
+                <h2 id={`lp-row-${row.id}`}>{row.title}</h2>
+                <p className="lp-lead">{row.line}</p>
+                <Link href="/signup" className="lp-btn lp-btn-outline lp-btn-sm">
+                  Create account
+                </Link>
+              </div>
+              <div className="lp-stage lp-feature-stage">{row.card}</div>
             </div>
-            <ScreenSwitcher
-              label="Product screens"
-              tabs={[
-                { id: 'inbox', label: 'Inbox', panel: <InboxScreen className="lp-screen-wide" /> },
-                { id: 'pipeline', label: 'Pipeline', panel: <PipelineScreen className="lp-screen-wide" /> },
-                { id: 'broadcasts', label: 'Broadcasts', panel: <BroadcastScreen className="lp-screen-wide" /> },
-              ]}
-            />
+          </section>
+        ))}
+
+        <section className="lp-section-s" aria-labelledby="lp-strip">
+          <div className="lp-container">
+            <div className="lp-strip">
+              <h2 id="lp-strip">See what it is worth for your shop.</h2>
+              <a href="#roi" className="lp-btn lp-btn-outline lp-btn-sm">
+                Work it out
+              </a>
+            </div>
           </div>
         </section>
 
@@ -145,67 +200,84 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="lp-section" aria-labelledby="lp-gateway">
-          <div className="lp-container lp-rows-grid">
-            <h2 id="lp-gateway">Runs on the number you have</h2>
-            <dl className="lp-rows">
-              {GATEWAY.map(([title, line]) => (
-                <div key={title} className="lp-row">
-                  <dt>{title}</dt>
-                  <dd>{line}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section id="questions" className="lp-section-s" aria-labelledby="lp-faq">
-          <div className="lp-container lp-rows-grid">
-            <h2 id="lp-faq">Questions</h2>
-            <div className="lp-faq">
-              {QUESTIONS.map(([q, a]) => (
-                <details key={q} className="lp-faq-item">
-                  <summary>{q}</summary>
-                  <p>{a}</p>
-                </details>
-              ))}
+        <section id="questions" className="lp-section" aria-labelledby="lp-faq">
+          <div className="lp-container">
+            <div className="lp-head">
+              <h2 id="lp-faq">Questions, answered</h2>
+            </div>
+            <div className="lp-faq-grid">
+              <aside className="lp-ask">
+                <p className="lp-ask-title">Try it on your own number.</p>
+                <p className="lp-ask-line">Link it like WhatsApp Web and watch the first chat come in.</p>
+                <Link href="/signup" className="lp-btn lp-btn-primary">
+                  Create account
+                </Link>
+              </aside>
+              <div className="lp-faq">
+                {QUESTIONS.map(([q, a]) => (
+                  <details key={q} className="lp-faq-item">
+                    <summary>{q}</summary>
+                    <p>{a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="lp-band lp-close" aria-labelledby="lp-close">
+        <section className="lp-section-s lp-finale" aria-labelledby="lp-close">
           <div className="lp-container">
-            <h2 id="lp-close">Open for orders tonight.</h2>
-            <Link href="/signup" className="lp-btn lp-btn-primary">
-              Create account
-            </Link>
+            <div className="lp-head lp-head-center">
+              <h2 id="lp-close">Open for orders tonight.</h2>
+              <div className="lp-actions">
+                <Link href="/signup" className="lp-btn lp-btn-primary">
+                  Create account
+                </Link>
+                <Link href="/login" className="lp-btn lp-btn-outline">
+                  Sign in
+                </Link>
+              </div>
+            </div>
+            <div className="lp-stage lp-finale-stage">
+              <OrdersScreen className="lp-finale-screen" />
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="lp-footer">
+      <footer className="lp-footer lp-footer-v3">
         <div className="lp-container">
-          <span className="lp-wordmark" aria-hidden="true">
-            {BRAND}
-          </span>
+          <div className="lp-footer-cols">
+            <div className="lp-footer-brand">
+              <Brand />
+              <p>An AI sales agent and team inbox for WhatsApp shops.</p>
+            </div>
+            <nav aria-label="Product" className="lp-footer-col">
+              <p>Product</p>
+              <a href="#features" className="lp-link">
+                Features
+              </a>
+              <a href="#roi" className="lp-link">
+                Your return
+              </a>
+              <a href="#questions" className="lp-link">
+                Questions
+              </a>
+            </nav>
+            <nav aria-label="Account links" className="lp-footer-col">
+              <p>Account</p>
+              <Link href="/login" className="lp-link">
+                Sign in
+              </Link>
+              <Link href="/signup" className="lp-link">
+                Create account
+              </Link>
+              <Link href="/forgot-password" className="lp-link">
+                Reset password
+              </Link>
+            </nav>
+          </div>
           <div className="lp-footer-row">
-            <ul className="lp-footer-links">
-              <li>
-                <Link href="/login" className="lp-link">
-                  Sign in
-                </Link>
-              </li>
-              <li>
-                <Link href="/signup" className="lp-link">
-                  Create account
-                </Link>
-              </li>
-              <li>
-                <Link href="/forgot-password" className="lp-link">
-                  Reset password
-                </Link>
-              </li>
-            </ul>
             <span>
               © {new Date().getFullYear()} {BRAND}
             </span>
