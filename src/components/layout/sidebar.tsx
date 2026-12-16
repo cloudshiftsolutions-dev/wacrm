@@ -15,6 +15,8 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   Radio,
   Settings,
   Shield,
@@ -142,6 +144,9 @@ interface SidebarProps {
   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
   open?: boolean;
   onClose?: () => void;
+  /** Desktop only: shrink to an icon rail. The mobile drawer ignores it. */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
   /** Unread conversations, counted once by the shell (see BottomNav). */
   totalUnread?: number;
   /** Unread notifications, counted once by the shell (see Header). */
@@ -153,6 +158,8 @@ import { useTranslations } from "next-intl";
 export function Sidebar({
   open = false,
   onClose,
+  collapsed = false,
+  onToggleCollapsed,
   totalUnread = 0,
   unreadNotifications = 0,
 }: SidebarProps) {
@@ -167,6 +174,10 @@ export function Sidebar({
   // name diverges and the strip becomes meaningful — that's the signal
   // we gate on. Wait for the profile fetch to settle first, otherwise
   // the strip flashes in once the row resolves (a layout jump).
+  // Classes that only apply to the desktop rail, so the mobile drawer
+  // always shows the full sidebar whatever was saved.
+  const hideOnRail = collapsed ? "lg:hidden" : "";
+
   const showAccountStrip =
     !profileLoading &&
     !!account?.name &&
@@ -216,25 +227,45 @@ export function Sidebar({
       <aside
         className={cn(
           // Mobile: fixed drawer that slides in from the left.
-          "fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-sidebar-border bg-sidebar",
+          "theme-ink fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-sidebar-border bg-sidebar",
           "transition-transform duration-200 ease-out will-change-transform",
           open ? "translate-x-0" : "-translate-x-full",
           // Desktop: static, always visible — reset all the mobile framing.
-          "lg:static lg:z-0 lg:w-64 lg:translate-x-0 lg:transition-none",
+          "lg:static lg:z-0 lg:translate-x-0 lg:transition-[width]",
+          collapsed ? "lg:w-16" : "lg:w-64",
         )}
         aria-label={t("primaryNav")}
       >
         {/* Logo row. On mobile we put a close button here; on desktop the
             close button is hidden since the sidebar is always-visible. */}
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-5">
-          <Link href="/dashboard" className="flex items-center gap-2">
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center justify-between gap-2 px-5",
+            collapsed && "lg:justify-center lg:px-0",
+          )}
+        >
+          <Link href="/dashboard" className={cn("flex min-w-0 items-center gap-2", hideOnRail)}>
             <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground shadow-sm">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">
               {t("title")}
             </span>
           </Link>
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            aria-label={collapsed ? t("expandMenu") : t("collapseMenu")}
+            aria-expanded={!collapsed}
+            title={collapsed ? t("expandMenu") : t("collapseMenu")}
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:flex"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-5 w-5" />
+            ) : (
+              <PanelLeftClose className="h-5 w-5" />
+            )}
+          </button>
           <button
             type="button"
             onClick={onClose}
@@ -246,12 +277,21 @@ export function Sidebar({
         </div>
 
         {/* Main navigation, in labelled groups */}
-        <nav className="flex-1 overflow-y-auto px-3 pb-4">
-          {navGroups.map((group) => (
+        <nav className={cn("flex-1 overflow-y-auto px-3 pb-4", collapsed && "lg:px-2")}>
+          {navGroups.map((group, index) => (
             <div key={group.labelKey} className="mt-4 first:mt-2">
-              <p className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
+              <p
+                className={cn(
+                  "px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80",
+                  hideOnRail,
+                )}
+              >
                 {t(group.labelKey as string)}
               </p>
+              {/* On the rail a thin rule stands in for the group name. */}
+              {collapsed && index > 0 ? (
+                <div className="mx-2 mb-2 hidden border-t border-sidebar-border lg:block" />
+              ) : null}
               <ul className="flex flex-col gap-0.5">
                 {group.items.map((item) => {
                   const isActive = isActivePath(pathname, item);
@@ -261,25 +301,39 @@ export function Sidebar({
                   // marking notifications read.
                   const showNotificationBadge =
                     item.href === "/notifications" && unreadNotifications > 0;
+                  const label = t(item.labelKey as string);
+                  const showRailDot =
+                    collapsed && (showUnreadCount || showNotificationBadge);
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
+                        // The label is hidden on the rail, so name the link
+                        // and give it a hover hint.
+                        aria-label={collapsed ? label : undefined}
+                        title={collapsed ? label : undefined}
                         className={cn(
                           // Taller on mobile so fingers can hit the row reliably (≥44px).
-                          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                          "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                          collapsed && "lg:justify-center lg:px-0",
                           isActive
                             ? "bg-sidebar-accent text-sidebar-accent-foreground"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
                         <item.icon className="h-4 w-4 shrink-0" />
-                        <span className="flex-1 truncate">{t(item.labelKey as string)}</span>
+                        <span className={cn("flex-1 truncate", hideOnRail)}>{label}</span>
+                        {showRailDot ? (
+                          <span
+                            aria-hidden
+                            className="absolute right-3 top-1.5 hidden h-2 w-2 rounded-full bg-primary ring-2 ring-sidebar lg:block"
+                          />
+                        ) : null}
                         {item.beta && (
                           <span
                             aria-label={t("beta")}
-                            className="rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-status-warning"
+                            className={cn("rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-status-warning", hideOnRail)}
                           >
                             {t("beta")}
                           </span>
@@ -287,7 +341,7 @@ export function Sidebar({
                         {showUnreadCount && (
                           <span
                             aria-label={t("unreadConversations", { count: totalUnread })}
-                            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground"
+                            className={cn("flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground", hideOnRail)}
                           >
                             {totalUnread > 99 ? "99+" : totalUnread}
                           </span>
@@ -295,7 +349,7 @@ export function Sidebar({
                         {showNotificationBadge && (
                           <span
                             aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-semibold text-foreground"
+                            className={cn("flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-semibold text-foreground", hideOnRail)}
                           >
                             {unreadNotifications > 9 ? "9+" : unreadNotifications}
                           </span>
@@ -310,7 +364,7 @@ export function Sidebar({
         </nav>
 
         {/* User section */}
-        <div className="shrink-0 border-t border-sidebar-border p-3">
+        <div className={cn("shrink-0 border-t border-sidebar-border p-3", collapsed && "lg:px-2")}>
           {/* Account name display — surfaced only when the account
               name differs from the user's own name (see
               `showAccountStrip`). For a default solo account the two
@@ -318,7 +372,7 @@ export function Sidebar({
               below; for renamed or shared accounts it tells the user
               which account they're acting in. */}
           {showAccountStrip && account?.name ? (
-            <div className="mb-2 flex items-center gap-2 px-3 text-xs text-muted-foreground">
+            <div className={cn("mb-2 flex items-center gap-2 px-3 text-xs text-muted-foreground", hideOnRail)}>
               <UsersRound className="size-3.5 shrink-0" />
               {/* `title=` exposes the full name on hover when it
                   gets truncated (long account names + narrow
@@ -347,7 +401,13 @@ export function Sidebar({
             </div>
           ) : null}
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60">
+            <DropdownMenuTrigger
+              title={collapsed ? (profile?.full_name ?? profile?.email ?? undefined) : undefined}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60",
+                collapsed && "lg:justify-center lg:px-0",
+              )}
+            >
               <Avatar className="size-8 shrink-0">
                 {profile?.avatar_url ? (
                   <AvatarImage
@@ -361,7 +421,7 @@ export function Sidebar({
                     "U"}
                 </AvatarFallback>
               </Avatar>
-              <div className="min-w-0 flex-1">
+              <div className={cn("min-w-0 flex-1", hideOnRail)}>
                 <p className="truncate text-sm font-medium text-foreground">
                   {profile?.full_name ?? t("defaultUser")}
                 </p>
@@ -371,7 +431,7 @@ export function Sidebar({
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              align="end"
+              align={collapsed ? "start" : "end"}
               side="top"
               sideOffset={6}
               className="min-w-56 bg-popover text-popover-foreground ring-border"

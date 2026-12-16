@@ -106,32 +106,32 @@
 /* Clean cool neutrals with a fresh green accent (Genesis look). */
 :root,
 html[data-mode="dark"] {
-  --background: #0b0d0c;
-  --foreground: #eef1ef;
-  --card: #141716;
-  --card-2: #1a1e1c;
-  --card-foreground: #eef1ef;
-  --popover: #161a18;
-  --popover-foreground: #eef1ef;
-  --secondary: #1a1e1c;
-  --secondary-foreground: #eef1ef;
-  --muted: #1a1e1c;
-  --muted-foreground: #8b938e;
-  --accent: #212623;
-  --accent-foreground: #eef1ef;
+  --background: #0a0a0a;
+  --foreground: #f4f4f4;
+  --card: #161616;
+  --card-2: #1e1e1e;
+  --card-foreground: #f4f4f4;
+  --popover: #1a1a1a;
+  --popover-foreground: #f4f4f4;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #f4f4f4;
+  --muted: #1e1e1e;
+  --muted-foreground: #8f8f8f;
+  --accent: #262626;
+  --accent-foreground: #f4f4f4;
   --destructive: #f0705f;
-  --border: #232826;
-  --input: #2d3330;
-  --chart-2: #1d3a2a;
+  --border: #262626;
+  --input: #303030;
+  --chart-2: #3a4414;
   --chart-3: #60a5fa;
   --chart-4: #fbbf24;
-  --chart-5: #2d3330;
-  --radius: 0.875rem;
-  --sidebar: #0f1211;
-  --sidebar-foreground: #eef1ef;
+  --chart-5: #303030;
+  --radius: 1rem;
+  --sidebar: #0f0f0f;
+  --sidebar-foreground: #f4f4f4;
   --sidebar-accent: #15281e;
   --sidebar-accent-foreground: #4ade80;
-  --sidebar-border: #1f2422;
+  --sidebar-border: #222222;
   --status-good: #4ade80;
   --status-warning: #fbbf24;
   --status-serious: #f0705f;
@@ -143,41 +143,41 @@ html[data-mode="dark"] {
   --info-soft: #152238;
   --plum: #b794f6;
   --plum-soft: #241b36;
-  --chat-bg: #0f1211;
-  --bubble-in: #1a1e1c;
-  --bubble-out: #143322;
+  --chat-bg: #0f0f0f;
+  --bubble-in: #1e1e1e;
+  --bubble-out: #2b3311;
   --bubble-agent: #18213a;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --ink-btn: #eef1ef;
+  --ink-btn: #f4f4f4;
 }
 
 html[data-mode="light"] {
-  --background: #f3f4f3;
-  --foreground: #111412;
+  --background: #efefef;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-2: #f6f7f6;
-  --card-foreground: #111412;
+  --card-2: #f6f6f6;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #111412;
-  --secondary: #f1f2f1;
-  --secondary-foreground: #111412;
-  --muted: #f1f2f1;
-  --muted-foreground: #6b716d;
-  --accent: #eceeec;
-  --accent-foreground: #111412;
+  --popover-foreground: #111111;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #111111;
+  --muted: #f2f2f2;
+  --muted-foreground: #6b6b6b;
+  --accent: #ececec;
+  --accent-foreground: #111111;
   --destructive: #d43c2f;
-  --border: #e7e9e7;
-  --input: #dfe2df;
-  --chart-2: #cfeadb;
+  --border: #e6e6e6;
+  --input: #dedede;
+  --chart-2: #e6f6a6;
   --chart-3: #3b82f6;
   --chart-4: #f59e0b;
-  --chart-5: #dfe2df;
-  --radius: 0.875rem;
+  --chart-5: #dedede;
+  --radius: 1rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111412;
+  --sidebar-foreground: #111111;
   --sidebar-accent: #e8f5ee;
   --sidebar-accent-foreground: #138a4b;
-  --sidebar-border: #e7e9e7;
+  --sidebar-border: #e6e6e6;
   --status-good: #138a4b;
   --status-warning: #b26b00;
   --status-serious: #d43c2f;
@@ -189,19 +189,77 @@ html[data-mode="light"] {
   --info-soft: #e8efff;
   --plum: #7c3aed;
   --plum-soft: #f1eafe;
-  --chat-bg: #eef1ef;
+  --chat-bg: #f2f2f2;
   --bubble-in: #ffffff;
-  --bubble-out: #dcf3e5;
+  --bubble-out: #eefbc0;
   --bubble-agent: #eaf0ff;
   --shadow-card: 0 1px 2px rgba(17, 20, 18, 0.04), 0 1px 1px rgba(17, 20, 18, 0.02);
-  --ink-btn: #232825;
+  --ink-btn: #111111;
 }
 
 /* ---- ACCENT: primary color ---- */
 
-/* Forest — the Genesis green, and the default. Deeper in light mode,
- * brighter in dark mode so it keeps contrast on both grounds. */
+/* Lime: electric lime on black and white, and the default.
+ * Lime is a fill colour (buttons, pills, highlights) with black text on
+ * it. It is too pale to read as text on white, so light mode adds
+ * --primary-ink, a deep olive used wherever "primary" is a text colour. */
 :root,
+html[data-theme="lime"] {
+  --primary: #d6f84c;
+  --primary-foreground: #0d0d0d;
+  --primary-hover: #c8ec32;
+  --primary-soft: rgb(214 248 76 / 0.28);
+  --primary-soft-2: rgb(214 248 76 / 0.45);
+  --primary-ink: #4a6400;
+  --ring: #9dc21a;
+  --chart-1: #a9cf1f;
+  --sidebar-primary: #d6f84c;
+  --sidebar-primary-foreground: #0d0d0d;
+  --sidebar-ring: #d6f84c;
+  --sidebar-accent: #d6f84c;
+  --sidebar-accent-foreground: #0d0d0d;
+}
+
+:root:not([data-mode="light"]):not([data-theme]),
+html[data-theme="lime"]:not([data-mode="light"]) {
+  --primary-soft: rgb(214 248 76 / 0.14);
+  --primary-soft-2: rgb(214 248 76 / 0.24);
+  --primary-ink: #d6f84c;
+  --ring: #d6f84c;
+  --chart-1: #d6f84c;
+}
+
+/* In light mode, text set in "primary" uses the readable olive. */
+html[data-theme="lime"][data-mode="light"] .text-primary,
+html[data-theme="lime"][data-mode="light"] .hover\:text-primary:hover,
+html[data-theme="lime"][data-mode="light"] .group:hover .group-hover\:text-primary {
+  color: var(--primary-ink);
+}
+
+/* Black panel (the sidebar) inside a light page, as in the design.
+ * Re-points the neutral tokens for everything inside it. */
+html[data-theme="lime"] .theme-ink {
+  --background: #0a0a0a;
+  --foreground: #f4f4f4;
+  --card: #161616;
+  --card-foreground: #f4f4f4;
+  --muted: #1e1e1e;
+  --muted-foreground: #9a9a9a;
+  --accent: #262626;
+  --accent-foreground: #f4f4f4;
+  --border: #242424;
+  --sidebar: #0d0d0d;
+  --sidebar-foreground: #f4f4f4;
+  --sidebar-border: #1f1f1f;
+  --primary-ink: #d6f84c;
+  --warn-soft: #2e2410;
+  color: var(--foreground);
+}
+html[data-theme="lime"][data-mode="light"] .theme-ink .text-primary {
+  color: var(--primary-ink);
+}
+
+/* Forest: the earlier green. Deeper in light mode, brighter in dark. */
 html[data-theme="forest"] {
   --primary: #138a4b;
   --primary-foreground: #ffffff;
@@ -215,7 +273,6 @@ html[data-theme="forest"] {
   --sidebar-ring: #138a4b;
 }
 
-:root:not([data-mode="light"]):not([data-theme]),
 html[data-theme="forest"]:not([data-mode="light"]) {
   --primary: #22b45f;
   --primary-foreground: #04130a;
@@ -301,6 +358,11 @@ html[data-theme="rose"] {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* Thin, quiet scrollbars everywhere, instead of the OS's thick
+       dark ones (Windows shows those inside every scrolling panel). */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent)
+      transparent;
   }
   body {
     @apply bg-background text-foreground;

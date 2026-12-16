@@ -10,7 +10,8 @@ import {
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X, SquarePen } from "lucide-react";
+import { Search, ChevronDown, X, SquarePen, ArrowDownUp, ListFilter } from "lucide-react";
+import { WhatsAppBadge } from "./whatsapp-badge";
 import { formatDistanceToNow } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
@@ -39,8 +40,16 @@ interface ConversationListProps {
    */
   resyncToken?: number;
   initialFilter?: InboxFilter;
+  /**
+   * Controlled filter, for when the page shows the folder column and the
+   * two must agree. Without it the list keeps its own filter state.
+   */
+  filter?: InboxFilter;
+  onFilterChange?: (filter: InboxFilter) => void;
   onNewConversation?: () => void;
 }
+
+type SortOrder = "newest" | "oldest";
 
 const STATUS_COLORS: Record<ConversationStatus, string> = {
   open: "bg-primary",
@@ -56,6 +65,8 @@ export function ConversationList({
   onConversationsLoaded,
   resyncToken = 0,
   initialFilter = "all",
+  filter: controlledFilter,
+  onFilterChange,
   onNewConversation,
 }: ConversationListProps) {
   const t = useTranslations("Inbox.conversationList");
@@ -74,7 +85,16 @@ export function ConversationList({
   ], [t]);
 
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<InboxFilter>(initialFilter);
+  const [ownFilter, setOwnFilter] = useState<InboxFilter>(initialFilter);
+  const filter = controlledFilter ?? ownFilter;
+  const setFilter = useCallback(
+    (next: InboxFilter) => {
+      setOwnFilter(next);
+      onFilterChange?.(next);
+    },
+    [onFilterChange],
+  );
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -197,8 +217,11 @@ export function ConversationList({
       });
     }
 
+    // The list arrives newest first; "Oldest" just flips it.
+    if (sortOrder === "oldest") result = [...result].reverse();
+
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, sortOrder]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -228,24 +251,26 @@ export function ConversationList({
   );
 
   const activeFilter = FILTER_OPTIONS.find((o) => o.value === filter);
+  // How many conversations each filter would show, for the dropdown.
+  const filterCounts = useMemo(() => {
+    const counts = {} as Record<InboxFilter, number>;
+    for (const opt of FILTER_OPTIONS) {
+      counts[opt.value] = applyInboxFilter(conversations, opt.value, now).length;
+    }
+    return counts;
+  }, [FILTER_OPTIONS, conversations, now]);
 
   return (
     // w-full on mobile so the list occupies the whole viewport when it's
     // the single pane showing; fixed 320px on desktop where it shares the
     // row with the thread + contact sidebar.
-    <div className="flex h-full w-full flex-col border-r border-border bg-card lg:w-80">
-      {/* Search + Filter */}
-      <div className="space-y-2 border-b border-border p-3">
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={handleSearchChange}
-              placeholder={t("searchPlaceholder")}
-              className="border-border bg-muted pl-9 text-sm text-foreground placeholder-muted-foreground focus:border-primary/50"
-            />
-          </div>
+    <div className="flex h-full w-full flex-col bg-card lg:w-80">
+      {/* Title, search, filters */}
+      <div className="space-y-3 px-4 pb-2 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            {t("title")}
+          </h2>
           {onNewConversation && (
             <GatedButton
               variant="outline"
@@ -255,16 +280,34 @@ export function ConversationList({
               title={t("newMessage")}
               aria-label={t("newMessage")}
               onClick={onNewConversation}
-              className="shrink-0"
+              className="h-9 w-9 shrink-0 rounded-xl"
             >
               <SquarePen className="h-4 w-4" />
             </GatedButton>
           )}
         </div>
 
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={handleSearchChange}
+            placeholder={t("searchPlaceholder")}
+            className="h-10 rounded-xl border-transparent bg-muted pl-10 text-sm text-foreground placeholder-muted-foreground focus:border-primary/50"
+          />
+        </div>
+
         <div className="flex flex-wrap items-center gap-1">
           <DropdownMenu>
-            <DropdownMenuTrigger className="inline-flex items-center justify-center h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground rounded-md hover:bg-muted">
+            <DropdownMenuTrigger
+              className={cn(
+                "inline-flex h-7 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                filter === "all"
+                  ? "border-border text-foreground hover:bg-muted"
+                  : "border-primary/40 bg-primary-soft text-primary",
+              )}
+            >
+                <ListFilter className="h-3.5 w-3.5" />
                 {activeFilter?.label ?? t("filterAll")}
                 <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>
@@ -277,13 +320,16 @@ export function ConversationList({
                   key={opt.value}
                   onClick={() => setFilter(opt.value)}
                   className={cn(
-                    "text-sm",
+                    "min-w-52 text-sm",
                     filter === opt.value
                       ? "text-primary"
                       : "text-popover-foreground"
                   )}
                 >
-                  {opt.label}
+                  <span className="flex-1">{opt.label}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {filterCounts[opt.value]}
+                  </span>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -376,6 +422,17 @@ export function ConversationList({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
+          <button
+            type="button"
+            onClick={() =>
+              setSortOrder((o) => (o === "newest" ? "oldest" : "newest"))
+            }
+            className="ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-foreground hover:bg-muted"
+          >
+            <ArrowDownUp className="h-3.5 w-3.5" />
+            {sortOrder === "newest" ? t("sortNewest") : t("sortOldest")}
+          </button>
         </div>
 
         {hasContactFilters && (
@@ -432,7 +489,7 @@ export function ConversationList({
             <p className="text-sm text-muted-foreground">{t("noConversations")}</p>
           </div>
         ) : (
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1 px-2 pb-2">
             {filtered.map((conv) => (
               <ConversationItem
                 key={conv.id}
@@ -474,56 +531,72 @@ function ConversationItem({
   const timeAgo = conversation.last_message_at
     ? formatDistanceToNow(new Date(conversation.last_message_at), {
         locale: dateLocale,
-        addSuffix: false,
+        addSuffix: true,
       })
     : "";
 
   return (
     <button
       onClick={handleClick}
+      aria-current={isActive ? "true" : undefined}
       className={cn(
-        "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50",
-        isActive && "border-l-2 border-primary bg-muted/70"
+        "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors",
+        isActive ? "bg-primary-soft" : "hover:bg-muted/60",
       )}
     >
-      {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
-        {contact?.avatar_url ? (
-          <img
-            src={contact.avatar_url}
-            alt={displayName}
-            className="h-10 w-10 rounded-full object-cover"
-          />
-        ) : (
-          initials
-        )}
+      {/* Avatar, with the channel it came in on */}
+      <div className="relative shrink-0">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-sm font-semibold text-primary">
+          {contact?.avatar_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={contact.avatar_url}
+              alt={displayName}
+              className="h-11 w-11 object-cover"
+            />
+          ) : (
+            initials
+          )}
+        </div>
+        <WhatsAppBadge className="absolute -bottom-0.5 -left-0.5" />
       </div>
 
-      {/* Content */}
+      {/* Name, preview, time */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium text-foreground">
+          <span
+            className={cn(
+              "truncate text-sm text-foreground",
+              conversation.unread_count > 0 ? "font-semibold" : "font-medium",
+            )}
+          >
             {displayName}
           </span>
-          <span className="shrink-0 text-[10px] text-muted-foreground">{timeAgo}</span>
+          <span
+            className={cn("h-2 w-2 shrink-0 rounded-full", STATUS_COLORS[conversation.status])}
+            title={conversation.status}
+          />
         </div>
-        <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className="truncate text-xs text-muted-foreground">
+        <div className="mt-0.5 flex items-end justify-between gap-2">
+          <p
+            className={cn(
+              "line-clamp-2 text-[13px] leading-snug",
+              conversation.unread_count > 0
+                ? "text-foreground"
+                : "text-muted-foreground",
+            )}
+          >
             {conversation.last_message_text || t("noMessagesYet")}
           </p>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 flex-col items-end gap-1">
             {conversation.unread_count > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
+              {timeAgo}
+            </span>
           </div>
         </div>
       </div>
