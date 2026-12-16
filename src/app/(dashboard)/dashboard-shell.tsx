@@ -108,13 +108,16 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           onOpenSidebar={() => setSidebarOpen(true)}
           unreadNotifications={unreadNotifications}
         />
-        {/* Full width with a slim margin, so text never touches the sidebar. */}
+        {/* Every page is one panel that fills the area edge to edge, like the
+            inbox: no grey frame, gap or rounded edge around it. The spacing
+            is inside the panel, so text never touches the sidebar. */}
         <main
           className={
             fitScreen
               ? // Leaves room for the phone bottom bar, which floats over the page.
                 "flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0"
-              : "flex-1 overflow-y-auto px-3 pt-3 pb-24 sm:px-4 sm:pt-4 lg:p-4"
+              : // Extra bottom room on phones for the bottom bar that floats over the page.
+                "flex-1 overflow-y-auto bg-card px-4 pt-4 pb-24 sm:px-6 sm:pt-6 lg:pb-6"
           }
         >
           {/* Above every page: writes are being rejected and here's why.
