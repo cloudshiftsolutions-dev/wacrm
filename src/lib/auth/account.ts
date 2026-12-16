@@ -31,6 +31,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { hasMinRole, isAccountRole, type AccountRole } from "./roles";
 import { getT } from "@/lib/i18n/translate";
+import { EncryptionConfigError } from "@/lib/whatsapp/encryption";
 
 const t = getT("LibErrors.auth");
 
@@ -72,6 +73,15 @@ export class ForbiddenError extends Error {
 export function toErrorResponse(err: unknown): NextResponse {
   if (err instanceof UnauthorizedError || err instanceof ForbiddenError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
+  }
+  // The server can't lock or unlock stored secrets (WhatsApp token, AI
+  // key) without ENCRYPTION_KEY. Say so rather than a bare 500.
+  if (err instanceof EncryptionConfigError) {
+    console.error("[toErrorResponse] encryption not configured:", err.message);
+    return NextResponse.json(
+      { error: getT("Api")("ai.encryptionKeyMissing"), code: "encryption_not_configured" },
+      { status: 500 },
+    );
   }
   console.error("[toErrorResponse] uncategorized error:", err);
   return NextResponse.json({ error: t("internal") }, { status: 500 });

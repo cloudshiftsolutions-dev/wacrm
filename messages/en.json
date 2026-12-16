@@ -3020,7 +3020,7 @@
         "savedNotIndexed": "Saved, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
         "savedKeywordOnly": "Saved, but only keyword search will work because we couldn't read your embeddings key. Check ENCRYPTION_KEY, then enter the key again."
       },
-      "encryptionKeyMissing": "This server has no ENCRYPTION_KEY, so it can't save or read API keys. Add the live ENCRYPTION_KEY to the server's environment and restart it."
+      "encryptionKeyMissing": "This server has no ENCRYPTION_KEY, so it can't use saved keys like the WhatsApp token or AI key. Add the live ENCRYPTION_KEY to the server's environment and restart it."
     },
     "automations": {
       "copyName": "{name} (Copy)",
