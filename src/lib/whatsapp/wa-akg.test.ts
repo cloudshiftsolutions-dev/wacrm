@@ -160,6 +160,19 @@ describe('parseWaAkgWebhook', () => {
     })
   })
 
+  it('prefers the phone in from over a LID in sender', () => {
+    const parsed = parseWaAkgWebhook(
+      received({
+        key: { id: 'M4', remoteJid: '919876543210@s.whatsapp.net' },
+        from: '919876543210@s.whatsapp.net',
+        sender: '123456789012345@lid',
+        type: 'TEXT',
+        content: 'hi',
+      }),
+    )
+    expect('message' in parsed && parsed.message.from).toBe('919876543210')
+  })
+
   it.each([
     ['key.senderPn', { senderPn: '919876543210@s.whatsapp.net' }, {}],
     ['key.participantPn', { participantPn: '919876543210@s.whatsapp.net' }, {}],
