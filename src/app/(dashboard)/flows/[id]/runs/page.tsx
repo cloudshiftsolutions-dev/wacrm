@@ -2,26 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Loader2,
-  CircleCheck,
-  CircleAlert,
-  Clock,
-  UserPlus,
-  PlayCircle,
-  CircleSlash,
-  PauseCircle,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowLeft, ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format, formatDistance } from "date-fns";
 
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 /**
@@ -62,39 +49,32 @@ interface EventRow {
   created_at: string;
 }
 
-const STATUS_META: Record<
-  RunRow["status"],
-  { classes: string; icon: typeof Clock }
-> = {
-  active: {
-    classes: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
-    icon: PlayCircle,
-  },
-  completed: {
-    classes: "border-border bg-muted text-muted-foreground",
-    icon: CircleCheck,
-  },
-  handed_off: {
-    classes: "border-amber-600/40 bg-amber-500/10 text-amber-300",
-    icon: UserPlus,
-  },
-  timed_out: {
-    classes: "border-border bg-muted/60 text-muted-foreground",
-    icon: Clock,
-  },
-  paused_by_agent: {
-    classes: "border-border bg-muted text-muted-foreground",
-    icon: PauseCircle,
-  },
-  cancelled: {
-    classes: "border-border bg-muted/60 text-muted-foreground",
-    icon: CircleSlash,
-  },
-  failed: {
-    classes: "border-red-600/40 bg-red-500/10 text-red-300",
-    icon: CircleAlert,
-  },
+type T = ReturnType<typeof useTranslations>;
+
+const DOT_GREY = "bg-muted-foreground/60";
+
+const STATUS_META: Record<RunRow["status"], { dot: string; label: string }> = {
+  active: { dot: DOT_GREY, label: "statusActive" },
+  completed: { dot: "bg-status-good", label: "statusCompleted" },
+  handed_off: { dot: "bg-primary", label: "statusHandedOff" },
+  timed_out: { dot: "bg-status-warning", label: "statusTimedOut" },
+  paused_by_agent: { dot: DOT_GREY, label: "statusPaused" },
+  cancelled: { dot: DOT_GREY, label: "statusCancelled" },
+  failed: { dot: "bg-destructive", label: "statusFailed" },
 };
+
+/** Header summary chips, in mockup order; only non-zero ones render. */
+const SUMMARY: Array<{ status: RunRow["status"]; key: string }> = [
+  { status: "completed", key: "summaryCompleted" },
+  { status: "handed_off", key: "summaryHandedOff" },
+  { status: "timed_out", key: "summaryTimedOut" },
+  { status: "active", key: "summaryActive" },
+];
+
+const CHIP =
+  "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-border px-2 text-xs text-muted-foreground";
+
+const ROOT = "flex min-h-0 flex-1 flex-col bg-card dark:bg-background";
 
 export default function FlowRunsPage() {
   const router = useRouter();
@@ -155,19 +135,22 @@ export default function FlowRunsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className={cn(ROOT, "items-center justify-center")}>
+        <Loader2
+          className="size-5 animate-spin text-muted-foreground"
+          strokeWidth={1.5}
+        />
       </div>
     );
   }
   if (notFound || !flow) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3">
+      <div className={cn(ROOT, "items-center justify-center gap-3")}>
         <p className="text-sm text-muted-foreground">{tEdit("notFound")}</p>
         <button
           type="button"
           onClick={() => router.push("/flows")}
-          className="text-sm text-primary hover:opacity-80"
+          className="inline-flex h-9 items-center rounded-[8px] border border-border px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           {tEdit("backToFlows")}
         </button>
@@ -175,44 +158,79 @@ export default function FlowRunsPage() {
     );
   }
 
-  return (
-    <div className="w-full p-6">
-      <button
-        type="button"
-        onClick={() => router.push(`/flows/${flow.id}`)}
-        className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" />
-        {flow.name}
-      </button>
-      <h1 className="text-xl font-semibold text-foreground">{t("title")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t("description")}
-      </p>
+  const summary = SUMMARY.map((s) => ({
+    ...s,
+    count: runs.filter((r) => r.status === s.status).length,
+  })).filter((s) => s.count > 0);
 
-      {runs.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center text-sm text-muted-foreground">
-          {t("emptyState")}
+  return (
+    <div className={ROOT}>
+      <div className="flex-none px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2.5 text-[20px] font-medium leading-7 tracking-[-0.01em] text-foreground md:text-[22px]">
+              <button
+                type="button"
+                onClick={() => router.push(`/flows/${flow.id}`)}
+                aria-label={t("back")}
+                className="grid size-9 flex-none place-items-center rounded-[8px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <ArrowLeft className="size-4" strokeWidth={1.5} />
+              </button>
+              {t("title")}
+            </h1>
+            <p className="mt-1 max-w-[640px] text-sm text-muted-foreground">
+              {t("subline", { name: flow.name })}
+            </p>
+          </div>
+          {summary.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {summary.map((s) => (
+                <span key={s.status} className={CHIP}>
+                  <i
+                    className={cn(
+                      "size-1.5 flex-none rounded-full",
+                      STATUS_META[s.status].dot,
+                    )}
+                  />
+                  <span className="tabular-nums">
+                    {t(s.key, { count: s.count })}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="mt-6 flex flex-col gap-2">
-          {runs.map((run) => (
-            <RunCard
-              key={run.id}
-              run={run}
-              events={events.filter((e) => e.flow_run_id === run.id)}
-              expanded={expanded.has(run.id)}
-              onToggle={() => toggle(run.id)}
-              t={t}
-            />
-          ))}
+        <div className="h-4 border-b border-border" />
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="px-4 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-5 lg:px-8 lg:pt-6">
+          {runs.length === 0 ? (
+            <div className="rounded-[12px] border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+              {t("emptyState")}
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-[12px] border border-border">
+              {runs.map((run) => (
+                <RunItem
+                  key={run.id}
+                  run={run}
+                  events={events.filter((e) => e.flow_run_id === run.id)}
+                  expanded={expanded.has(run.id)}
+                  onToggle={() => toggle(run.id)}
+                  t={t}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function RunCard({
+function RunItem({
   run,
   events,
   expanded,
@@ -223,135 +241,158 @@ function RunCard({
   events: EventRow[];
   expanded: boolean;
   onToggle: () => void;
-  t: ReturnType<typeof useTranslations>;
+  t: T;
 }) {
   const meta = STATUS_META[run.status];
   const dateLocale = getDateLocale(useLocale());
-  const StatusIcon = meta.icon;
-  const contactLabel =
-    run.contact?.name?.trim() || run.contact?.phone || t("unknownContact");
+  const name = run.contact?.name?.trim();
+  const phone = run.contact?.phone || null;
+  // Same fallback order as before: name, then phone, then "Unknown".
+  const contactLabel = name || phone || t("unknownContact");
   const duration = run.ended_at
     ? formatDistance(new Date(run.ended_at), new Date(run.started_at), {
         locale: dateLocale,
         addSuffix: false,
       })
     : null;
+  const when = [
+    t("started", {
+      time: format(new Date(run.started_at), "PP p", { locale: dateLocale }),
+    }),
+    duration ? t("ranFor", { duration }) : null,
+    run.reprompt_count > 0 ? t("reprompts", { count: run.reprompt_count }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const at = run.current_node_key
+    ? t("atNode", { node: run.current_node_key })
+    : "";
+  const vars = Object.entries(run.vars ?? {});
+  const cell = "truncate text-[13px] text-muted-foreground";
+
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <div className="border-t border-border first:border-t-0">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+        aria-expanded={expanded}
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto_24px] items-center gap-4 px-4 py-3 text-left hover:bg-card-2 md:grid-cols-[minmax(0,1.6fr)_120px_minmax(0,1fr)_minmax(0,1.4fr)_24px]"
       >
-        {expanded ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-sm font-medium text-foreground">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-7 flex-none place-items-center rounded-full bg-muted text-xs text-muted-foreground">
+            {contactLabel.trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <b className="block truncate text-sm font-medium text-foreground">
               {contactLabel}
-            </span>
-            <Badge variant="outline" className={cn("gap-1", meta.classes)}>
-              <StatusIcon className="h-3 w-3" />
-              {t(
-                run.status === "active"
-                  ? "statusActive"
-                  : run.status === "completed"
-                  ? "statusCompleted"
-                  : run.status === "handed_off"
-                  ? "statusHandedOff"
-                  : run.status === "timed_out"
-                  ? "statusTimedOut"
-                  : run.status === "paused_by_agent"
-                  ? "statusPaused"
-                  : run.status === "cancelled"
-                  ? "statusCancelled"
-                  : "statusFailed"
-              )}
-            </Badge>
-            {run.status === "active" && run.current_node_key && (
-              <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                {t("atNode", { node: run.current_node_key })}
-              </code>
+            </b>
+            {phone && name && (
+              <small className="block truncate font-mono text-[13px] tabular-nums text-muted-foreground">
+                {phone}
+              </small>
             )}
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-            <span>{t("started", { time: format(new Date(run.started_at), "PP p", { locale: dateLocale }) })}</span>
-            {run.reprompt_count > 0 && (
-              <span>· {t("reprompts", { count: run.reprompt_count })}</span>
-            )}
-            {duration && <span>· {t("ranFor", { duration })}</span>}
           </div>
         </div>
+        <span>
+          <span className={CHIP}>
+            <i className={cn("size-1.5 flex-none rounded-full", meta.dot)} />
+            {t(meta.label)}
+          </span>
+        </span>
+        <span className={cn(cell, "hidden md:block")}>{at}</span>
+        <span className={cn(cell, "hidden md:block")}>{when}</span>
+        <ChevronRight
+          className={cn(
+            "size-4 text-muted-foreground transition-transform duration-150",
+            expanded && "rotate-90",
+          )}
+          strokeWidth={1.5}
+        />
       </button>
       {expanded && (
-        <div className="border-t border-border px-4 py-3">
-          {Object.keys(run.vars).length > 0 && (
-            <details className="mb-3">
-              <summary className="cursor-pointer text-xs text-muted-foreground">
-                {t("capturedVars", { count: Object.keys(run.vars).length })}
-              </summary>
-              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-[11px] text-muted-foreground">
-                {JSON.stringify(run.vars, null, 2)}
-              </pre>
-            </details>
+        <div className="px-4 pb-4 pt-1 md:pl-[60px]">
+          {/* The "at" and "started" columns are hidden on phones, so
+              repeat them here rather than lose them. */}
+          <p className="pb-1.5 text-[13px] text-muted-foreground md:hidden">
+            {[at, when].filter(Boolean).join(" · ")}
+          </p>
+          {events.length === 0 ? (
+            <p className="py-[5px] text-[13px] text-muted-foreground">
+              {t("noEvents")}
+            </p>
+          ) : (
+            events.map((ev, ix) => <EventLine key={ix} ev={ev} />)
           )}
-          <div className="flex flex-col gap-1">
-            {events.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {t("noEvents")}
-              </p>
-            ) : (
-              events.map((ev, ix) => <EventLine key={ix} ev={ev} />)
-            )}
-          </div>
+          {vars.length > 0 && (
+            <div
+              className="mt-2.5 flex flex-wrap gap-2"
+              aria-label={t("capturedVars", { count: vars.length })}
+            >
+              {vars.map(([k, v]) => (
+                <span
+                  key={k}
+                  className="inline-flex min-h-[26px] max-w-full items-center rounded-[6px] bg-muted px-2 font-mono text-[13px] tabular-nums text-foreground"
+                >
+                  <span className="truncate">
+                    {k} = {formatVar(v)}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-const EVENT_COLOR: Record<string, string> = {
-  started: "text-emerald-300",
-  node_entered: "text-muted-foreground",
-  message_sent: "text-sky-300",
-  reply_received: "text-primary",
-  fallback_fired: "text-amber-300",
-  handoff: "text-amber-300",
-  timeout: "text-muted-foreground",
-  error: "text-red-300",
-  completed: "text-emerald-300",
+const EVENT_DOT: Record<string, string> = {
+  started: "bg-status-good",
+  node_entered: DOT_GREY,
+  message_sent: "bg-status-good",
+  reply_received: "bg-status-good",
+  fallback_fired: "bg-status-warning",
+  handoff: "bg-primary",
+  timeout: "bg-status-warning",
+  error: "bg-destructive",
+  completed: "bg-status-good",
 };
 
 function EventLine({ ev }: { ev: EventRow }) {
-  const cls = EVENT_COLOR[ev.event_type] ?? "text-muted-foreground";
+  const detail = summarizePayload(ev.payload);
+  // The runs payload carries step keys, not step titles, so the key is
+  // the step name here; events with no step show the event type alone.
+  const rest = [ev.node_key ? ev.event_type : null, detail || null].filter(
+    Boolean,
+  );
   return (
-    <div className="flex items-start gap-2 rounded-md px-2 py-1 text-xs">
-      <span className="w-32 shrink-0 text-[10px] text-muted-foreground">
+    <div className="grid grid-cols-[64px_18px_minmax(0,1fr)] gap-2.5 py-[5px] text-[13px] text-muted-foreground">
+      <span className="font-mono tabular-nums">
         {format(new Date(ev.created_at), "HH:mm:ss")}
       </span>
-      <span className={cn("w-32 shrink-0 font-mono text-[10px]", cls)}>
-        {ev.event_type}
+      <i
+        className={cn(
+          "mt-[7px] size-1.5 justify-self-center rounded-full",
+          EVENT_DOT[ev.event_type] ?? DOT_GREY,
+        )}
+      />
+      <span className="min-w-0 break-words">
+        <b className="font-normal text-foreground">
+          {ev.node_key ?? ev.event_type}
+        </b>
+        {rest.length > 0 && ` · ${rest.join(" · ")}`}
       </span>
-      {ev.node_key && (
-        <code className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
-          {ev.node_key}
-        </code>
-      )}
-      {Object.keys(ev.payload).length > 0 && (
-        <span className="min-w-0 truncate text-[10px] text-muted-foreground">
-          {summarizePayload(ev.payload)}
-        </span>
-      )}
     </div>
   );
 }
 
+function formatVar(v: unknown): string {
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  return (s ?? "").slice(0, 80);
+}
+
 function summarizePayload(payload: Record<string, unknown>): string {
-  // Show the keys that matter most to a human debugger; full JSON is
-  // available via the "Captured vars" details panel for the run.
+  // Show the keys that matter most to a human debugger.
   const keys = ["reply_id", "captured_key", "reason", "advancing_to"];
   for (const k of keys) {
     if (k in payload && payload[k] !== null && payload[k] !== undefined) {

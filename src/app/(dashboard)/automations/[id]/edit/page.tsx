@@ -11,6 +11,7 @@ import {
   type BuilderInitial,
   type ServerStepNode,
 } from "@/components/automations/automation-builder"
+import { settingsGhostButtonClass } from "@/components/settings/settings-layout"
 import type { AutomationTriggerType } from "@/types"
 
 export default function EditAutomationPage({
@@ -52,11 +53,12 @@ export default function EditAutomationPage({
 
   if (error) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-3">
-        <p className="text-sm text-red-400">{error}</p>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-card px-4 dark:bg-background">
+        <p className="text-sm text-destructive">{error}</p>
         <button
+          type="button"
           onClick={() => router.push("/automations")}
-          className="text-sm text-primary hover:text-primary/80"
+          className={settingsGhostButtonClass}
         >
           {t("back")}
         </button>
@@ -66,8 +68,12 @@ export default function EditAutomationPage({
 
   if (!initial) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-card dark:bg-background">
+        <Loader2
+          className="size-5 animate-spin text-muted-foreground"
+          strokeWidth={1.5}
+          aria-label={t("loading")}
+        />
       </div>
     )
   }

@@ -3,24 +3,36 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Loader2, FileText, ArrowRight } from 'lucide-react';
+import { Check, FileText, ImageIcon, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 
-const categoryColors: Record<string, string> = {
-  Marketing: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  Utility: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  Authentication: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-};
+export const wizardChipClass =
+  'inline-flex h-6 items-center gap-1.5 rounded-[6px] border border-border px-2 text-xs text-muted-foreground';
+
+/** A selectable card: ink border, soft ring and a check badge when chosen. */
+export const wizardCardClass = (selected: boolean) =>
+  cn(
+    'relative flex flex-col gap-1.5 rounded-[12px] border p-3.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+    selected
+      ? 'border-foreground ring-3 ring-foreground/10'
+      : 'border-border hover:border-muted-foreground/50',
+  );
+
+export function WizardCardCheck() {
+  return (
+    <span className="absolute top-3 right-3 grid size-[18px] place-items-center rounded-full bg-foreground text-background">
+      <Check className="size-3" strokeWidth={2} />
+    </span>
+  );
+}
 
 interface Step1Props {
   selectedTemplate: MessageTemplate | null;
   onSelect: (template: MessageTemplate) => void;
-  onNext: () => void;
-  onBack: () => void;
 }
 
-export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack }: Step1Props) {
+export function Step1ChooseTemplate({ selectedTemplate, onSelect }: Step1Props) {
   const t = useTranslations('Broadcasts.wizard');
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,89 +61,89 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
     }
 
     fetchTemplates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex h-64 flex-col items-center justify-center gap-2">
-        <p className="text-sm text-red-400">{error}</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('chooseTemplate.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('chooseTemplate.subtitle')}
-        </p>
-      </div>
+    <div>
+      <h2 className="text-lg leading-[26px] font-medium text-foreground">
+        {t('chooseTemplate.title')}
+      </h2>
+      <p className="mt-0.5 mb-5 text-sm text-muted-foreground">
+        {t('chooseTemplate.subtitle')}
+      </p>
 
-      {templates.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-2xl border border-border bg-card shadow-card">
-          <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">{t('chooseTemplate.noTemplates')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t('chooseTemplate.createFirst')}</p>
+      {loading ? (
+        <div className="flex h-48 items-center justify-center">
+          <Loader2 className="size-4 animate-spin text-muted-foreground" strokeWidth={1.5} />
+        </div>
+      ) : error ? (
+        <div className="rounded-[12px] border border-destructive/30 px-6 py-10 text-center">
+          <p className="text-sm text-destructive">{error}</p>
+        </div>
+      ) : templates.length === 0 ? (
+        <div className="rounded-[12px] border border-dashed border-border px-6 py-10 text-center">
+          <FileText className="mx-auto mb-2 size-4 text-muted-foreground" strokeWidth={1.5} />
+          <p className="text-sm font-medium text-foreground">{t('chooseTemplate.noTemplates')}</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">{t('chooseTemplate.createFirst')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((template) => {
-            const isSelected = selectedTemplate?.id === template.id;
-            const catColor = categoryColors[template.category] ?? categoryColors.Utility;
+        <>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {templates.map((template) => {
+              const isSelected = selectedTemplate?.id === template.id;
+              const headerType =
+                template.header_type === 'image' ||
+                template.header_type === 'video' ||
+                template.header_type === 'document'
+                  ? template.header_type
+                  : null;
+              const buttonCount = template.buttons?.length ?? 0;
 
-            return (
-              <button
-                key={template.id}
-                onClick={() => onSelect(template)}
-                className={`flex flex-col gap-3 rounded-xl border p-4 text-left transition-all ${
-                  isSelected
-                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                    : 'border-border bg-card/50 hover:border-border hover:bg-card'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <h3 className="text-sm font-medium text-foreground">{template.name}</h3>
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${catColor}`}
-                  >
-                    {template.category}
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSelect(template)}
+                  className={wizardCardClass(isSelected)}
+                >
+                  {isSelected && <WizardCardCheck />}
+                  <span className="block truncate pr-6 font-mono text-sm font-medium text-foreground">
+                    {template.name}
                   </span>
-                </div>
-                <p className="line-clamp-3 text-xs text-muted-foreground">{template.body_text}</p>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                  <span>{template.language ?? 'en_US'}</span>
-                  {/* Status is omitted on purpose — every template
-                      shown here is already filtered to APPROVED,
-                      so the chip carried no information. */}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                  <span className="line-clamp-2 text-[13px] text-muted-foreground">
+                    {template.body_text}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1.5">
+                    <span className={wizardChipClass}>{template.category}</span>
+                    <span className={cn(wizardChipClass, 'font-mono')}>
+                      {template.language ?? 'en_US'}
+                    </span>
+                    {headerType && (
+                      <span className={wizardChipClass}>
+                        <ImageIcon className="size-3.5" strokeWidth={1.5} />
+                        {t(`chooseTemplate.headerChip.${headerType}`)}
+                      </span>
+                    )}
+                    {buttonCount > 0 && (
+                      <span className={wizardChipClass}>
+                        {t('chooseTemplate.buttonCount', { count: buttonCount })}
+                      </span>
+                    )}
+                    {/* Status is omitted on purpose — every template
+                        shown here is already filtered to APPROVED,
+                        so the chip carried no information. */}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3.5 text-xs text-muted-foreground">
+            {t('chooseTemplate.missingHint')}
+          </p>
+        </>
       )}
-
-      <div className="flex items-center justify-between border-t border-border pt-4">
-        <Button variant="outline" onClick={onBack} className="border-border text-muted-foreground">
-          {t('back')}
-        </Button>
-        <Button
-          onClick={onNext}
-          disabled={!selectedTemplate}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-        >
-          {t('next')}
-          <ArrowRight className="h-4 w-4" />
-        </Button>
-      </div>
     </div>
   );
 }

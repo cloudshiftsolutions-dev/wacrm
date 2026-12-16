@@ -67,19 +67,19 @@ export default function FlowEditorPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-card dark:bg-background">
+        <Loader2 className="size-5 animate-spin text-muted-foreground" strokeWidth={1.5} />
       </div>
     );
   }
   if (notFound || !flow) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-card px-4 text-center dark:bg-background">
         <p className="text-sm text-muted-foreground">{t("notFound")}</p>
         <button
           type="button"
           onClick={() => router.push("/flows")}
-          className="text-sm text-primary hover:opacity-80"
+          className="inline-flex h-9 items-center rounded-[8px] border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {t("backToFlows")}
         </button>

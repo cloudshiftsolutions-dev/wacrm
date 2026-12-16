@@ -988,10 +988,10 @@
   "Broadcasts": {
     "page": {
       "title": "Disparos",
-      "subtitle": "Envie mensagens em massa para seus contatos usando modelos aprovados.",
+      "subtitle": "Envie um modelo aprovado para muitos contatos de uma vez e veja quem recebeu",
       "newBroadcast": "Novo disparo",
       "noBroadcastsYet": "Nenhum disparo ainda",
-      "createFirst": "Crie seu primeiro disparo para alcançar seus contatos em escala.",
+      "createFirst": "Crie seu primeiro disparo para alcançar seus contatos em escala",
       "table": {
         "name": "Nome",
         "template": "Modelo",
@@ -999,11 +999,25 @@
         "delivery": "Entrega",
         "read": "Lidas",
         "status": "Status",
-        "date": "Data"
+        "date": "Data",
+        "delivered": "Entregues"
       },
       "errorLoad": "Falha ao carregar os disparos",
       "broadcastInProgress": "Disparo em andamento",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "tabs": {
+        "all": "Todos",
+        "sent": "Enviados",
+        "sending": "Enviando",
+        "draft": "Rascunho",
+        "failed": "Com falha"
+      },
+      "recipientsCount": "{count, plural, one {# destinatário} other {# destinatários}}",
+      "notSentYet": "Ainda não enviado",
+      "viewResults": "Ver resultados",
+      "openMenu": "Abrir menu",
+      "emptyFilterTitle": "Nenhum disparo aqui",
+      "emptyFilterHint": "Escolha outra aba ou crie um novo disparo"
     },
     "status": {
       "draft": "Rascunho",
@@ -1065,7 +1079,14 @@
       "toastResumeStartedCapped": "Enviando para {count} destinatários em segundo plano. Outros {remaining} precisarão de mais uma execução.",
       "toastResumeFailed": "Não foi possível retomar: {error}",
       "unknownError": "Erro desconhecido",
-      "unknownContact": "Desconhecido"
+      "unknownContact": "Desconhecido",
+      "templateLabel": "Modelo",
+      "createdLower": "criado em {date}",
+      "ofTotal": "{percent}% do total",
+      "funnelHint": "Cada barra é uma parte de todos os {total} destinatários",
+      "deleteDescription": "Os resultados por destinatário serão removidos. Esta ação não pode ser desfeita.",
+      "pickAnotherStatus": "Escolha outro status",
+      "filterLabel": "Filtrar por status"
     },
     "new": {
       "title": "Novo disparo",
@@ -1083,7 +1104,29 @@
       "toastDraftSaved": "Rascunho salvo",
       "broadcastFailed": "Falha no disparo",
       "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
-      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos."
+      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos.",
+      "backToList": "Voltar para disparos",
+      "stepsLabel": "Etapas",
+      "stepChip": "Etapa {current} de {total} · {name}",
+      "nextHint": "Próximo: {name}",
+      "saveDraft": "Salvar rascunho",
+      "railRecipients": "{count, plural, =1 {# destinatário} other {# destinatários}}",
+      "railPlaceholders": "{count, plural, =1 {# variável} other {# variáveis}}",
+      "railNoTemplate": "Não escolhido",
+      "railNotNamed": "Sem nome",
+      "side": {
+        "preview": "Prévia",
+        "sampleHint": "Exibido com dados de exemplo",
+        "previewFor": "Exibido com os dados de {name}",
+        "summary": "Resumo",
+        "template": "Modelo",
+        "language": "Idioma",
+        "audience": "Público",
+        "reach": "Alcance estimado",
+        "placeholders": "Variáveis",
+        "filled": "{filled} de {total} preenchidas",
+        "none": "Nenhuma"
+      }
     },
     "wizard": {
       "next": "Avançar",
@@ -1091,34 +1134,41 @@
       "cancel": "Cancelar",
       "chooseTemplate": {
         "title": "Escolha um modelo",
-        "subtitle": "Selecione um modelo de mensagem aprovado para o seu disparo.",
-        "noTemplates": "Nenhum modelo disponível.",
-        "createFirst": "Crie um modelo em Configurações primeiro.",
-        "errorLoad": "Falha ao carregar os modelos"
+        "subtitle": "Selecione um modelo de mensagem aprovado para o seu disparo",
+        "noTemplates": "Nenhum modelo disponível",
+        "createFirst": "Crie um modelo em Configurações primeiro",
+        "errorLoad": "Falha ao carregar os modelos",
+        "missingHint": "Falta algum? Crie em Configurações e aguarde a aprovação",
+        "headerChip": {
+          "image": "Cabeçalho com imagem",
+          "video": "Cabeçalho com vídeo",
+          "document": "Cabeçalho com documento"
+        },
+        "buttonCount": "{count, plural, =1 {# botão} other {# botões}}"
       },
       "selectAudience": {
         "title": "Selecionar público",
-        "subtitle": "Escolha quem receberá este disparo.",
+        "subtitle": "Escolha quem receberá este disparo",
         "method": {
           "all": "Todos os contatos",
           "tags": "Filtrar por tags",
           "customField": "Campo personalizado",
           "csv": "Enviar CSV"
         },
-        "allDesc": "Enviar para todos os {count} contatos do seu banco de dados.",
-        "allDescLoading": "Enviar para todos os contatos do seu banco de dados.",
-        "tagDesc": "Enviar para contatos com tags específicas.",
-        "customFieldDesc": "Enviar para contatos que atendem a uma regra de campo personalizado.",
-        "csvDesc": "Envie um CSV com números de telefone (e nomes opcionais).",
+        "allDesc": "Enviar para todos os {count} contatos do seu banco de dados",
+        "allDescLoading": "Enviar para todos os contatos do seu banco de dados",
+        "tagDesc": "Enviar para contatos com tags específicas",
+        "customFieldDesc": "Enviar para contatos que atendem a uma regra de campo personalizado",
+        "csvDesc": "Envie um CSV com números de telefone (e nomes opcionais)",
         "selectTags": "Selecionar tags",
-        "searchTags": "Buscar tags...",
-        "noTagsFound": "Nenhuma tag encontrada.",
+        "searchTags": "Buscar tags",
+        "noTagsFound": "Nenhuma tag encontrada",
         "excludeTags": "Excluir do público por tags (opcional)",
         "countryTitle": "País do telefone",
         "countryDesc": "Inclui apenas os contatos cujo número de telefone começa com este código de discagem. +1 abrange os EUA, o Canadá e outros números da América do Norte. Contatos sem número de telefone ficam de fora.",
-        "searchExcludeTags": "Buscar tags para excluir do público...",
+        "searchExcludeTags": "Buscar tags para excluir do público",
         "field": "Campo",
-        "selectField": "Selecione um campo...",
+        "selectField": "Selecione um campo",
         "operator": "Operador",
         "operatorIs": "É",
         "operatorIsNot": "Não é",
@@ -1140,13 +1190,22 @@
         "recipientList": "Destinatários",
         "noName": "Sem nome",
         "andMore": "e mais {count}",
-        "tooManyToList": "Pessoas demais para listar aqui. Confira o público com os filtros acima."
+        "tooManyToList": "Pessoas demais para listar aqui. Confira o público com os filtros acima.",
+        "includeTags": "Incluir tags",
+        "includeTagsDesc": "O contato precisa ter pelo menos uma destas",
+        "excludeTagsLabel": "Excluir tags",
+        "excludeTagsDesc": "Contatos com qualquer uma destas ficam de fora",
+        "optional": "opcional",
+        "customFieldRule": "Regra de campo personalizado",
+        "customFieldRuleDesc": "Envia para os contatos que atendem a esta condição",
+        "csvDrop": "Solte um arquivo aqui ou escolha um",
+        "noTagsMatch": "Nenhuma tag corresponde à sua busca"
       },
       "personalize": {
         "title": "Personalizar variáveis",
-        "subtitle": "Associe as variáveis do modelo a campos do contato ou informe valores fixos.",
+        "subtitle": "Associe as variáveis do modelo a campos do contato ou informe valores fixos",
         "headerImage": "Imagem do cabeçalho",
-        "headerImageDesc": "Este modelo exige uma imagem de cabeçalho.",
+        "headerImageDesc": "Este modelo exige uma imagem de cabeçalho",
         "imageUrl": "URL da imagem",
         "imageUrlPlaceholder": "https://example.com/image.jpg",
         "variables": "Variáveis",
@@ -1157,16 +1216,16 @@
         "typeCustom": "Campo personalizado",
         "staticValue": "Valor fixo",
         "contactField": "Campo do contato",
-        "selectContactField": "Selecione o campo...",
+        "selectContactField": "Selecione o campo",
         "customField": "Campo personalizado",
-        "selectCustomField": "Selecione o campo personalizado...",
+        "selectCustomField": "Selecione o campo personalizado",
         "preview": "Pré-visualização",
         "previewSample": "Mostrando pré-visualização com dados de exemplo.",
-        "noPreview": "Pré-visualização indisponível.",
+        "noPreview": "Pré-visualização indisponível",
         "headerPreviewAlt": "Pré-visualização do cabeçalho",
         "mediaUrlRequired": "É necessária uma URL de mídia para enviar este modelo.",
         "mediaUrlInvalid": "Informe uma URL http(s) válida.",
-        "enterValue": "Informe o valor...",
+        "enterValue": "Informe o valor",
         "loadingFields": "Carregando…",
         "noCustomFields": "Nenhum campo personalizado",
         "unmappedWarning": "Associe todas as variáveis antes de continuar — ainda faltam <mono>{keys}</mono>. Caso contrário, essas variáveis serão enviadas à Meta como strings vazias.",
@@ -1177,11 +1236,14 @@
           "company": "Empresa"
         },
         "sampleName": "João Silva",
-        "sampleCompany": "Empresa Exemplo Ltda."
+        "sampleCompany": "Empresa Exemplo Ltda.",
+        "placeholders": "Variáveis",
+        "placeholdersCount": "{count} neste modelo",
+        "nothingToFill": "Este modelo não tem nada para personalizar"
       },
       "scheduleSend": {
         "title": "Revisar e enviar",
-        "subtitle": "Dê um nome ao seu disparo e confirme o envio.",
+        "subtitle": "Dê um nome ao seu disparo e confirme o envio",
         "broadcastName": "Nome do disparo",
         "broadcastNamePlaceholder": "ex.: Promoção de verão",
         "summary": "Resumo",
@@ -1195,14 +1257,17 @@
         "variablesMapped": "{count} associadas",
         "saveDraft": "Salvar como rascunho",
         "sendNow": "Enviar disparo",
-        "sending": "Enviando...",
-        "preparing": "Preparando...",
+        "sending": "Enviando",
+        "preparing": "Preparando",
         "progressDesc": "Processando {current} de {total} destinatários...",
         "toastFailedPreview": "Falha ao carregar os dados da pré-visualização",
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
-        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita."
+        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
+        "nameHint": "Só a sua equipe vê isto",
+        "reachDesc": "Contatos que receberão esta mensagem",
+        "keepTabOpen": "Mantenha esta aba aberta até terminar. Se ela fechar antes, abra o disparo e selecione Retomar envio"
       }
     },
     "sending": {
@@ -1223,12 +1288,12 @@
   "Automations": {
     "list": {
       "title": "Automações",
-      "subtitle": "Crie fluxos de trabalho que reagem automaticamente a eventos do WhatsApp®.",
-      "create": "Criar automação",
+      "subtitle": "Regras que rodam sozinhas quando algo acontece no WhatsApp®",
+      "create": "Nova automação",
       "retry": "Tentar novamente",
       "templatesTitle": "Modelos para começar rápido",
       "emptyTitle": "Nenhuma automação ainda",
-      "emptyDesc": "Escolha um modelo acima ou crie uma do zero.",
+      "emptyDesc": "Escolha um modelo acima ou crie uma do zero",
       "runs": "{count} execução",
       "runsPlural": "{count} execuções",
       "lastRun": "última {time}",
@@ -1239,7 +1304,7 @@
       "viewLogs": "Ver logs",
       "delete": "Excluir",
       "cancel": "Cancelar",
-      "deleteTitle": "Excluir automação",
+      "deleteTitle": "Excluir automação?",
       "deleteDesc": "Isso remove permanentemente {name} e seu histórico de execuções. Não é possível desfazer.",
       "activeIndicator": "ativa",
       "openMenu": "Abrir menu",
@@ -1252,7 +1317,22 @@
         "duplicateError": "Falha ao duplicar",
         "deleteError": "Falha ao excluir"
       },
-      "loadFailed": "Falha ao carregar as automações"
+      "loadFailed": "Falha ao carregar as automações",
+      "filteredEmptyTitle": "Nenhuma automação aqui",
+      "activeAria": "Ativa",
+      "templateMeta": "{trigger} · {count, plural, one {# etapa} other {# etapas}}",
+      "tabs": {
+        "all": "Todas",
+        "active": "Ativas",
+        "paused": "Pausadas"
+      },
+      "cols": {
+        "automation": "Automação",
+        "trigger": "Gatilho",
+        "runs": "Execuções",
+        "lastRun": "Última execução",
+        "on": "Ativa"
+      }
     },
     "edit": {
       "loading": "Carregando...",
@@ -1269,12 +1349,18 @@
       "stepPlural": "{count} etapas",
       "noSteps": "Nenhuma etapa registrada.",
       "status": {
-        "success": "sucesso",
-        "partial": "parcial",
-        "failed": "falhou"
+        "success": "Sucesso",
+        "partial": "Parcial",
+        "failed": "Falhou"
       },
       "back": "Voltar",
-      "backAria": "Voltar"
+      "backAria": "Voltar",
+      "subtitle": "{name} · cada vez que esta automação rodou, da mais recente para a mais antiga",
+      "filterAll": "Todas",
+      "filterFailed": "Com falha",
+      "filterAria": "Filtrar execuções",
+      "filteredEmptyTitle": "Nenhuma execução com falha",
+      "filteredEmptyDesc": "Todas as execuções desta lista terminaram sem falhas"
     },
     "relative": {
       "never": "nunca",
@@ -1393,7 +1479,9 @@
       },
       "branches": {
         "yes": "Sim",
-        "no": "Não"
+        "no": "Não",
+        "ifYes": "Se sim",
+        "ifNo": "Se não"
       },
       "addStep": "Adicionar etapa",
       "moveUp": "Mover para cima",
@@ -1447,7 +1535,8 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
-        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária."
+        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
+        "conditionHint": "As etapas em “Se sim” são executadas quando isto corresponde; caso contrário, as de “Se não”"
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -1461,7 +1550,22 @@
           "days": "dias"
         },
         "when": "quando {subject}",
-        "noUrl": "sem URL"
+        "noUrl": "sem URL",
+        "notSetUp": "Ainda não configurado",
+        "closeConversation": "Marca a conversa como fechada"
+      },
+      "logs": "Registros",
+      "paused": "Pausada",
+      "nameAria": "Nome da automação",
+      "stepSettings": "Configurações da etapa",
+      "triggerSettings": "O que inicia esta automação",
+      "removeStep": "Remover etapa",
+      "done": "Concluir",
+      "addStepHere": "Adicionar uma etapa aqui",
+      "groups": {
+        "messages": "Mensagens",
+        "contact": "Contato e conversa",
+        "logic": "Lógica"
       }
     }
   },
@@ -1469,7 +1573,7 @@
     "list": {
       "title": "Fluxos",
       "beta": "Beta",
-      "description": "Crie conversas de WhatsApp com ramificações e botões. Útil para menus, perguntas frequentes e triagem antes de um atendente assumir.",
+      "description": "Conversas com botões para menus, perguntas frequentes e triagem de chats antes de uma pessoa assumir",
       "newFlow": "Novo fluxo",
       "statusDraft": "Rascunho",
       "statusActive": "Ativo",
@@ -1484,9 +1588,9 @@
       "emptyDesc": "Crie sua primeira conversa — um menu de boas-vindas, uma consulta de pedido ou um bot de perguntas frequentes. Os clientes tocam em botões; o bot os leva à resposta certa (ou ao agente certo).",
       "createFirst": "Crie seu primeiro fluxo",
       "createTitle": "Criar um novo fluxo",
-      "createDesc": "Comece a partir de um modelo ou do zero.",
+      "createDesc": "Comece a partir de um modelo ou do zero",
       "startTemplate": "Começar a partir de um modelo",
-      "nodeCount": "{count} {count, plural, =1 {nó} other {nós}}",
+      "nodeCount": "{count} {count, plural, =1 {etapa} other {etapas}}",
       "startBlank": "Ou comece em branco",
       "placeholderName": "ex.: Menu de boas-vindas",
       "cancel": "Cancelar",
@@ -1498,7 +1602,19 @@
       "triggerKeyword": "Acionado por: {keywords}",
       "triggerFirstInbound": "Acionado pela primeira mensagem recebida de um contato",
       "triggerManual": "Acionamento manual",
-      "cloneFailedStatus": "Falha ao clonar: {status}"
+      "cloneFailedStatus": "Falha ao clonar: {status}",
+      "tabAll": "Todos",
+      "colFlow": "Fluxo",
+      "colStatus": "Status",
+      "colStartsOn": "Inicia com",
+      "colSteps": "Etapas",
+      "colRuns": "Execuções",
+      "openMenu": "Abrir menu",
+      "viewRuns": "Ver execuções",
+      "deleteTitle": "Excluir o fluxo?",
+      "flowName": "Nome do fluxo",
+      "emptyFilterTitle": "Nenhum fluxo aqui",
+      "emptyFilterDesc": "Crie um menu de boas-vindas, uma consulta de pedidos ou um FAQ"
     },
     "edit": {
       "notFound": "Fluxo não encontrado.",
@@ -1523,7 +1639,13 @@
       "statusTimedOut": "Tempo esgotado",
       "statusPaused": "Pausada pelo agente",
       "statusCancelled": "Cancelada",
-      "statusFailed": "Falhou"
+      "statusFailed": "Falhou",
+      "subline": "{name} · as 50 execuções mais recentes deste fluxo",
+      "back": "Voltar ao fluxo",
+      "summaryCompleted": "{count} concluídas",
+      "summaryHandedOff": "{count} transferidas",
+      "summaryTimedOut": "{count} com tempo esgotado",
+      "summaryActive": "{count} ativas"
     },
     "builder": {
       "triggerTitle": "Gatilho",
@@ -1537,7 +1659,7 @@
       "entryNodePlaceholder": "Escolha o primeiro nó…",
       "nodesTitle": "Nós ({count})",
       "nodesEmpty": "Adicione um nó <strong>Início</strong>, depois um nó <strong>Enviar botões</strong> e então um nó <strong>Transferir para agente</strong> para criar um menu de boas-vindas.",
-      "addNode": "Adicionar nó",
+      "addNode": "Adicionar etapa",
       "setAsEntry": "Definir como entrada",
       "removeNode": "Remover nó",
       "showAdvanced": "Mostrar avançado",
@@ -1545,12 +1667,12 @@
       "nodeKeyLabel": "Chave do nó (identificador interno — mantenha estável para as análises)",
       "replyIdsHint": "Os IDs de resposta de cada opção aparecem acima. O WhatsApp os devolve quando um cliente toca; normalmente você não precisa mexer neles.",
       "badgeEntry": "Entrada",
-      "noNodesYet": "Nenhum nó ainda.",
+      "noNodesYet": "Nenhuma etapa ainda",
       "deleteNode": "Excluir nó",
       "canvasView": "Diagrama",
       "listView": "Lista",
-      "noNodeSelected": "Nenhum nó selecionado",
-      "noNodeDesc": "Selecione um nó no diagrama para editar sua configuração.",
+      "noNodeSelected": "Nenhuma etapa selecionada",
+      "noNodeDesc": "Selecione uma etapa para editar suas configurações",
       "editorView": "Visualização do editor",
       "form": {
         "advancesTo": "Avança para",
@@ -1561,12 +1683,12 @@
         "varKeyHelp": "Use a variável nas perguntas seguintes e nas notas de transferência com",
         "advanceAfterCapture": "Após capturar, avançar para",
         "internalNote": "Nota interna (para o agente que assumir)",
-        "endNodeHelp": "Nó terminal. Quando o executor chega a este nó, a execução é marcada como concluída. Nenhuma configuração necessária.",
+        "endNodeHelp": "Quando uma execução chega a esta etapa, ela é marcada como concluída. Nada para configurar",
         "bodyText": "Texto do corpo",
         "footerText": "Rodapé (opcional, 60 caracteres)",
         "buttonsHelp": "Botões (1–3) — cada um leva a um nó seguinte diferente",
         "optionTitlePlaceholder": "Título visível (≤20 caracteres)",
-        "nextNodePlaceholder": "Próximo nó…",
+        "nextNodePlaceholder": "Próxima etapa…",
         "addButton": "Adicionar botão",
         "buttonLabel": "Rótulo do botão de expandir (≤20 caracteres)",
         "rowsHelp": "Linhas (1–10 no total em todas as seções)",
@@ -1608,14 +1730,15 @@
         "filenameLabel": "Nome do arquivo exibido ao cliente (somente documentos)",
         "filenamePlaceholder": "fatura.pdf",
         "advanceAfterSending": "Após enviar, avançar para",
-        "pickNextNode": "Escolha o próximo nó…",
+        "pickNextNode": "Escolha a próxima etapa…",
         "none": "— Nenhum —",
         "removeSection": "Remover seção",
         "fileUploaded": "Arquivo enviado.",
         "uploadFailed": "Falha ao enviar o arquivo.",
         "fileTooLarge": "O arquivo tem {size} MB — o limite é 16 MB.",
         "defaultOptionTitle": "Opção",
-        "optionN": "Opção {n}"
+        "optionN": "Opção {n}",
+        "removeOption": "Remover opção"
       },
       "categories": {
         "messaging": "Mensagens",
@@ -1663,16 +1786,32 @@
           "label": "Fim",
           "blurb": "Encerra o fluxo"
         }
-      }
+      },
+      "startsKeyword": "Começa quando uma mensagem contém",
+      "startsFirstInbound": "Começa na primeira mensagem de um cliente",
+      "startsManual": "Inicia apenas manualmente",
+      "noKeywords": "Nenhuma palavra-chave ainda",
+      "changeTrigger": "Alterar",
+      "triggerDialogTitle": "Quando este fluxo começa?",
+      "triggerDialogDesc": "Escolha uma opção",
+      "entryStepLabel": "Primeira etapa",
+      "cancel": "Cancelar",
+      "saveTrigger": "Salvar",
+      "done": "Concluir",
+      "remove": "Remover",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Diminuir zoom",
+      "fitView": "Ajustar à tela"
     },
     "validation": {
       "noIssues": "Nenhum problema. Pronto para ativar.",
       "summary": "{errorCount} {errorCount, plural, =1 {erro} other {erros}}, {warningCount} {warningCount, plural, =1 {aviso} other {avisos}}",
-      "jumpToNode": "Ir para o nó {key}"
+      "jumpToNode": "Ir para a etapa {key}",
+      "issuesButton": "{count} {count, plural, =1 {problema} other {problemas}}: {message}"
     },
     "editorState": {
       "saved": "Salvo.",
-      "fixIssues": "Corrija os problemas abaixo antes de ativar.",
+      "fixIssues": "Corrija os problemas antes de ativar.",
       "statusActivated": "Fluxo ativado.",
       "statusArchived": "Arquivado.",
       "statusDraft": "Salvo como rascunho.",
@@ -1713,10 +1852,13 @@
       "delete": "Excluir",
       "pause": "Pausar",
       "activate": "Ativar",
-      "fixIssues": "Corrija os problemas abaixo antes de ativar",
+      "fixIssues": "Corrija os problemas antes de ativar",
       "save": "Salvar",
       "descriptionPlaceholder": "Adicione uma breve descrição (interna — os clientes não a veem)",
-      "descriptionLabel": "Descrição do fluxo"
+      "descriptionLabel": "Descrição do fluxo",
+      "more": "Mais",
+      "description": "Descrição",
+      "done": "Concluir"
     }
   },
   "Settings": {

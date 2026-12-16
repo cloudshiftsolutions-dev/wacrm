@@ -17,7 +17,7 @@ const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
 
 // Pages laid out as fixed panels that fill the screen: the page itself
 // never scrolls, only the panels inside it do.
-const FIT_SCREEN_PATHS = ["/inbox", "/contacts", "/pipelines", "/settings", "/agents"];
+const FIT_SCREEN_PATHS = ["/inbox", "/contacts", "/pipelines", "/settings", "/agents", "/automations", "/flows", "/broadcasts"];
 // Pages that lay out their own full-bleed sections, with no page padding.
 const FLUSH_PATHS = ["/dashboard"];
 function isFitScreen(pathname: string) {

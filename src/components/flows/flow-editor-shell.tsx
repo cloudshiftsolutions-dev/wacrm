@@ -1,58 +1,42 @@
 "use client";
 
 /**
- * View-switcher + chrome for the flow editor.
+ * Chrome + layout for the flow builder. Fills the dashboard content
+ * area as one column:
  *
- * Lays the editor out as one app-like column that fills the dashboard
- * content area (toolbar → mode row → stage → validation bar), matching
- * the Flow Builder design handoff:
- *   - A segmented Canvas / List control on the left of the mode row.
- *   - A node-type legend on the right so the canvas's per-type colors
- *     are decodable at a glance.
- *   - The active view is mounted inside a rounded "stage" that owns its
- *     own scroll/overflow, so the canvas can fill available height and
- *     the list scrolls internally.
+ *   editor bar      back · name · status · Canvas/List · Runs · Save · Activate
+ *   trigger bar     "Starts when …" + keywords + Change | validation summary
+ *   split           canvas or step list  |  step settings panel (340px)
  *
- * Why a separate component:
- *   - The page itself stays trivially small (loading + error + this).
- *   - Either view can stay unaware of the other — they share data
- *     (`{flow, nodes}`) and nothing else.
+ * Below lg the canvas is unavailable (drag-to-connect with ~9px
+ * handles is not a touch workflow): the step list is shown instead,
+ * the Canvas / List switch is hidden, and the settings panel becomes
+ * a bottom sheet that opens when a step is selected.
+ *
+ * Owns the UI state the three regions share and the editor context
+ * does not: the active view, the selected step, and whether the
+ * trigger dialog / bottom sheet is open. Flow data itself lives in
+ * `FlowEditorProvider`.
  *
  * View choice persists per-browser via localStorage so a power user
  * who prefers the list isn't fighting the default on every load.
- * Canvas is the default for everyone else — the original user
- * feedback was that the list shape made flows "hard to understand".
  */
 
-import { useEffect, useState } from "react";
-import { GitFork, List } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
-import { FlowBuilder } from "./flow-builder";
+import { FlowBuilder, StepSettingsPanel, TriggerBar, TriggerDialog } from "./flow-builder";
 import { FlowCanvas } from "./flow-canvas";
-import { FlowEditorProvider } from "./flow-editor-state";
-import { EditorHeader } from "./header";
-import { ValidationPanel } from "./validation-panel";
-import { NODE_META, nodeColors, type NodeType } from "./shared";
-import { cn } from "@/lib/utils";
+import { FlowEditorProvider, useFlowEditor } from "./flow-editor-state";
+import { EditorHeader, type EditorView } from "./header";
+import { IssueSummaryButton } from "./validation-panel";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 import type { FlowRow, FlowNodeRow } from "@/lib/flows/types";
-import { useTranslations } from "next-intl";
 
-/**
- * Below this viewport width we force list view and hide the toggle.
- * Canvas with drag-to-connect on a phone is unusable — handles are
- * ~10px and live finger drags from one node to another aren't a
- * practical workflow. Matches Tailwind's `md` breakpoint.
- */
-const MOBILE_BREAKPOINT = "(max-width: 767px)";
-
-type View = "canvas" | "list";
+/** Below Tailwind's `lg` the canvas and side panel give way to the
+ *  list and the bottom sheet. */
+const COMPACT_BREAKPOINT = "(max-width: 1023px)";
 
 const STORAGE_KEY = "wacrm.flowEditor.view";
-
-// Legend covers every node type, derived from NODE_META so a new type
-// can't silently go undocumented. NODE_META's key order already reads
-// the way a flow flows: start → talk → capture → branch → mutate → end.
-const LEGEND_TYPES = Object.keys(NODE_META) as NodeType[];
 
 interface Props {
   initialFlow: FlowRow;
@@ -60,14 +44,21 @@ interface Props {
 }
 
 export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
-  const t = useTranslations("Flows.builder");
+  return (
+    <FlowEditorProvider initialFlow={initialFlow} initialNodes={initialNodes}>
+      <EditorLayout />
+    </FlowEditorProvider>
+  );
+}
+
+function EditorLayout() {
+  const { state, requestFlash } = useFlowEditor();
 
   // Read the persisted choice in the useState initializer. Safe even
   // though this is a client component because the parent page only
   // mounts us AFTER a client-side fetch resolves — there's no SSR
   // pass for this subtree, so no hydration mismatch to worry about.
-  // Default to `canvas` (the new default) when nothing is saved.
-  const [view, setView] = useState<View>(() => {
+  const [view, setView] = useState<EditorView>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "canvas" || saved === "list") return saved;
@@ -77,14 +68,13 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
     return "canvas";
   });
 
-  // Live mobile detection. We don't render canvas under the
-  // breakpoint regardless of `view` — but we keep `view` itself
-  // intact so the user's preference comes back when they widen
-  // again (e.g. rotating a tablet, resizing a window).
-  const isMobile = useMatchMedia(MOBILE_BREAKPOINT);
-  const effectiveView: View = isMobile ? "list" : view;
+  // We don't render the canvas under the breakpoint regardless of
+  // `view` — but `view` itself stays intact so the preference comes
+  // back when the window widens again.
+  const isCompact = useMatchMedia(COMPACT_BREAKPOINT);
+  const effectiveView: EditorView = isCompact ? "list" : view;
 
-  const choose = (next: View) => {
+  const choose = (next: EditorView) => {
     setView(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
@@ -93,69 +83,87 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
     }
   };
 
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  // The bottom sheet can be dismissed without dropping the selection
+  // (the card stays highlighted), so it has its own flag.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [triggerOpen, setTriggerOpen] = useState(false);
+
+  const select = useCallback((key: string | null) => {
+    setSelectedKey(key);
+    setSheetOpen(key !== null);
+  }, []);
+
+  const jumpToStep = useCallback(
+    (key: string) => {
+      select(key);
+      requestFlash(key);
+    },
+    [select, requestFlash],
+  );
+
+  const closePanel = useCallback(() => select(null), [select]);
+
+  const selectedNode =
+    (selectedKey && state.nodes.find((n) => n.node_key === selectedKey)) ||
+    null;
+
   return (
-    <FlowEditorProvider initialFlow={initialFlow} initialNodes={initialNodes}>
-      <div className="flex h-full min-h-0 flex-col">
-        <EditorHeader />
+    <div className="flex min-h-0 flex-1 flex-col bg-card dark:bg-background">
+      <EditorHeader
+        view={effectiveView}
+        onViewChange={choose}
+        showViewSwitch={!isCompact}
+      />
+      <TriggerBar onChange={() => setTriggerOpen(true)}>
+        <IssueSummaryButton
+          onJumpToStep={jumpToStep}
+          onOpenTrigger={() => setTriggerOpen(true)}
+        />
+      </TriggerBar>
 
-        {/* ---- mode row: view toggle + node-type legend ----
-            Omitted entirely on mobile (canvas is unavailable there and
-            the legend is lg-only), so there's no empty band above the
-            stage on small screens. */}
-        {!isMobile && (
-          <div className="flex items-center gap-4 px-6 py-3.5">
-            <div
-              role="group"
-              aria-label={t("editorView")}
-              className="inline-flex gap-0.5 rounded-lg border border-border bg-muted p-0.5"
-            >
-              <SegButton
-                active={effectiveView === "canvas"}
-                onClick={() => choose("canvas")}
-                icon={<GitFork className="h-3.5 w-3.5" />}
-                label={t("canvasView")}
-              />
-              <SegButton
-                active={effectiveView === "list"}
-                onClick={() => choose("list")}
-                icon={<List className="h-3.5 w-3.5" />}
-                label={t("listView")}
-              />
-            </div>
-            <div className="ml-auto hidden flex-wrap items-center gap-x-3.5 gap-y-1.5 lg:flex">
-              {LEGEND_TYPES.map((t_type) => (
-                <span
-                  key={t_type}
-                  className="inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ background: nodeColors(t_type).solid }}
-                  />
-                  {t(`nodes.${t_type}.label`)}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ---- stage: the active view, owning its own overflow ---- */}
-        <div className="relative mx-6 min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="relative flex min-h-0 min-w-0 flex-col">
           {effectiveView === "canvas" ? (
-            <FlowCanvas />
+            <FlowCanvas selectedKey={selectedKey} onSelect={select} />
           ) : (
-            <div className="absolute inset-0 overflow-y-auto">
-              <FlowBuilder />
-            </div>
+            <FlowBuilder selectedKey={selectedKey} onSelect={select} />
           )}
         </div>
-
-        {/* ---- validation / activate-readiness bar ---- */}
-        <div className="px-6 pb-5 pt-3">
-          <ValidationPanel />
-        </div>
+        {!isCompact && (
+          <aside className="flex min-h-0 flex-col border-l border-border">
+            <StepSettingsPanel
+              node={selectedNode}
+              onClose={closePanel}
+              onRenamed={setSelectedKey}
+            />
+          </aside>
+        )}
       </div>
-    </FlowEditorProvider>
+
+      {isCompact && (
+        <Sheet
+          open={sheetOpen && selectedNode !== null}
+          onOpenChange={(open) => {
+            if (!open) setSheetOpen(false);
+          }}
+        >
+          <SheetContent
+            side="bottom"
+            className="max-h-[78dvh] gap-0 rounded-t-[16px] border-border bg-card p-0"
+          >
+            <StepSettingsPanel
+              node={selectedNode}
+              inSheet
+              onClose={closePanel}
+              onRenamed={setSelectedKey}
+            />
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <TriggerDialog open={triggerOpen} onOpenChange={setTriggerOpen} />
+    </div>
   );
 }
 
@@ -173,39 +181,8 @@ function useMatchMedia(query: string): boolean {
     if (typeof window === "undefined") return;
     const mql = window.matchMedia(query);
     const handler = (e: MediaQueryListEvent) => setMatches(e.matches);
-    // Safari < 14 still uses addListener; addEventListener is the
-    // modern path. Both fire identically.
     mql.addEventListener("change", handler);
     return () => mql.removeEventListener("change", handler);
   }, [query]);
   return matches;
-}
-
-function SegButton({
-  active,
-  onClick,
-  icon,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors",
-        active
-          ? "bg-card text-primary shadow-sm"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {icon}
-      {label}
-    </button>
-  );
 }

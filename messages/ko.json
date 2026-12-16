@@ -988,10 +988,10 @@
   "Broadcasts": {
     "page": {
       "title": "브로드캐스트",
-      "subtitle": "승인된 템플릿을 사용해 연락처에 대량 메시지를 보내세요.",
+      "subtitle": "승인된 템플릿 하나를 여러 연락처에 한 번에 보내고 누가 받았는지 확인하세요",
       "newBroadcast": "새 브로드캐스트",
       "noBroadcastsYet": "아직 브로드캐스트가 없습니다",
-      "createFirst": "첫 브로드캐스트를 만들어 연락처에 대규모로 도달해보세요.",
+      "createFirst": "첫 브로드캐스트를 만들어 연락처에 대규모로 도달해보세요",
       "table": {
         "name": "이름",
         "template": "템플릿",
@@ -999,11 +999,25 @@
         "delivery": "전달",
         "read": "읽음",
         "status": "상태",
-        "date": "날짜"
+        "date": "날짜",
+        "delivered": "전달됨"
       },
       "errorLoad": "브로드캐스트를 불러오지 못했습니다",
       "broadcastInProgress": "브로드캐스트 진행 중",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "tabs": {
+        "all": "전체",
+        "sent": "전송됨",
+        "sending": "전송 중",
+        "draft": "초안",
+        "failed": "실패"
+      },
+      "recipientsCount": "{count, plural, other {수신자 #명}}",
+      "notSentYet": "아직 보내지 않음",
+      "viewResults": "결과 보기",
+      "openMenu": "메뉴 열기",
+      "emptyFilterTitle": "여기에는 브로드캐스트가 없습니다",
+      "emptyFilterHint": "다른 탭을 선택하거나 새 브로드캐스트를 만드세요"
     },
     "status": {
       "draft": "초안",
@@ -1065,7 +1079,14 @@
       "toastResumeStartedCapped": "{count}명에게 백그라운드로 발송 중입니다. 나머지 {remaining}명은 한 번 더 실행해야 합니다.",
       "toastResumeFailed": "이어서 발송할 수 없습니다: {error}",
       "unknownError": "알 수 없는 오류",
-      "unknownContact": "알 수 없음"
+      "unknownContact": "알 수 없음",
+      "templateLabel": "템플릿",
+      "createdLower": "{date} 생성",
+      "ofTotal": "전체의 {percent}%",
+      "funnelHint": "각 막대는 전체 수신자 {total}명 중 비율입니다",
+      "deleteDescription": "수신자별 결과가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+      "pickAnotherStatus": "다른 상태를 선택하세요",
+      "filterLabel": "상태로 필터"
     },
     "new": {
       "title": "새 브로드캐스트",
@@ -1083,7 +1104,29 @@
       "toastDraftSaved": "초안이 저장되었습니다",
       "broadcastFailed": "브로드캐스트 실패",
       "toastSendTakenOver": "다른 전송 작업이 이 브로드캐스트를 넘겨받아 이 탭에서는 전송을 중단했습니다. 브로드캐스트를 열어 진행 상황을 확인하세요.",
-      "toastSendInterrupted": "서버 연결이 끊겨 전송이 중단되었습니다. 브로드캐스트를 열고 이어서 발송을 눌러 남은 수신자에게 보내세요. 버튼은 5분 이내에 표시됩니다."
+      "toastSendInterrupted": "서버 연결이 끊겨 전송이 중단되었습니다. 브로드캐스트를 열고 이어서 발송을 눌러 남은 수신자에게 보내세요. 버튼은 5분 이내에 표시됩니다.",
+      "backToList": "브로드캐스트로 돌아가기",
+      "stepsLabel": "단계",
+      "stepChip": "{total}단계 중 {current}단계 · {name}",
+      "nextHint": "다음: {name}",
+      "saveDraft": "초안 저장",
+      "railRecipients": "{count, plural, other {수신자 #명}}",
+      "railPlaceholders": "{count, plural, other {변수 #개}}",
+      "railNoTemplate": "선택 안 함",
+      "railNotNamed": "이름 없음",
+      "side": {
+        "preview": "미리보기",
+        "sampleHint": "샘플 데이터로 표시됩니다",
+        "previewFor": "{name} 님의 정보로 표시됩니다",
+        "summary": "요약",
+        "template": "템플릿",
+        "language": "언어",
+        "audience": "대상",
+        "reach": "예상 도달 수",
+        "placeholders": "변수",
+        "filled": "{total}개 중 {filled}개 입력됨",
+        "none": "없음"
+      }
     },
     "wizard": {
       "next": "다음",
@@ -1091,34 +1134,41 @@
       "cancel": "취소",
       "chooseTemplate": {
         "title": "템플릿 선택",
-        "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요.",
-        "noTemplates": "사용 가능한 템플릿이 없습니다.",
-        "createFirst": "먼저 설정에서 템플릿을 만드세요.",
-        "errorLoad": "템플릿을 불러오지 못했습니다"
+        "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요",
+        "noTemplates": "사용 가능한 템플릿이 없습니다",
+        "createFirst": "먼저 설정에서 템플릿을 만드세요",
+        "errorLoad": "템플릿을 불러오지 못했습니다",
+        "missingHint": "원하는 템플릿이 없나요? 설정에서 만든 뒤 승인을 기다리세요",
+        "headerChip": {
+          "image": "이미지 헤더",
+          "video": "동영상 헤더",
+          "document": "문서 헤더"
+        },
+        "buttonCount": "{count, plural, other {버튼 #개}}"
       },
       "selectAudience": {
         "title": "대상 선택",
-        "subtitle": "이 브로드캐스트를 받을 대상을 선택하세요.",
+        "subtitle": "이 브로드캐스트를 받을 대상을 선택하세요",
         "method": {
           "all": "전체 연락처",
           "tags": "태그로 필터링",
           "customField": "커스텀 필드",
           "csv": "CSV 업로드"
         },
-        "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다.",
-        "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다.",
-        "tagDesc": "특정 태그와 일치하는 연락처에 보냅니다.",
-        "customFieldDesc": "커스텀 필드 규칙과 일치하는 연락처에 보냅니다.",
-        "csvDesc": "전화번호(선택적으로 이름 포함)가 담긴 CSV를 업로드하세요.",
+        "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다",
+        "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다",
+        "tagDesc": "특정 태그와 일치하는 연락처에 보냅니다",
+        "customFieldDesc": "커스텀 필드 규칙과 일치하는 연락처에 보냅니다",
+        "csvDesc": "전화번호(선택적으로 이름 포함)가 담긴 CSV를 업로드하세요",
         "selectTags": "태그 선택",
-        "searchTags": "태그 검색...",
-        "noTagsFound": "태그를 찾을 수 없습니다.",
+        "searchTags": "태그 검색",
+        "noTagsFound": "태그를 찾을 수 없습니다",
         "excludeTags": "제외할 태그 (선택)",
         "countryTitle": "전화번호 국가",
         "countryDesc": "전화번호가 이 국가 번호로 시작하는 연락처만 포함합니다. +1에는 미국, 캐나다 및 기타 북미 번호가 포함됩니다. 전화번호가 없는 연락처는 제외됩니다.",
-        "searchExcludeTags": "제외할 태그 검색...",
+        "searchExcludeTags": "제외할 태그 검색",
         "field": "필드",
-        "selectField": "필드 선택...",
+        "selectField": "필드 선택",
         "operator": "연산자",
         "operatorIs": "같음",
         "operatorIsNot": "같지 않음",
@@ -1140,13 +1190,22 @@
         "recipientList": "받는 사람",
         "noName": "이름 없음",
         "andMore": "외 {count}명",
-        "tooManyToList": "여기에 표시하기에는 사람이 너무 많습니다. 위의 필터로 대상을 확인하세요."
+        "tooManyToList": "여기에 표시하기에는 사람이 너무 많습니다. 위의 필터로 대상을 확인하세요.",
+        "includeTags": "포함할 태그",
+        "includeTagsDesc": "연락처에 이 중 하나 이상의 태그가 있어야 합니다",
+        "excludeTagsLabel": "제외할 태그",
+        "excludeTagsDesc": "이 중 하나라도 있는 연락처는 제외됩니다",
+        "optional": "선택",
+        "customFieldRule": "커스텀 필드 규칙",
+        "customFieldRuleDesc": "이 조건에 맞는 연락처에 전송합니다",
+        "csvDrop": "파일을 여기에 놓거나 선택하세요",
+        "noTagsMatch": "검색과 일치하는 태그가 없습니다"
       },
       "personalize": {
         "title": "변수 개인화",
-        "subtitle": "템플릿 변수를 연락처 필드에 매핑하거나 고정 값을 입력하세요.",
+        "subtitle": "템플릿 변수를 연락처 필드에 매핑하거나 고정 값을 입력하세요",
         "headerImage": "헤더 이미지",
-        "headerImageDesc": "이 템플릿에는 헤더 이미지가 필요합니다.",
+        "headerImageDesc": "이 템플릿에는 헤더 이미지가 필요합니다",
         "imageUrl": "이미지 URL",
         "imageUrlPlaceholder": "https://example.com/image.jpg",
         "variables": "변수",
@@ -1157,16 +1216,16 @@
         "typeCustom": "커스텀 필드",
         "staticValue": "고정 값",
         "contactField": "연락처 필드",
-        "selectContactField": "필드 선택...",
+        "selectContactField": "필드 선택",
         "customField": "커스텀 필드",
-        "selectCustomField": "커스텀 필드 선택...",
+        "selectCustomField": "커스텀 필드 선택",
         "preview": "미리보기",
         "previewSample": "샘플 데이터로 미리보기를 표시합니다.",
-        "noPreview": "미리보기를 사용할 수 없습니다.",
+        "noPreview": "미리보기를 사용할 수 없습니다",
         "headerPreviewAlt": "헤더 미리보기",
         "mediaUrlRequired": "이 템플릿을 보내려면 미디어 URL이 필요합니다.",
         "mediaUrlInvalid": "올바른 http(s) URL을 입력하세요.",
-        "enterValue": "값을 입력하세요...",
+        "enterValue": "값을 입력하세요",
         "loadingFields": "불러오는 중…",
         "noCustomFields": "커스텀 필드 없음",
         "unmappedWarning": "계속하기 전에 모든 자리표시자를 매핑하세요 — 아직 <mono>{keys}</mono>이(가) 비어 있습니다. 그대로 두면 해당 자리표시자가 빈 문자열로 Meta에 전송됩니다.",
@@ -1177,11 +1236,14 @@
           "company": "회사"
         },
         "sampleName": "홍길동",
-        "sampleCompany": "예시 주식회사"
+        "sampleCompany": "예시 주식회사",
+        "placeholders": "변수",
+        "placeholdersCount": "이 템플릿에 {count}개",
+        "nothingToFill": "이 템플릿에는 개인화할 항목이 없습니다"
       },
       "scheduleSend": {
         "title": "검토 및 전송",
-        "subtitle": "브로드캐스트 이름을 입력하고 전송을 확인하세요.",
+        "subtitle": "브로드캐스트 이름을 입력하고 전송을 확인하세요",
         "broadcastName": "브로드캐스트 이름",
         "broadcastNamePlaceholder": "예: 여름 프로모션",
         "summary": "요약",
@@ -1195,14 +1257,17 @@
         "variablesMapped": "{count}개 매핑됨",
         "saveDraft": "초안으로 저장",
         "sendNow": "브로드캐스트 전송",
-        "sending": "전송 중...",
-        "preparing": "준비 중...",
+        "sending": "전송 중",
+        "preparing": "준비 중",
         "progressDesc": "수신자 {total}명 중 {current}명 처리 중...",
         "toastFailedPreview": "미리보기 데이터를 불러오지 못했습니다",
         "estimatedReach": "예상 도달 수",
         "language": "언어",
         "confirmTitle": "브로드캐스트 확인",
-        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다."
+        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
+        "nameHint": "팀원에게만 표시됩니다",
+        "reachDesc": "이 메시지를 받을 연락처",
+        "keepTabOpen": "완료될 때까지 이 탭을 열어 두세요. 먼저 닫히면 브로드캐스트를 열고 전송 재개를 선택하세요"
       }
     },
     "sending": {
@@ -1223,12 +1288,12 @@
   "Automations": {
     "list": {
       "title": "자동화",
-      "subtitle": "WhatsApp® 이벤트에 자동으로 반응하는 워크플로를 만드세요.",
-      "create": "자동화 만들기",
+      "subtitle": "WhatsApp®에서 일이 생기면 스스로 실행되는 규칙",
+      "create": "새 자동화",
       "retry": "다시 시도",
       "templatesTitle": "빠른 시작 템플릿",
       "emptyTitle": "아직 자동화가 없습니다",
-      "emptyDesc": "위의 템플릿을 선택하거나 처음부터 새로 만드세요.",
+      "emptyDesc": "위의 템플릿을 선택하거나 처음부터 새로 만드세요",
       "runs": "실행 {count}회",
       "runsPlural": "실행 {count}회",
       "lastRun": "마지막 실행 {time}",
@@ -1239,7 +1304,7 @@
       "viewLogs": "로그 보기",
       "delete": "삭제",
       "cancel": "취소",
-      "deleteTitle": "자동화 삭제",
+      "deleteTitle": "자동화를 삭제할까요?",
       "deleteDesc": "{name}과(와) 실행 기록이 영구적으로 삭제됩니다. 되돌릴 수 없습니다.",
       "activeIndicator": "활성",
       "openMenu": "메뉴 열기",
@@ -1252,7 +1317,22 @@
         "duplicateError": "복제하지 못했습니다",
         "deleteError": "삭제하지 못했습니다"
       },
-      "loadFailed": "자동화를 불러오지 못했습니다"
+      "loadFailed": "자동화를 불러오지 못했습니다",
+      "filteredEmptyTitle": "여기에는 자동화가 없습니다",
+      "activeAria": "활성",
+      "templateMeta": "{trigger} · 단계 {count}개",
+      "tabs": {
+        "all": "전체",
+        "active": "활성",
+        "paused": "일시 중지"
+      },
+      "cols": {
+        "automation": "자동화",
+        "trigger": "트리거",
+        "runs": "실행",
+        "lastRun": "마지막 실행",
+        "on": "켜짐"
+      }
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1274,7 +1354,13 @@
         "failed": "실패"
       },
       "back": "뒤로",
-      "backAria": "뒤로"
+      "backAria": "뒤로",
+      "subtitle": "{name} · 이 자동화가 실행된 모든 기록, 최신순",
+      "filterAll": "전체",
+      "filterFailed": "실패",
+      "filterAria": "실행 필터",
+      "filteredEmptyTitle": "실패한 실행이 없습니다",
+      "filteredEmptyDesc": "이 목록의 모든 실행이 실패 없이 끝났습니다"
     },
     "relative": {
       "never": "없음",
@@ -1393,7 +1479,9 @@
       },
       "branches": {
         "yes": "예",
-        "no": "아니요"
+        "no": "아니요",
+        "ifYes": "예인 경우",
+        "ifNo": "아니요인 경우"
       },
       "addStep": "단계 추가",
       "moveUp": "위로 이동",
@@ -1447,7 +1535,8 @@
         "matchExact": "정확히 일치",
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
-        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다."
+        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
+        "conditionHint": "조건이 일치하면 “예인 경우”의 단계가, 그렇지 않으면 “아니요인 경우”의 단계가 실행됩니다"
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -1461,7 +1550,22 @@
           "days": "일"
         },
         "when": "{subject} 조건",
-        "noUrl": "URL 없음"
+        "noUrl": "URL 없음",
+        "notSetUp": "아직 설정되지 않음",
+        "closeConversation": "채팅을 닫힘으로 표시"
+      },
+      "logs": "로그",
+      "paused": "일시중지됨",
+      "nameAria": "자동화 이름",
+      "stepSettings": "단계 설정",
+      "triggerSettings": "이 자동화를 시작하는 조건",
+      "removeStep": "단계 제거",
+      "done": "완료",
+      "addStepHere": "여기에 단계 추가",
+      "groups": {
+        "messages": "메시지",
+        "contact": "연락처 및 채팅",
+        "logic": "로직"
       }
     }
   },
@@ -1469,7 +1573,7 @@
     "list": {
       "title": "플로우",
       "beta": "베타",
-      "description": "분기하는 버튼 기반 WhatsApp 대화를 만드세요. 메뉴, FAQ, 사람이 개입하기 전 1차 응대에 유용합니다.",
+      "description": "메뉴, FAQ, 사람이 개입하기 전 채팅 분류를 위한 버튼 기반 대화",
       "newFlow": "새 플로우",
       "statusDraft": "초안",
       "statusActive": "활성",
@@ -1484,9 +1588,9 @@
       "emptyDesc": "첫 대화를 만들어보세요 — 환영 메뉴, 주문 조회, FAQ 봇 등. 고객이 버튼을 탭하면 봇이 알맞은 답변(또는 알맞은 상담원)으로 안내합니다.",
       "createFirst": "첫 플로우 만들기",
       "createTitle": "새 플로우 만들기",
-      "createDesc": "템플릿에서 시작하거나 처음부터 만드세요.",
+      "createDesc": "템플릿에서 시작하거나 처음부터 만드세요",
       "startTemplate": "템플릿에서 시작",
-      "nodeCount": "노드 {count}개",
+      "nodeCount": "단계 {count}개",
       "startBlank": "또는 빈 상태로 시작",
       "placeholderName": "예: 환영 메뉴",
       "cancel": "취소",
@@ -1498,7 +1602,19 @@
       "triggerKeyword": "트리거 조건: {keywords}",
       "triggerFirstInbound": "연락처의 첫 수신 메시지에서 트리거됨",
       "triggerManual": "수동 트리거",
-      "cloneFailedStatus": "복제 실패: {status}"
+      "cloneFailedStatus": "복제 실패: {status}",
+      "tabAll": "전체",
+      "colFlow": "플로우",
+      "colStatus": "상태",
+      "colStartsOn": "시작 조건",
+      "colSteps": "단계",
+      "colRuns": "실행",
+      "openMenu": "메뉴 열기",
+      "viewRuns": "실행 기록 보기",
+      "deleteTitle": "플로우를 삭제할까요?",
+      "flowName": "플로우 이름",
+      "emptyFilterTitle": "여기에는 플로우가 없습니다",
+      "emptyFilterDesc": "환영 메뉴, 주문 조회 또는 FAQ를 만들어 보세요"
     },
     "edit": {
       "notFound": "플로우를 찾을 수 없습니다.",
@@ -1523,7 +1639,13 @@
       "statusTimedOut": "시간 초과",
       "statusPaused": "상담원이 일시 중지함",
       "statusCancelled": "취소됨",
-      "statusFailed": "실패"
+      "statusFailed": "실패",
+      "subline": "{name} · 이 플로우의 가장 최근 실행 50건",
+      "back": "플로우로 돌아가기",
+      "summaryCompleted": "완료 {count}건",
+      "summaryHandedOff": "인계 {count}건",
+      "summaryTimedOut": "시간 초과 {count}건",
+      "summaryActive": "진행 중 {count}건"
     },
     "builder": {
       "triggerTitle": "트리거",
@@ -1537,7 +1659,7 @@
       "entryNodePlaceholder": "첫 노드를 선택하세요…",
       "nodesTitle": "노드 ({count}개)",
       "nodesEmpty": "<strong>시작</strong> 노드를 추가한 뒤 <strong>버튼 보내기</strong> 노드, 그다음 <strong>인계</strong> 노드를 추가하세요 — 브리프에 나온 환영 메뉴 구조입니다.",
-      "addNode": "노드 추가",
+      "addNode": "단계 추가",
       "setAsEntry": "시작 노드로 설정",
       "removeNode": "노드 제거",
       "showAdvanced": "고급 설정 표시",
@@ -1545,12 +1667,12 @@
       "nodeKeyLabel": "노드 키 (내부 식별자 — 분석을 위해 값을 고정하세요)",
       "replyIdsHint": "각 옵션의 응답 ID는 위에 인라인으로 표시됩니다. 고객이 탭했을 때 WhatsApp이 반환하는 값이며, 보통 직접 수정할 필요는 없습니다.",
       "badgeEntry": "시작",
-      "noNodesYet": "아직 노드가 없습니다.",
+      "noNodesYet": "아직 단계가 없습니다",
       "deleteNode": "노드 삭제",
       "canvasView": "캔버스",
       "listView": "목록",
-      "noNodeSelected": "선택된 노드가 없습니다",
-      "noNodeDesc": "캔버스에서 노드를 선택해 설정을 편집하세요.",
+      "noNodeSelected": "선택된 단계가 없습니다",
+      "noNodeDesc": "단계를 선택해 설정을 편집하세요",
       "editorView": "편집기 보기",
       "form": {
         "advancesTo": "다음 진행",
@@ -1561,12 +1683,12 @@
         "varKeyHelp": "다음과 같이 이후 프롬프트와 인계 메모에서 참조할 수 있습니다",
         "advanceAfterCapture": "수집 후 다음 진행",
         "internalNote": "내부 메모 (인계받는 상담원용)",
-        "endNodeHelp": "종료 노드입니다. 러너가 이 노드에 도달하면 실행이 완료로 표시됩니다. 추가 설정이 필요 없습니다.",
+        "endNodeHelp": "실행이 이 단계에 도달하면 완료로 표시됩니다. 설정할 것이 없습니다",
         "bodyText": "본문 텍스트",
         "footerText": "푸터 (선택, 60자)",
         "buttonsHelp": "버튼 (1–3개) — 각 버튼은 서로 다른 다음 노드로 연결됩니다",
         "optionTitlePlaceholder": "표시될 제목 (20자 이하)",
-        "nextNodePlaceholder": "다음 노드…",
+        "nextNodePlaceholder": "다음 단계…",
         "addButton": "버튼 추가",
         "buttonLabel": "탭하여 펼치는 버튼 라벨 (20자 이하)",
         "rowsHelp": "행 (모든 섹션 합쳐 1–10개)",
@@ -1608,14 +1730,15 @@
         "filenameLabel": "고객에게 표시될 파일명 (문서 전용)",
         "filenamePlaceholder": "invoice.pdf",
         "advanceAfterSending": "전송 후 다음 진행",
-        "pickNextNode": "다음 노드를 선택하세요…",
+        "pickNextNode": "다음 단계를 선택하세요…",
         "none": "— 없음 —",
         "removeSection": "섹션 제거",
         "fileUploaded": "파일이 업로드되었습니다.",
         "uploadFailed": "업로드에 실패했습니다.",
         "fileTooLarge": "파일이 {size}MB입니다 — 제한은 16MB입니다.",
         "defaultOptionTitle": "옵션",
-        "optionN": "옵션 {n}"
+        "optionN": "옵션 {n}",
+        "removeOption": "옵션 제거"
       },
       "categories": {
         "messaging": "메시징",
@@ -1663,16 +1786,32 @@
           "label": "종료",
           "blurb": "플로우를 종료합니다"
         }
-      }
+      },
+      "startsKeyword": "메시지에 다음이 포함되면 시작",
+      "startsFirstInbound": "고객의 첫 메시지에서 시작",
+      "startsManual": "수동으로만 시작",
+      "noKeywords": "아직 키워드가 없습니다",
+      "changeTrigger": "변경",
+      "triggerDialogTitle": "이 플로우는 언제 시작하나요?",
+      "triggerDialogDesc": "하나를 선택하세요",
+      "entryStepLabel": "첫 단계",
+      "cancel": "취소",
+      "saveTrigger": "저장",
+      "done": "완료",
+      "remove": "제거",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "fitView": "화면에 맞추기"
     },
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
       "summary": "오류 {errorCount}건, 경고 {warningCount}건",
-      "jumpToNode": "{key} 노드로 이동"
+      "jumpToNode": "{key} 단계로 이동",
+      "issuesButton": "문제 {count}개: {message}"
     },
     "editorState": {
       "saved": "저장되었습니다.",
-      "fixIssues": "활성화하기 전에 아래 문제를 해결하세요.",
+      "fixIssues": "활성화하기 전에 문제를 해결하세요.",
       "statusActivated": "플로우가 활성화되었습니다.",
       "statusArchived": "보관되었습니다.",
       "statusDraft": "초안으로 저장되었습니다.",
@@ -1713,10 +1852,13 @@
       "delete": "삭제",
       "pause": "일시 중지",
       "activate": "활성화",
-      "fixIssues": "활성화하기 전에 아래 문제를 해결하세요",
+      "fixIssues": "활성화하기 전에 문제를 해결하세요",
       "save": "저장",
       "descriptionPlaceholder": "짧은 설명을 추가하세요 (내부용 — 고객에게는 보이지 않습니다)",
-      "descriptionLabel": "플로우 설명"
+      "descriptionLabel": "플로우 설명",
+      "more": "더보기",
+      "description": "설명",
+      "done": "완료"
     }
   },
   "Settings": {

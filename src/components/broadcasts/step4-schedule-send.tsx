@@ -1,9 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { countAudience, type AudienceConfig } from '@/lib/broadcast-audience';
-import { phoneCountryOptions } from '@/lib/contacts/phone-country';
-import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,22 +7,32 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { Loader2, Send } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import {
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from '@/components/settings/settings-layout';
+import { cn } from '@/lib/utils';
+import { PREVIEW_MAX_AUDIENCE, type AudienceEstimate } from './step2-select-audience';
+
+/** Recipients named in the reach box; the rest are "and N more". */
+const REACH_SHOWN = 5;
 
 interface Step4Props {
   name: string;
   onNameChange: (name: string) => void;
   template: MessageTemplate;
-  audience: AudienceConfig;
+  /** From `useAudienceEstimate`, owned by the wizard. */
+  estimate: AudienceEstimate;
   onSend: () => void;
-  onSaveDraft?: () => void;
-  onBack: () => void;
+  /** The confirmation dialog; opened by the wizard's Send button. */
+  confirmOpen: boolean;
+  onConfirmOpenChange: (open: boolean) => void;
   isProcessing: boolean;
   progress: number;
 }
@@ -35,195 +41,175 @@ export function Step4ScheduleSend({
   name,
   onNameChange,
   template,
-  audience,
+  estimate,
   onSend,
-  onSaveDraft,
-  onBack,
+  confirmOpen,
+  onConfirmOpenChange,
   isProcessing,
   progress,
 }: Step4Props) {
   const t = useTranslations('Broadcasts.wizard');
-  const locale = useLocale();
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [estimatedReach, setEstimatedReach] = useState<number>(0);
-  const [loadingReach, setLoadingReach] = useState(true);
-
-  useEffect(() => {
-    async function calculateReach() {
-      setLoadingReach(true);
-      try {
-        setEstimatedReach((await countAudience(createClient(), audience)) ?? 0);
-      } catch {
-        setEstimatedReach(0);
-      } finally {
-        setLoadingReach(false);
-      }
-    }
-
-    calculateReach();
-  }, [audience]);
-
-  const audienceLabel =
-    audience.type === 'all'
-      ? t('scheduleSend.audienceAll')
-      : audience.type === 'tags'
-        ? t('scheduleSend.audienceTags')
-        : audience.type === 'csv'
-          ? t('scheduleSend.audienceCsv')
-          : t('scheduleSend.audienceField');
-
-  const countryLabel = audience.countryCode
-    ? phoneCountryOptions(locale).find(
-        (option) => option.callingCode === audience.countryCode,
-      )?.label
-    : undefined;
+  const { people, loadingCount } = estimate;
+  // An unknown count is shown (and confirmed) as 0, as before.
+  const estimatedReach = estimate.estimatedCount ?? 0;
+  const shownPeople = people?.slice(0, REACH_SHOWN) ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('scheduleSend.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('scheduleSend.subtitle')}
-        </p>
-      </div>
+    <div>
+      <h2 className="text-lg leading-[26px] font-medium text-foreground">
+        {t('scheduleSend.title')}
+      </h2>
+      <p className="mt-0.5 mb-5 text-sm text-muted-foreground">
+        {t('scheduleSend.subtitle')}
+      </p>
 
-      {/* Broadcast Name */}
-      <div>
-        <label className="mb-1.5 block text-sm font-medium text-foreground">{t('scheduleSend.broadcastName')}</label>
-        <Input
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
-          placeholder={t('scheduleSend.broadcastNamePlaceholder')}
-          className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
-        />
-      </div>
+      <div className={cn('transition-opacity', isProcessing && 'opacity-60')}>
+        {/* Broadcast Name */}
+        <div className="max-w-[520px]">
+          <label
+            htmlFor="broadcast-name"
+            className="mb-1.5 block text-[13px] text-muted-foreground"
+          >
+            {t('scheduleSend.broadcastName')}
+          </label>
+          <Input
+            id="broadcast-name"
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            placeholder={t('scheduleSend.broadcastNamePlaceholder')}
+            disabled={isProcessing}
+            className={cn(settingsInputClass, 'w-full')}
+          />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {t('scheduleSend.nameHint')}
+          </p>
+        </div>
 
-      {/* Summary Card */}
-      <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
-        <p className="text-sm font-medium text-foreground">{t('scheduleSend.summary')}</p>
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <p className="text-xs text-muted-foreground">{t('scheduleSend.template')}</p>
-            <p className="text-foreground">{template.name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">{t('scheduleSend.audience')}</p>
-            <p className="text-foreground">{audienceLabel}</p>
-            {countryLabel && (
-              <p className="text-xs text-muted-foreground">{countryLabel}</p>
-            )}
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">{t('scheduleSend.estimatedReach')}</p>
-            <div className="flex items-center gap-1.5">
-              {loadingReach ? (
-                <Loader2 className="h-3 w-3 animate-spin text-primary" />
-              ) : (
-                <>
-                  <Users className="h-3.5 w-3.5 text-primary" />
-                  <p className="font-medium text-foreground">{estimatedReach.toLocaleString()}</p>
-                </>
-              )}
+        {/* Estimated reach */}
+        <div className="mt-5 rounded-[12px] border border-border p-4">
+          <b className="mb-0.5 block text-sm font-medium text-foreground">
+            {t('scheduleSend.estimatedReach')}
+          </b>
+          <p className="mb-3 text-[13px] text-muted-foreground">
+            {t('scheduleSend.reachDesc')}
+          </p>
+          {loadingCount ? (
+            <div className="flex h-[34px] items-center">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" strokeWidth={1.5} />
             </div>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">{t('scheduleSend.language')}</p>
-            <p className="text-foreground">{template.language ?? 'en_US'}</p>
-          </div>
+          ) : (
+            <>
+              <div className="font-mono text-[28px] leading-[34px] font-medium tracking-[-0.01em] tabular-nums text-foreground">
+                {estimatedReach.toLocaleString()}
+              </div>
+              {shownPeople.length > 0 ? (
+                <>
+                  <ul
+                    aria-label={t('selectAudience.recipientList')}
+                    className="mt-2 divide-y divide-border"
+                  >
+                    {shownPeople.map((person, i) => (
+                      <li
+                        key={`${person.phone}-${i}`}
+                        className="flex items-center gap-2.5 py-2 text-[13px]"
+                      >
+                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-[11px] text-muted-foreground uppercase">
+                          {(person.name ?? '#').trim().charAt(0) || '#'}
+                        </span>
+                        <span className="min-w-0 truncate text-foreground">
+                          {person.name ?? t('selectAudience.noName')}
+                        </span>
+                        <span className="ml-auto shrink-0 font-mono tabular-nums text-muted-foreground">
+                          {person.phone}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {estimatedReach > shownPeople.length && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {t('selectAudience.andMore', {
+                        count: estimatedReach - shownPeople.length,
+                      })}
+                    </p>
+                  )}
+                </>
+              ) : estimatedReach > PREVIEW_MAX_AUDIENCE ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t('selectAudience.tooManyToList')}
+                </p>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
 
-      {/* Processing overlay */}
+      {/* Sending progress */}
       {isProcessing && (
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              <p className="text-sm font-medium text-foreground">{t('scheduleSend.sending')}</p>
-            </div>
-            <span className="text-xs font-medium text-primary">{progress}%</span>
+        <div className="mt-4 rounded-[12px] border border-border p-4" role="status">
+          <div className="flex items-center justify-between gap-3">
+            <b className="text-sm font-medium text-foreground">
+              {progress > 0 ? t('scheduleSend.sending') : t('scheduleSend.preparing')}
+            </b>
+            <span className="font-mono text-[13px] tabular-nums text-muted-foreground">
+              {progress}%
+            </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-muted">
+          <div
+            className="mt-3.5 mb-2 h-1.5 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
             <div
-              className="h-1.5 rounded-full bg-primary transition-all duration-300"
+              className="h-full rounded-full bg-primary transition-[width] duration-300 ease-linear"
               style={{ width: `${progress}%` }}
             />
           </div>
+          <p className="text-xs text-muted-foreground">{t('scheduleSend.keepTabOpen')}</p>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          disabled={isProcessing}
-          className="border-border text-muted-foreground"
+      <Dialog open={confirmOpen} onOpenChange={onConfirmOpenChange}>
+        <DialogContent
+          showCloseButton={false}
+          className="gap-0 rounded-[14px] border border-border bg-card p-6 ring-0 sm:max-w-[440px]"
         >
-          <ArrowLeft className="h-4 w-4" />
-          {t('back')}
-        </Button>
-
-        <div className="flex items-center gap-2">
-          {onSaveDraft && (
+          <DialogHeader className="gap-1.5">
+            <DialogTitle className="text-base font-medium text-foreground">
+              {t('scheduleSend.confirmTitle')}
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              {t.rich('scheduleSend.confirmDesc', {
+                count: estimatedReach,
+                template: template.name,
+                b: (chunks) => (
+                  <span className="font-medium text-foreground">{chunks}</span>
+                ),
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-5 flex justify-end gap-2">
             <Button
-              variant="outline"
-              onClick={onSaveDraft}
-              disabled={!name.trim() || isProcessing}
-              className="border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
+              variant="ghost"
+              onClick={() => onConfirmOpenChange(false)}
+              className={cn(settingsGhostButtonClass, 'font-normal')}
             >
-              <Save className="h-4 w-4" />
-              {t('scheduleSend.saveDraft')}
+              {t('cancel')}
             </Button>
-          )}
-
-          <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
-          <DialogTrigger
-            render={
-              <Button
-                disabled={!name.trim() || isProcessing}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-              />
-            }
-          >
-            <Send className="h-4 w-4" />
-            {t('scheduleSend.sendNow')}
-          </DialogTrigger>
-          <DialogContent className="border-border bg-popover sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="text-popover-foreground">{t('scheduleSend.confirmTitle')}</DialogTitle>
-              <DialogDescription className="text-muted-foreground">
-                {t.rich('scheduleSend.confirmDesc', {
-                  count: estimatedReach,
-                  template: template.name,
-                  b: (chunks) => (
-                    <span className="font-medium text-popover-foreground">{chunks}</span>
-                  ),
-                })}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setShowConfirm(false)}
-                className="border-border text-muted-foreground"
-              >
-                {t('cancel')}
-              </Button>
-              <Button
-                onClick={() => {
-                  setShowConfirm(false);
-                  onSend();
-                }}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                <Send className="h-4 w-4" />
-                {t('scheduleSend.sendNow')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        </div>
-      </div>
+            <Button
+              onClick={() => {
+                onConfirmOpenChange(false);
+                onSend();
+              }}
+              className={cn(settingsPrimaryButtonClass, 'gap-2 font-normal shadow-none')}
+            >
+              <Send className="size-4" strokeWidth={1.5} />
+              {t('scheduleSend.sendNow')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

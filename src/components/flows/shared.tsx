@@ -416,3 +416,35 @@ export function summarizeNode(
     }
   }
 }
+
+// ============================================================
+// Step tile — the neutral icon tile used by the redesigned builder
+// (canvas card, list card, settings panel header, add-step menu). A
+// muted square with the step type's hue on the glyph only, so the
+// tile sits on theme tokens in both modes.
+// ============================================================
+
+export function StepTile({
+  type,
+  size = 32,
+  className,
+}: {
+  type: NodeType;
+  /** Tile side length in px. */
+  size?: number;
+  className?: string;
+}) {
+  const Icon = NODE_META[type].icon;
+  return (
+    <span
+      className={cn(
+        'bg-muted grid shrink-0 place-items-center',
+        size <= 26 ? 'rounded-[7px]' : 'rounded-[8px]',
+        className
+      )}
+      style={{ width: size, height: size, color: nodeColors(type).text }}
+    >
+      <Icon className="size-4" strokeWidth={1.5} />
+    </span>
+  );
+}
