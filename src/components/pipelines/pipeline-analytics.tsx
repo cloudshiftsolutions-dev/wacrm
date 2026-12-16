@@ -124,11 +124,11 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
 
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-border bg-border sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid shrink-0 grid-cols-2 gap-px border-y border-border bg-border sm:grid-cols-3 xl:grid-cols-5">
         {metrics.map((m, i) => (
           <div
             key={m.key}
-            className={`min-w-0 bg-card px-4 py-3.5 sm:px-5 ${
+            className={`min-w-0 bg-card px-4 py-3.5 sm:px-6 lg:px-8 dark:bg-background ${
               i === metrics.length - 1 ? "col-span-2 xl:col-span-1" : ""
             }`}
           >

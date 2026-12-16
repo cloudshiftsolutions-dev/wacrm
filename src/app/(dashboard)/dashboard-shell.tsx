@@ -17,7 +17,7 @@ const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
 
 // Pages laid out as fixed panels that fill the screen: the page itself
 // never scrolls, only the panels inside it do.
-const FIT_SCREEN_PATHS = ["/inbox", "/contacts"];
+const FIT_SCREEN_PATHS = ["/inbox", "/contacts", "/pipelines"];
 function isFitScreen(pathname: string) {
   return FIT_SCREEN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }

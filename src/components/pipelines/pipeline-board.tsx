@@ -217,7 +217,7 @@ function StageColumn({
     // From lg the columns share the row. The droppable ref is on the
     // card list below, not here, so dragging over the header doesn't
     // highlight the whole column.
-    <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-[14px] border border-border/60 bg-muted/30 p-2 lg:w-auto lg:max-w-none lg:flex-1 lg:min-w-[200px] lg:basis-[200px] lg:shrink lg:snap-none">
+    <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-[14px] border border-black/[0.06] bg-[#f5f5f6] p-2 dark:border-border/60 dark:bg-white/[0.025] lg:w-auto lg:max-w-none lg:flex-1 lg:min-w-[200px] lg:basis-[200px] lg:shrink lg:snap-none">
       <div className="flex items-center gap-2 px-2 pt-1.5 pb-3">
         <span
           aria-hidden
@@ -242,7 +242,7 @@ function StageColumn({
         }`}
       >
         {deals.length === 0 ? (
-          <div className="flex h-20 items-center justify-center rounded-[10px] border border-dashed border-border text-xs text-muted-foreground">
+          <div className="flex h-20 items-center justify-center rounded-[10px] border border-dashed border-black/10 text-xs dark:border-border text-muted-foreground">
             {t("dropDealHere")}
           </div>
         ) : (
@@ -261,7 +261,7 @@ function StageColumn({
       <button
         type="button"
         onClick={() => onAddDeal(stage.id)}
-        className="mt-1 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="mt-1 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-[13px] text-muted-foreground transition-colors hover:bg-black/[0.04] hover:text-foreground dark:hover:bg-muted"
       >
         <Plus className="h-3.5 w-3.5" />
         {t("addDeal")}

@@ -339,14 +339,14 @@ export default function PipelinesPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1600px] space-y-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 bg-card px-4 pt-5 sm:px-6 lg:px-8 dark:bg-background">
         <div className="flex items-center justify-between">
           <div className="h-8 w-48 animate-pulse rounded bg-muted" />
           <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
         </div>
         <div className="flex gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-96 w-72 animate-pulse rounded-xl bg-muted/50" />
+            <div key={i} className="h-96 flex-1 animate-pulse rounded-[14px] bg-muted/50" />
           ))}
         </div>
       </div>
@@ -354,9 +354,9 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-5">
+    <div className="flex min-h-0 flex-1 flex-col bg-card dark:bg-background">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pt-5 pb-4 sm:px-6 lg:px-8">
         <div className="min-w-0">
           <DropdownMenu>
             <DropdownMenuTrigger className="-ml-1.5 inline-flex max-w-full items-center gap-2 rounded-lg px-1.5 py-0.5 text-left transition-colors hover:bg-muted data-[popup-open]:bg-muted">
@@ -464,7 +464,7 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
+        <div className="mx-4 mb-6 flex flex-col items-center justify-center rounded-[14px] border border-dashed border-border py-20 sm:mx-6 lg:mx-8">
           <GitBranch className="h-12 w-12 text-muted-foreground" />
           <h3 className="mt-4 text-lg font-medium text-foreground">
             {t("noPipelinesYet")}
@@ -485,13 +485,15 @@ export default function PipelinesPage() {
       ) : (
         <>
           <PipelineAnalytics stages={stages} deals={visibleDeals} />
-          <PipelineBoard
-            stages={stages}
-            deals={visibleDeals}
-            onDealMoved={handleDealMoved}
-            onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
-          />
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 sm:px-6 lg:px-8">
+            <PipelineBoard
+              stages={stages}
+              deals={visibleDeals}
+              onDealMoved={handleDealMoved}
+              onAddDeal={handleAddDeal}
+              onEditDeal={handleEditDeal}
+            />
+          </div>
         </>
       )}
 

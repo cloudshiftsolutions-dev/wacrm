@@ -66,7 +66,7 @@ export function DealCard({
         onEdit(deal);
       }}
       className={cn(
-        "group w-full cursor-pointer rounded-[10px] border border-border bg-card p-3 text-left transition-colors",
+        "group w-full cursor-pointer rounded-[10px] border border-black/[0.07] bg-card p-3 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors dark:border-border dark:shadow-none",
         isOverlay
           ? "-rotate-1 border-foreground/15 shadow-xl shadow-black/30"
           : "hover:border-foreground/15 hover:bg-card-2",
