@@ -244,3 +244,33 @@ export async function countAudience(
   }
   return size;
 }
+
+export interface AudiencePreviewPerson {
+  name: string | null;
+  phone: string;
+}
+
+/**
+ * Who the broadcast will go to, for showing names before sending. Uses the
+ * same rules as the send (resolveAudienceContacts), so the list matches.
+ * CSV rows are shown as uploaded. Sorted by name, phone-only people last.
+ */
+export async function previewAudience(
+  db: SupabaseClient,
+  audience: AudienceConfig,
+): Promise<AudiencePreviewPerson[]> {
+  const people: AudiencePreviewPerson[] =
+    audience.type === 'csv'
+      ? hasUnknownCountry(audience)
+        ? []
+        : csvRowsInCountry(audience).map((row) => ({ name: row.name?.trim() || null, phone: row.phone }))
+      : (await resolveAudienceContacts(db, audience, async () => [])).map((c) => ({
+          name: c.name?.trim() || null,
+          phone: c.phone,
+        }));
+  return people.sort((a, b) => {
+    if (!a.name !== !b.name) return a.name ? -1 : 1;
+    return (a.name ?? a.phone).localeCompare(b.name ?? b.phone);
+  });
+}
+

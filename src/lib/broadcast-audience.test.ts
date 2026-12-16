@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   countAudience,
+  previewAudience,
   resolveAudienceContacts,
   type AudienceConfig,
 } from './broadcast-audience';
@@ -499,3 +500,38 @@ describe('countAudience', () => {
     expect(await countAudience(db, { type: 'csv' })).toBeNull();
   });
 });
+
+describe('previewAudience', () => {
+  const contacts = [
+    { id: 'c1', name: 'Ravi', phone: '+919800000001' },
+    { id: 'c2', name: '', phone: '+919800000002' },
+    { id: 'c3', name: 'Anu', phone: '+919800000003' },
+    { id: 'c4', name: 'Tom', phone: '+447700000004' },
+  ].map((c) => ({ ...c, phone_normalized: c.phone.replace(/\D/g, '') }));
+
+  it('lists the same people the send would reach, named first', async () => {
+    const { db } = cappedPostgrest({ contacts });
+    const audience: AudienceConfig = { type: 'all', countryCode: '91' };
+    const people = await previewAudience(db, audience);
+    expect(people).toEqual([
+      { name: 'Anu', phone: '+919800000003' },
+      { name: 'Ravi', phone: '+919800000001' },
+      { name: null, phone: '+919800000002' },
+    ]);
+    expect(people).toHaveLength((await countAudience(db, audience))!);
+  });
+
+  it('shows CSV rows as uploaded, filtered by country', async () => {
+    const { db } = cappedPostgrest({ contacts: [] });
+    const people = await previewAudience(db, {
+      type: 'csv',
+      countryCode: '91',
+      csvContacts: [
+        { phone: '+919800000009', name: ' Meena ' },
+        { phone: '+447700000010', name: 'Sam' },
+      ],
+    });
+    expect(people).toEqual([{ name: 'Meena', phone: '+919800000009' }]);
+  });
+});
+
