@@ -26,6 +26,11 @@ services:
       AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET:-}
       # Genesis API (orders, catalogue, chats). Empty = its screens say "not connected".
       GENESIS_API_URL: ${GENESIS_API_URL:-}
+      # WA-AKG WhatsApp gateway. Empty = gateway accounts can't send and the
+      # /api/whatsapp/wa-akg/webhook route answers 503.
+      WA_AKG_BASE_URL: ${WA_AKG_BASE_URL:-}
+      WA_AKG_API_KEY: ${WA_AKG_API_KEY:-}
+      WA_AKG_WEBHOOK_SECRET: ${WA_AKG_WEBHOOK_SECRET:-}
       TRUSTED_CLIENT_IP_HEADER: ${TRUSTED_CLIENT_IP_HEADER:-x-forwarded-for}
     ports:
       - "${APP_PORT:-3040}:3040"
