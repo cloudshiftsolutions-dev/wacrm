@@ -431,7 +431,7 @@
       "templates": "템플릿",
       "readOnlyPlaceholder": "읽기 전용 — 뷰어는 열람만 가능하고 답장할 수 없습니다",
       "sessionExpiredPlaceholder": "세션 만료 - 템플릿을 사용하세요",
-      "typeMessagePlaceholder": "메시지를 입력하세요... (줄바꿈은 Shift+Enter)",
+      "typeMessagePlaceholder": "메시지",
       "readOnlyTitle": "읽기 전용 — 현재 역할로는 메시지를 보낼 수 없습니다",
       "recording": "녹음 중… {current} / {max}",
       "cancel": "취소",
@@ -876,7 +876,11 @@
         "proposalSent": "제안서 발송",
         "negotiation": "협상",
         "won": "성사"
-      }
+      },
+      "summary": "진행 중인 거래 {count}건, 가중 금액 {weighted} · 카드를 끌어 단계를 바꾸세요",
+      "switch": "전환",
+      "allOwners": "모든 담당자",
+      "unassignedOwner": "미지정"
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
@@ -928,7 +932,8 @@
       "toastMarkedLost": "실패로 표시했습니다",
       "toastReopened": "딜이 재개되었습니다",
       "toastFailedDelete": "딜을 삭제하지 못했습니다",
-      "toastDeleted": "딜이 삭제되었습니다"
+      "toastDeleted": "딜이 삭제되었습니다",
+      "optional": "선택"
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -968,7 +973,12 @@
       "wonThisMonthTooltip": "이번 달 1일 이후 성사로 표시된 딜입니다.",
       "lostThisMonth": "이번 달 실패",
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
-      "howCalculated": "{label} 계산 방법"
+      "howCalculated": "{label} 계산 방법",
+      "openValue": "진행 중 금액",
+      "openValueTooltip": "아직 진행 중인 거래(성사·실패 제외)의 총 금액입니다.",
+      "winRate": "성사율",
+      "winRateTooltip": "이번 달 마감된 거래(성사·실패) 중 성사된 비율입니다.",
+      "dealsCount": "거래 {count}건"
     }
   },
   "Broadcasts": {

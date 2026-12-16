@@ -436,7 +436,7 @@ export default function ContactsPage() {
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-baseline gap-3">
           <h1 className="text-xl font-medium text-foreground">{t('title')}</h1>
-          <p className="hidden truncate text-sm text-muted-foreground sm:block">
+          <p className="hidden truncate text-sm text-muted-foreground lg:block">
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>

@@ -35,6 +35,7 @@ import {
   MessageSquare,
   IndianRupee,
   Loader2,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -273,114 +274,173 @@ export function DealForm({
     onSaved();
   }
 
+  const sortedStages = [...stages].sort((a, b) => a.position - b.position);
+  const inputCls =
+    "h-9 rounded-[10px] border-border bg-background text-foreground placeholder:text-muted-foreground";
+  const selectCls =
+    "h-9 w-full rounded-[10px] border border-border bg-background px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  const labelCls = "text-[13px] font-normal text-muted-foreground";
+  const optional = (
+    <span className="text-muted-foreground/70">· {t("optional")}</span>
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        className="w-full border-border bg-popover p-0 text-popover-foreground sm:max-w-[440px]"
       >
         <div className="flex h-full flex-col">
-          <SheetHeader className="border-b border-border/50 p-4">
-            <SheetTitle className="text-popover-foreground">
+          <SheetHeader className="border-b border-border px-6 py-5">
+            <SheetTitle className="text-[17px] font-medium text-popover-foreground">
               {deal ? t("editDeal") : t("newDeal")}
             </SheetTitle>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("title")}</Label>
+          <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+            <div className="grid gap-1.5">
+              <Label className={labelCls}>{t("title")}</Label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t("titlePlaceholder")}
-                className="border-border bg-muted text-foreground"
+                className={inputCls}
               />
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("contact")}</Label>
-              <Input
-                value={contactSearch}
-                onChange={(e) => setContactSearch(e.target.value)}
-                placeholder={t("searchContacts")}
-                className="border-border bg-muted text-foreground"
-              />
-              <select
-                value={contactId}
-                onChange={(e) => {
-                  setContactId(e.target.value);
-                  setPickedContact(
-                    contactOptions.find((c) => c.id === e.target.value) ?? null,
-                  );
-                }}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            <div className="grid gap-1.5">
+              <Label className={labelCls}>{t("contact")}</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  placeholder={t("searchContacts")}
+                  className={`${inputCls} pl-8`}
+                />
+              </div>
+              <div
+                role="listbox"
+                aria-label={t("contact")}
+                className="max-h-52 overflow-y-auto rounded-[10px] border border-border"
               >
-                <option value="">{t("selectContact")}</option>
-                {contactOptions.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name || c.phone}
-                  </option>
-                ))}
-              </select>
+                {contactOptions.length === 0 ? (
+                  <p className="px-3 py-3 text-[13px] text-muted-foreground">
+                    {t("selectContact")}
+                  </p>
+                ) : (
+                  contactOptions.map((c) => {
+                    const selected = c.id === contactId;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setContactId(c.id);
+                          setPickedContact(c);
+                        }}
+                        className={`flex w-full items-center gap-2.5 border-t border-border/60 px-3 py-2 text-left transition-colors first:border-t-0 ${
+                          selected ? "bg-muted" : "hover:bg-muted/60"
+                        }`}
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+                          {(c.name || c.phone || "?").trim().charAt(0).toUpperCase()}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-foreground">
+                            {c.name || c.phone}
+                          </span>
+                          {c.name && c.phone && (
+                            <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                              {c.phone}
+                            </span>
+                          )}
+                        </span>
+                        {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
 
               {linkedConversation && (
                 <Link
-                  href="/inbox"
-                  className="mt-1 inline-flex items-center gap-1.5 self-start rounded-md bg-primary/10 px-2 py-1 text-xs text-primary hover:bg-primary/20"
+                  href={`/inbox?c=${linkedConversation.id}`}
+                  className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <MessageSquare className="h-3 w-3" />
+                  <MessageSquare className="h-3.5 w-3.5" />
                   {t("linkToConversation")}
                 </Link>
               )}
             </div>
 
-            <div className="grid gap-3">
-              <div className="grid gap-2">
-                <Label className="text-muted-foreground">{t("value")}</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label className={labelCls}>{t("value")}</Label>
                 <div className="relative">
-                  <IndianRupee className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <IndianRupee className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     type="number"
+                    inputMode="decimal"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="border-border bg-muted pl-7 text-foreground"
+                    className={`${inputCls} pl-7 tabular-nums`}
                   />
                 </div>
               </div>
+              <div className="grid gap-1.5">
+                <Label className={labelCls}>
+                  {t("expectedCloseDate")}
+                  {optional}
+                </Label>
+                <Input
+                  type="date"
+                  value={expectedCloseDate}
+                  onChange={(e) => setExpectedCloseDate(e.target.value)}
+                  className={inputCls}
+                />
+              </div>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("expectedCloseDate")}</Label>
-              <Input
-                type="date"
-                value={expectedCloseDate}
-                onChange={(e) => setExpectedCloseDate(e.target.value)}
-                className="border-border bg-muted text-foreground"
-              />
+            <div className="grid gap-1.5">
+              <Label className={labelCls}>{t("stage")}</Label>
+              <div role="radiogroup" aria-label={t("stage")} className="flex flex-wrap gap-1.5">
+                {sortedStages.map((s) => {
+                  const on = s.id === stageId;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setStageId(s.id)}
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-2.5 text-[13px] transition-colors ${
+                        on
+                          ? "border-foreground/20 bg-muted text-foreground"
+                          : "border-border text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span
+                        aria-hidden
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: s.color }}
+                      />
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("stage")}</Label>
-              <select
-                value={stageId}
-                onChange={(e) => setStageId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {stages.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("assignedTo")}</Label>
+            <div className="grid gap-1.5">
+              <Label className={labelCls}>{t("assignedTo")}</Label>
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className={selectCls}
               >
                 <option value="">{t("unassigned")}</option>
                 {profiles.map((p) => (
@@ -391,48 +451,51 @@ export function DealForm({
               </select>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("notes")}</Label>
+            <div className="grid gap-1.5">
+              <Label className={labelCls}>
+                {t("notes")}
+                {optional}
+              </Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t("notesPlaceholder")}
-                className="min-h-[100px] border-border bg-muted text-foreground"
+                className="min-h-[88px] rounded-[10px] border-border bg-background text-foreground"
               />
             </div>
 
             {deal && (
-              <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {t("status")}
-                </p>
+              <div className="grid gap-1.5">
+                <Label className={labelCls}>{t("status")}</Label>
                 <div className="flex gap-2">
                   <Button
                     type="button"
+                    variant="outline"
                     onClick={() => handleStatusChange("won")}
                     disabled={!!statusAction || deal.status === "won"}
-                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    className="h-9 flex-1 rounded-[10px] border-border bg-transparent text-foreground hover:bg-muted"
                   >
                     {statusAction === "won" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <>
-                        <Check className="mr-1 h-4 w-4" />
+                        <Check className="mr-1 h-4 w-4 text-primary" />
                         {t("markAsWon")}
                       </>
                     )}
                   </Button>
                   <Button
                     type="button"
+                    variant="outline"
                     onClick={() => handleStatusChange("lost")}
                     disabled={!!statusAction || deal.status === "lost"}
-                    className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                    className="h-9 flex-1 rounded-[10px] border-border bg-transparent text-foreground hover:bg-muted"
                   >
                     {statusAction === "lost" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <>
-                        <X className="mr-1 h-4 w-4" />
+                        <X className="mr-1 h-4 w-4 text-destructive" />
                         {t("markAsLost")}
                       </>
                     )}
@@ -451,36 +514,17 @@ export function DealForm({
                 )}
               </div>
             )}
-          </div>
-
-          <div className="border-t border-border/50 bg-popover/80 p-4">
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                className="flex-1 border-border bg-transparent text-muted-foreground hover:bg-muted"
-              >
-                {t("cancel")}
-              </Button>
-              <Button
-                onClick={handleSave}
-                disabled={saving || !title.trim() || !contactId || !stageId}
-                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                {saving ? t("saving") : deal ? t("saveChanges") : t("createDeal")}
-              </Button>
-            </div>
 
             {deal &&
               (confirmDelete ? (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs">
-                  <span className="text-red-300">{t("deletePrompt")}</span>
+                <div className="flex items-center justify-between gap-2 rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs">
+                  <span className="text-foreground">{t("deletePrompt")}</span>
                   <div className="flex gap-1">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
                       disabled={deleting}
-                      className="rounded px-2 py-1 text-muted-foreground hover:bg-muted"
+                      className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted"
                     >
                       {t("cancel")}
                     </button>
@@ -488,7 +532,7 @@ export function DealForm({
                       type="button"
                       onClick={handleDelete}
                       disabled={deleting}
-                      className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                      className="rounded-md bg-destructive px-2 py-1 font-medium text-white hover:bg-destructive/90 disabled:opacity-50"
                     >
                       {deleting ? t("deleting") : t("confirm")}
                     </button>
@@ -498,12 +542,29 @@ export function DealForm({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-red-400 hover:text-red-300"
+                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-destructive"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-3.5 w-3.5" />
                   {t("deleteDeal")}
                 </button>
               ))}
+          </div>
+
+          <div className="flex gap-2 border-t border-border px-6 py-4">
+            <Button
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="h-9 flex-1 rounded-[10px] border-border bg-transparent text-foreground hover:bg-muted"
+            >
+              {t("cancel")}
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={saving || !title.trim() || !contactId || !stageId}
+              className="h-9 flex-1 rounded-[10px] bg-foreground text-background hover:bg-foreground/90"
+            >
+              {saving ? t("saving") : deal ? t("saveChanges") : t("createDeal")}
+            </Button>
           </div>
         </div>
       </SheetContent>

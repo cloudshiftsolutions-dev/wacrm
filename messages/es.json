@@ -431,7 +431,7 @@
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
       "sessionExpiredPlaceholder": "Sesión expirada - usa una plantilla",
-      "typeMessagePlaceholder": "Escribe un mensaje... (Shift+Enter para nueva línea)",
+      "typeMessagePlaceholder": "Mensaje",
       "readOnlyTitle": "Solo lectura: tu rol no puede enviar mensajes",
       "recording": "Grabando… {current} / {max}",
       "cancel": "Cancelar",
@@ -876,7 +876,11 @@
         "proposalSent": "Propuesta enviada",
         "negotiation": "Negociación",
         "won": "Ganado"
-      }
+      },
+      "summary": "{weighted} ponderado en {count, plural, =1 {# oportunidad abierta} other {# oportunidades abiertas}} · arrastra una tarjeta para cambiar su etapa",
+      "switch": "Cambiar",
+      "allOwners": "Todos los responsables",
+      "unassignedOwner": "Sin asignar"
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
@@ -928,7 +932,8 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
-      "toastDeleted": "Negocio eliminado"
+      "toastDeleted": "Negocio eliminado",
+      "optional": "opcional"
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -968,7 +973,12 @@
       "wonThisMonthTooltip": "Negocios marcados como ganados desde el primer día del mes actual.",
       "lostThisMonth": "Perdidos este mes",
       "lostThisMonthTooltip": "Negocios marcados como perdidos desde el primer día del mes actual.",
-      "howCalculated": "Cómo se calcula {label}"
+      "howCalculated": "Cómo se calcula {label}",
+      "openValue": "Valor abierto",
+      "openValueTooltip": "Valor total de las oportunidades aún abiertas: ni ganadas ni perdidas.",
+      "winRate": "Tasa de éxito",
+      "winRateTooltip": "Oportunidades ganadas este mes sobre todas las cerradas este mes, ganadas o perdidas.",
+      "dealsCount": "{count, plural, =1 {# oportunidad} other {# oportunidades}}"
     }
   },
   "Broadcasts": {

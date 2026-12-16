@@ -650,8 +650,8 @@ function InboxPageInner() {
             thread can occupy the full width. Always visible on md+. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 md:flex-none md:overflow-hidden md:border-r md:border-border",
-            hasActiveConv ? "hidden md:flex" : "flex",
+            "flex h-full min-w-0 flex-1 sm:flex-none sm:overflow-hidden sm:border-r sm:border-border",
+            hasActiveConv ? "hidden sm:flex" : "flex",
           )}
         >
           <ConversationList
@@ -678,8 +678,8 @@ function InboxPageInner() {
             on the right. Issue #165. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 md:flex md:overflow-hidden",
-            hasActiveConv ? "flex" : "hidden md:flex",
+            "flex h-full min-w-0 flex-1 sm:flex sm:overflow-hidden",
+            hasActiveConv ? "flex" : "hidden sm:flex",
           )}
         >
           <MessageThread

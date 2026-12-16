@@ -431,7 +431,7 @@
       "templates": "Modelos",
       "readOnlyPlaceholder": "Somente leitura — visualizadores podem navegar, mas não responder",
       "sessionExpiredPlaceholder": "Sessão expirada - use um modelo",
-      "typeMessagePlaceholder": "Digite uma mensagem... (Shift+Enter para nova linha)",
+      "typeMessagePlaceholder": "Mensagem",
       "readOnlyTitle": "Somente leitura — sua função não pode enviar mensagens",
       "recording": "Gravando… {current} / {max}",
       "cancel": "Cancelar",
@@ -876,7 +876,11 @@
         "proposalSent": "Proposta enviada",
         "negotiation": "Negociação",
         "won": "Ganho"
-      }
+      },
+      "summary": "{weighted} ponderado em {count, plural, =1 {# negócio aberto} other {# negócios abertos}} · arraste um cartão para mudar a etapa",
+      "switch": "Trocar",
+      "allOwners": "Todos os responsáveis",
+      "unassignedOwner": "Sem responsável"
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
@@ -928,7 +932,8 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negócio reaberto",
       "toastFailedDelete": "Falha ao excluir o negócio",
-      "toastDeleted": "Negócio excluído"
+      "toastDeleted": "Negócio excluído",
+      "optional": "opcional"
     },
     "settings": {
       "managePipeline": "Gerenciar pipeline",
@@ -968,7 +973,12 @@
       "wonThisMonthTooltip": "Negócios marcados como ganhos desde o primeiro dia do mês atual.",
       "lostThisMonth": "Perdidos neste mês",
       "lostThisMonthTooltip": "Negócios marcados como perdidos desde o primeiro dia do mês atual.",
-      "howCalculated": "Como {label} é calculado"
+      "howCalculated": "Como {label} é calculado",
+      "openValue": "Valor em aberto",
+      "openValueTooltip": "Valor total dos negócios ainda abertos: nem ganhos nem perdidos.",
+      "winRate": "Taxa de ganho",
+      "winRateTooltip": "Negócios ganhos este mês sobre todos os fechados este mês, ganhos ou perdidos.",
+      "dealsCount": "{count, plural, =1 {# negócio} other {# negócios}}"
     }
   },
   "Broadcasts": {
