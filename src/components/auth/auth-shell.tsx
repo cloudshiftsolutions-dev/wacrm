@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { MessageSquare } from 'lucide-react';
+import { BrandMark } from '@/components/brand-mark';
 
 import { InboxScreen } from '@/components/marketing/product-screens';
 import { BRAND } from '@/lib/brand';
@@ -30,9 +30,7 @@ export function AuthShell({
           aria-label={`${BRAND} home`}
           className="lp-brand w-fit text-foreground"
         >
-          <span className="lp-brand-mark" aria-hidden="true">
-            <MessageSquare size={16} />
-          </span>
+          <BrandMark size={32} />
           {BRAND}
         </Link>
 

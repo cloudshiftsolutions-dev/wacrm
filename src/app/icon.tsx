@@ -1,12 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// Replaces the default Next.js favicon with the brand mark — Hostinger
-// violet rounded square + white chat-square glyph — matching the
-// sidebar logo in `src/components/layout/sidebar.tsx`. Next.js renders
-// this at build time and auto-injects <link rel="icon"> into <head>.
-//
-// This route takes precedence over src/app/favicon.ico, which is the
-// Next.js default and can stay on disk harmlessly (or be removed).
+// The Closer mark as the favicon: a lime chat bubble with a tick on an
+// ink square. Matches src/components/brand-mark.tsx.
 
 export const runtime = "edge";
 export const size = { width: 32, height: 32 };
@@ -15,30 +10,21 @@ export const contentType = "image/png";
 export default function Icon() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#7c3aed", // primary (Hostinger-aligned purple)
-          borderRadius: 6,
-        }}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
+      <svg width="32" height="32" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="30" fill="#0d0d0d" />
+        <path
+          d="M24 38a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H54l-20 16V86h4a14 14 0 0 1-14-14z"
+          fill="#d6f84c"
+        />
+        <path
+          d="M45 56l12 11 26-26"
           fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.5"
+          stroke="#0d0d0d"
+          strokeWidth="9"
           strokeLinecap="round"
           strokeLinejoin="round"
-        >
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-      </div>
+        />
+      </svg>
     ),
     { ...size },
   );

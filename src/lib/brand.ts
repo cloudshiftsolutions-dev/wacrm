@@ -1,2 +1,2 @@
 /** The product's name as shown on the landing page and the auth screens. */
-export const BRAND = 'wacrm';
+export const BRAND = 'Closer';

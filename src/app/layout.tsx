@@ -39,8 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "wacrm",
-    template: "%s — wacrm",
+    default: "Closer",
+    template: "%s — Closer",
   },
   robots: {
     index: false,

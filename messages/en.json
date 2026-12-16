@@ -17,7 +17,7 @@
     "linkInvalid": "We couldn't sign you in with that link. If you were confirming your email, it may already be confirmed, so try signing in below. For a password reset, ask for a new link and open it in the same browser."
   },
   "Sidebar": {
-    "title": "CRM Template for WhatsApp",
+    "title": "Closer",
     "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
@@ -83,7 +83,7 @@
   },
   "AccountAccess": {
     "unlinkedTitle": "This user is not linked to an account",
-    "unlinkedBody": "Changes won't save until this is fixed, because your user has no account or role yet. If someone invited you, ask them to send the invite again. If you host wacrm yourself, check that the account setup migration ran for this user.",
+    "unlinkedBody": "Changes won't save until this is fixed, because your user has no account or role yet. If someone invited you, ask them to send the invite again. If you host Closer yourself, check that the account setup migration ran for this user.",
     "errorTitle": "Could not load your permissions",
     "errorBody": "Your account role did not load, so every action is treated as read-only and changes will not save. Check your connection and try again.",
     "retry": "Retry"
@@ -1964,7 +1964,7 @@
       "done": "Done",
       "dialogTitle": "Invite a teammate",
       "networkError": "Could not reach the server. Try again?",
-      "fallbackAccountName": "our wacrm account",
+      "fallbackAccountName": "our Closer account",
       "dialogDesc": "Create a one-time invite link and send it however you like, on WhatsApp, Slack or anywhere else. No email needed.",
       "roleLabel": "Role",
       "validForLabel": "Link valid for",
@@ -1981,7 +1981,7 @@
       "labelTooLong": "Label must be {max} characters or fewer",
       "copied": "Invite link copied",
       "clipboardBlocked": "Couldn't copy automatically. Please copy the link yourself",
-      "whatsappMessage": "Join {accountName} on wacrm using this link (valid for {expiresInDays} days): {url}",
+      "whatsappMessage": "Join {accountName} on Closer using this link (valid for {expiresInDays} days): {url}",
       "createFailed": "Failed to create invitation"
     },
     "tagsAndFields": {
@@ -2102,8 +2102,8 @@
       "saveResubmit": "Save & Resubmit",
       "submitApproval": "Submit for Approval",
       "deleteDialogTitle": "Delete template?",
-      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from wacrm. Active broadcasts using this template will start failing on their next send. This can't be undone.",
-      "deleteLocalDesc": "\"{name}\" will be deleted from wacrm. It was never submitted to Meta, so no remote cleanup is needed.",
+      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from Closer. Active broadcasts using this template will start failing on their next send. This can't be undone.",
+      "deleteLocalDesc": "\"{name}\" will be deleted from Closer. It was never submitted to Meta, so no remote cleanup is needed.",
       "deleting": "Deleting…",
       "delete": "Delete",
       "toastLoadFailed": "Failed to load templates",
@@ -2161,8 +2161,8 @@
       "notConnected": "Not connected",
       "connectedDesc": "Your access token authenticates with Meta. See Registration status below for whether webhooks are actually wired.",
       "notConnectedDesc": "Configure your Meta API credentials below to connect your WhatsApp Business account.",
-      "registered": "Registered. Meta will send messages to wacrm",
-      "notRegistered": "Not registered. Meta won't send messages to wacrm yet",
+      "registered": "Registered. Meta will send messages to Closer",
+      "notRegistered": "Not registered. Meta won't send messages to Closer yet",
       "verifyWithMeta": "Verify with Meta",
       "subscribedSince": "Subscribed since {date}. Click Verify with Meta if events stop arriving.",
       "unknownDate": "unknown",
@@ -2186,7 +2186,7 @@
       "twoStepPin": "Two-step verification PIN",
       "optional": "(optional)",
       "pinPlaceholder": "6-digit PIN from Meta WhatsApp Manager",
-      "pinHint": "You only need this to receive messages on a live number. Set the PIN in Meta Business Manager (WhatsApp Accounts, Phone Numbers, Two-step verification) and paste it here so wacrm can connect the number. Without it, Meta may send incoming messages to another app that used the number before, which often happens with a second number on a shared account. Meta test numbers have no PIN, so leave this blank for them. Leaving it blank also keeps any existing registration as it is.",
+      "pinHint": "You only need this to receive messages on a live number. Set the PIN in Meta Business Manager (WhatsApp Accounts, Phone Numbers, Two-step verification) and paste it here so Closer can connect the number. Without it, Meta may send incoming messages to another app that used the number before, which often happens with a second number on a shared account. Meta test numbers have no PIN, so leave this blank for them. Leaving it blank also keeps any existing registration as it is.",
       "webhookTitle": "Webhook",
       "webhookDesc": "Use this URL as your webhook callback in the Meta App Dashboard.",
       "webhookUrl": "Webhook Callback URL",
@@ -2492,7 +2492,7 @@
     },
     "aiConfig": {
       "title": "Agent setup",
-      "description": "Use your own OpenAI, Anthropic or OpenAI-compatible API key. wacrm talks to the provider with your key, so there are no extra AI fees per user and your data stays with you. It runs AI drafts in the inbox, the auto-reply bot and the Playground.",
+      "description": "Use your own OpenAI, Anthropic or OpenAI-compatible API key. Closer talks to the provider with your key, so there are no extra AI fees per user and your data stays with you. It runs AI drafts in the inbox, the auto-reply bot and the Playground.",
       "adminOnlyConfig": "Only admins and owners can change the AI configuration.",
       "loadFailed": "Failed to load AI configuration",
       "providerAndKey": "Provider & key",
@@ -2549,7 +2549,7 @@
       "openPlayground": "Try it in the playground",
       "controlsTitle": "Switches",
       "blockProvider": "Provider and key",
-      "blockProviderDesc": "wacrm talks to the provider with your key, so there are no AI fees per user. The key is encrypted and never shown again after saving",
+      "blockProviderDesc": "Closer talks to the provider with your key, so there are no AI fees per user. The key is encrypted and never shown again after saving",
       "blockSearch": "Knowledge search",
       "blockSearchDesc": "Optional. Lets the agent search your knowledge base by meaning instead of keywords",
       "embeddingsLabel": "Embeddings key",
@@ -2928,7 +2928,7 @@
     "lastMessage": " Last customer message: “{message}”"
   },
   "Metadata": {
-    "description": "Self-hostable CRM template for WhatsApp."
+    "description": "An AI agent that sells on WhatsApp, with a team inbox."
   },
   "Currency": {
     "USD": "US Dollar",
@@ -3403,7 +3403,7 @@
       "wabaIdDigits": "The WhatsApp Business Account ID should be digits only. Copy it from Meta under WhatsApp, API Setup.",
       "pinDigits": "PIN must be exactly 6 digits.",
       "validateFailed": "Failed to validate configuration",
-      "numberLinkedElsewhere": "This WhatsApp phone number is already linked to another account on this instance. Each phone number can only be connected to one wacrm user.",
+      "numberLinkedElsewhere": "This WhatsApp phone number is already linked to another account on this instance. Each phone number can only be connected to one Closer user.",
       "encryptFailed": "Failed to encrypt token. Check that ENCRYPTION_KEY is a valid 64-character hex string in your environment variables.",
       "updateFailed": "Failed to update configuration",
       "saveFailed": "Failed to save configuration",
