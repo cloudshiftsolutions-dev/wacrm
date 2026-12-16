@@ -545,7 +545,8 @@
       "sending": "Sending template…",
       "sent": "Template \"{name}\" sent",
       "sendFailed": "Couldn't send the template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "sentText": "Message sent"
     },
     "sidebar": {
       "contactInfo": "Contact info",
@@ -570,6 +571,13 @@
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server."
+    },
+    "firstMessage": {
+      "title": "Start a chat",
+      "description": "Type the first message. On the WA-AKG gateway you can message anyone at any time — no template needed.",
+      "placeholder": "Write a message…",
+      "cancel": "Cancel",
+      "send": "Send"
     }
   },
   "PhoneCountrySelect": {
@@ -728,7 +736,9 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "sendMessageBtn": "Send message",
+      "toastTextSent": "Message sent"
     },
     "importModal": {
       "title": "Import Contacts",
@@ -1904,7 +1914,10 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "gatewayTitle": "Templates aren't needed on the WA-AKG gateway",
+      "gatewayDescription": "Message templates are a Meta Cloud API feature.",
+      "gatewayHint": "This account sends WhatsApp through the WA-AKG gateway, so there is no 24-hour reply window: you can message any contact at any time with ordinary text."
     },
     "roles": {
       "admin": "Admin",

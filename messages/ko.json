@@ -545,7 +545,8 @@
       "sending": "템플릿 전송 중…",
       "sent": "템플릿 \"{name}\" 전송됨",
       "sendFailed": "템플릿을 보낼 수 없습니다: {reason}",
-      "networkError": "네트워크 오류"
+      "networkError": "네트워크 오류",
+      "sentText": "메시지를 보냈습니다"
     },
     "sidebar": {
       "contactInfo": "연락처 정보",
@@ -570,6 +571,13 @@
       "resumed": "AI가 재개되었습니다.",
       "updateError": "AI 어시스턴트를 업데이트하지 못했습니다.",
       "networkError": "서버에 연결할 수 없습니다."
+    },
+    "firstMessage": {
+      "title": "채팅 시작",
+      "description": "첫 메시지를 입력하세요. WA-AKG 게이트웨이에서는 템플릿 없이 언제든 누구에게나 메시지를 보낼 수 있습니다.",
+      "placeholder": "메시지를 입력하세요…",
+      "cancel": "취소",
+      "send": "보내기"
     }
   },
   "PhoneCountrySelect": {
@@ -728,7 +736,9 @@
       "toastCustomFieldsFailed": "커스텀 필드를 저장하지 못했습니다",
       "toastTemplateSent": "\"{name}\" 템플릿을 보냈습니다",
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
-      "networkError": "네트워크 오류"
+      "networkError": "네트워크 오류",
+      "sendMessageBtn": "메시지 보내기",
+      "toastTextSent": "메시지를 보냈습니다"
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -1904,7 +1914,10 @@
         "Marketing": "마케팅",
         "Utility": "유틸리티",
         "Authentication": "인증"
-      }
+      },
+      "gatewayTitle": "WA-AKG 게이트웨이에서는 템플릿이 필요 없습니다",
+      "gatewayDescription": "메시지 템플릿은 Meta Cloud API 기능입니다.",
+      "gatewayHint": "이 계정은 WA-AKG 게이트웨이로 WhatsApp을 보내므로 24시간 응답 제한이 없습니다. 언제든 어떤 연락처에도 일반 텍스트로 메시지를 보낼 수 있습니다."
     },
     "roles": {
       "admin": "관리자",

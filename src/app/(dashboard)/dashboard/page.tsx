@@ -29,6 +29,7 @@ import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupChecklist } from '@/components/dashboard/setup-checklist'
+import { useOnWaAkgGateway } from '@/hooks/use-wa-akg-gateway'
 import { TeamCard } from '@/components/dashboard/team-card'
 
 const POLL_MS = 60_000
@@ -48,6 +49,7 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
   const { defaultCurrency, profile } = useAuth()
+  const onGateway = useOnWaAkgGateway()
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [failed, setFailed] = useState(false)
@@ -152,7 +154,7 @@ function DashboardPageInner() {
       />
 
       {data && needsSetup(data.setup) ? (
-        <SetupChecklist setup={data.setup} />
+        <SetupChecklist setup={data.setup} onGateway={onGateway} />
       ) : (
         <>
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />

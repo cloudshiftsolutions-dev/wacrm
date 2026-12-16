@@ -545,7 +545,8 @@
       "sending": "Enviando plantilla…",
       "sent": "Plantilla \"{name}\" enviada",
       "sendFailed": "No se pudo enviar la plantilla: {reason}",
-      "networkError": "error de red"
+      "networkError": "error de red",
+      "sentText": "Mensaje enviado"
     },
     "sidebar": {
       "contactInfo": "Información del contacto",
@@ -570,6 +571,13 @@
       "resumed": "IA reanudada.",
       "updateError": "No se pudo actualizar el asistente de IA.",
       "networkError": "No se pudo conectar con el servidor."
+    },
+    "firstMessage": {
+      "title": "Iniciar un chat",
+      "description": "Escribe el primer mensaje. Con la pasarela WA-AKG puedes escribir a cualquiera en cualquier momento, sin plantilla.",
+      "placeholder": "Escribe un mensaje…",
+      "cancel": "Cancelar",
+      "send": "Enviar"
     }
   },
   "PhoneCountrySelect": {
@@ -728,7 +736,9 @@
       "toastCustomFieldsFailed": "Error al guardar los campos personalizados",
       "toastTemplateSent": "Plantilla \"{name}\" enviada",
       "toastTemplateFailed": "Error al enviar la plantilla: {reason}",
-      "networkError": "error de red"
+      "networkError": "error de red",
+      "sendMessageBtn": "Enviar mensaje",
+      "toastTextSent": "Mensaje enviado"
     },
     "importModal": {
       "title": "Importar contactos",
@@ -1904,7 +1914,10 @@
         "Marketing": "Marketing",
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
-      }
+      },
+      "gatewayTitle": "Con la pasarela WA-AKG no necesitas plantillas",
+      "gatewayDescription": "Las plantillas de mensajes son una función de la API de Meta Cloud.",
+      "gatewayHint": "Esta cuenta envía WhatsApp mediante la pasarela WA-AKG, así que no hay ventana de 24 horas: puedes escribir a cualquier contacto en cualquier momento con texto normal."
     },
     "roles": {
       "admin": "Administrador",

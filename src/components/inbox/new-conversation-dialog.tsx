@@ -13,7 +13,9 @@ import {
   type NewConversationContact,
 } from "@/lib/inbox/new-conversation";
 import { CONTACT_PICKER_LIMIT } from "@/lib/contacts/contact-picker";
-import { sendContactTemplate } from "@/lib/inbox/contact-template-send";
+import { sendContactTemplate, sendContactText } from "@/lib/inbox/contact-template-send";
+import { useOnWaAkgGateway } from "@/hooks/use-wa-akg-gateway";
+import { FirstMessageDialog } from "@/components/inbox/first-message-dialog";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +48,7 @@ export function NewConversationDialog({
 }: NewConversationDialogProps) {
   const t = useTranslations("Inbox.newConversation");
   const { accountId } = useAuth();
+  const onGateway = useOnWaAkgGateway();
 
   const [search, setSearch] = useState("");
   const [contacts, setContacts] = useState<NewConversationContact[]>([]);
@@ -138,6 +141,27 @@ export function NewConversationDialog({
     } catch (error) {
       const reason = error instanceof Error ? error.message : t("networkError");
       toast.error(t("sendFailed", { reason }), { id: toastId });
+    }
+  }
+
+  async function sendText(text: string): Promise<boolean> {
+    const contact = templateContact;
+    if (!contact) return false;
+    const toastId = toast.loading(t("sending"));
+    try {
+      const result = await sendContactText(contact.id, text);
+      if (!result.ok) {
+        toast.error(t("sendFailed", { reason: result.reason }), { id: toastId });
+        return false;
+      }
+      toast.success(t("sentText"), { id: toastId });
+      setTemplateContact(null);
+      if (result.conversationId) onConversationReady(result.conversationId);
+      return true;
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : t("networkError");
+      toast.error(t("sendFailed", { reason }), { id: toastId });
+      return false;
     }
   }
 
@@ -240,13 +264,23 @@ export function NewConversationDialog({
         </DialogContent>
       </Dialog>
 
-      <TemplatePicker
-        open={templateContact !== null}
-        onOpenChange={(next) => {
-          if (!next) setTemplateContact(null);
-        }}
-        onSelect={sendTemplate}
-      />
+      {onGateway ? (
+        <FirstMessageDialog
+          open={templateContact !== null}
+          onOpenChange={(next) => {
+            if (!next) setTemplateContact(null);
+          }}
+          onSend={sendText}
+        />
+      ) : (
+        <TemplatePicker
+          open={templateContact !== null}
+          onOpenChange={(next) => {
+            if (!next) setTemplateContact(null);
+          }}
+          onSelect={sendTemplate}
+        />
+      )}
     </>
   );
 }
