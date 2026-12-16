@@ -51,6 +51,7 @@ import {
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
 import { TemplatePicker } from "./template-picker";
 import { AiThreadBanner } from "./ai-thread-banner";
+import { ChatOwnerSwitch } from "./chat-owner-switch";
 import { buildReplyPreview } from "./reply-quote";
 import {
   renderTemplateBody,
@@ -1138,6 +1139,13 @@ export function MessageThread({
               />
             </button>
           )}
+
+          {/* CRM or Genesis: who answers this chat. Hidden without Genesis. */}
+          <ChatOwnerSwitch
+            phone={contact.phone}
+            conversationId={conversation.id}
+            assignedAgentId={assignedAgentId}
+          />
 
           {/* Status dropdown */}
           <DropdownMenu>

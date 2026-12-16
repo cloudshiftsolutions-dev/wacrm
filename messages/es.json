@@ -355,6 +355,17 @@
     }
   },
   "Inbox": {
+    "chatOwner": {
+      "label": "Quién responde este chat",
+      "crm": "CRM",
+      "genesis": "Genesis",
+      "crmHint": "Responden el agente de IA del CRM y tu equipo.",
+      "genesisHint": "El agente de ventas de Genesis responde y toma el pedido.",
+      "nowCrm": "Ahora el CRM responde este chat",
+      "nowGenesis": "Ahora Genesis responde este chat",
+      "failed": "No se pudo cambiar quién responde este chat",
+      "routingOff": "El enrutamiento está desactivado en Genesis, así que esta opción aún no tiene efecto."
+    },
     "page": {
       "whatsappNotConnected": "WhatsApp® no está conectado. Ve a Configuración para conectar tu cuenta.",
       "openConversationFailed": "No se pudo abrir la conversación. Actualiza la bandeja de entrada e inténtalo de nuevo."
