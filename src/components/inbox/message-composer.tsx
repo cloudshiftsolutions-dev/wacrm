@@ -728,7 +728,10 @@ export function MessageComposer({
                 gateReason={tGate("reasons.sendMessages")}
                 disabled={drafting}
                 title={readOnly ? undefined : t("draftWithAI")}
-                className="h-8 w-8 shrink-0 p-0 text-muted-foreground hover:text-primary"
+                aria-label={t("draftWithAI")}
+                // Glows and twinkles so the AI draft button is easy to find
+                // without a hint line under the message box.
+                className="ai-sparkle h-8 w-8 shrink-0 rounded-full p-0"
                 onClick={handleDraft}
               >
                 {drafting ? (
@@ -796,14 +799,6 @@ export function MessageComposer({
         </div>
       )}
 
-      {/* Hint sits outside the flex row so its height doesn't push
-          `items-end` buttons below the textarea. Indented to line up
-          under the textarea left edge. */}
-      {!draft && !recording && (
-        <p className="mt-1 pl-12 text-[10px] text-muted-foreground">
-          {t("draftHint")}
-        </p>
-      )}
 
       {/* Interactive-message builder dialog. */}
       <Dialog open={interactiveOpen} onOpenChange={setInteractiveOpen}>

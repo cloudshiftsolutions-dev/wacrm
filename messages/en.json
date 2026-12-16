@@ -426,7 +426,6 @@
       "noCustomerMessages": "No customer messages"
     },
     "composer": {
-      "draftHint": "Tap the sparkle button to have AI draft a reply. You can edit it before you send.",
       "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
       "templates": "Templates",
       "readOnlyPlaceholder": "You can read this chat, but your role can't reply",

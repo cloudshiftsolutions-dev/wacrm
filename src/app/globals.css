@@ -383,3 +383,46 @@ html[data-theme="rose"] {
   border-radius: 0;
   box-shadow: none;
 }
+
+/* Inbox: the AI draft button. A soft lime glow that breathes, and the
+ * sparkle icon twinkles, so it stands out without a hint line. */
+.ai-sparkle {
+  color: var(--primary-ink);
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent);
+  animation: ai-sparkle-glow 2.6s ease-in-out infinite;
+  transition: background-color 150ms, transform 150ms;
+}
+.ai-sparkle:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transform: scale(1.06);
+}
+.ai-sparkle svg:not(.animate-spin) {
+  animation: ai-sparkle-twinkle 2.6s ease-in-out infinite;
+}
+.ai-sparkle:disabled {
+  animation: none;
+  box-shadow: none;
+}
+@keyframes ai-sparkle-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent),
+      0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px var(--primary),
+      0 0 14px 3px color-mix(in oklab, var(--primary) 65%, transparent);
+  }
+}
+@keyframes ai-sparkle-twinkle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  80% { transform: rotate(-12deg) scale(1.18); }
+  90% { transform: rotate(8deg) scale(0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-sparkle,
+  .ai-sparkle svg { animation: none !important; }
+}
