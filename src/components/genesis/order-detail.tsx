@@ -31,7 +31,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
     <>
       <Link
         href="/genesis/orders"
-        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" /> Orders
       </Link>

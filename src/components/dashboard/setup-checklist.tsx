@@ -39,7 +39,11 @@ export function SetupChecklist({ setup, onGateway = false }: { setup: OverviewSe
                 <span
                   className={cn(
                     'flex size-6 shrink-0 items-center justify-center rounded-full border',
-                    s.done ? 'border-status-good bg-status-good text-white' : 'border-border',
+                    s.done
+                      ? 'border-status-good bg-status-good text-white'
+                      : s.id === nextId
+                        ? 'border-primary bg-primary-soft'
+                        : 'border-border',
                   )}
                 >
                   {s.done ? <Check className="size-3.5" aria-hidden /> : null}

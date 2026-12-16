@@ -725,7 +725,7 @@ export function ContactDetailView({
                 <div className="flex-1 overflow-y-auto space-y-2">
                   {loadingNotes ? (
                     <div className="flex items-center justify-center py-8">
-                      <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                      <Loader2 className="size-5 animate-spin text-primary" />
                     </div>
                   ) : notes.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-8">
@@ -767,7 +767,7 @@ export function ContactDetailView({
               <TabsContent value="custom" className="flex-1 overflow-y-auto px-5 py-4">
                 {loadingCustom ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                    <Loader2 className="size-5 animate-spin text-primary" />
                   </div>
                 ) : customFields.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-8">

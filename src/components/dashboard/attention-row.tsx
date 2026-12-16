@@ -47,7 +47,7 @@ function Segment({
         <span className="block truncate text-xs text-muted-foreground">{meta}</span>
       </span>
       <ChevronRight
-        className="size-4 shrink-0 text-muted-foreground/70 transition-colors group-hover:text-foreground"
+        className="size-4 shrink-0 text-muted-foreground/70 transition-colors group-hover:text-primary"
         strokeWidth={1.75}
         aria-hidden
       />
