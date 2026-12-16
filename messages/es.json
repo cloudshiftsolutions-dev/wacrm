@@ -2327,7 +2327,16 @@
       "signOutOthers": "Cerrar sesión en otros dispositivos",
       "signOutOthersConfirmTitle": "¿Cerrar sesión en otros dispositivos?",
       "signOutOthersConfirmDesc": "Todos los demás teléfonos, tabletas y ordenadores tendrán que iniciar sesión de nuevo. Tú sigues con la sesión iniciada aquí.",
-      "signedOutOthers": "Se cerró la sesión en los otros dispositivos."
+      "signedOutOthers": "Se cerró la sesión en los otros dispositivos.",
+      "lastActive": "Última actividad {time}",
+      "activeNow": "Activo ahora",
+      "signOutDevice": "Cerrar sesión",
+      "signOutDeviceAria": "Cerrar sesión en {device}",
+      "signedOutDevice": "Se cerró la sesión en ese dispositivo",
+      "signOutDeviceFailed": "No se pudo cerrar la sesión en ese dispositivo",
+      "noOtherDevices": "No hay otros dispositivos con sesión iniciada",
+      "devicesTitle": "Dispositivos con sesión iniciada",
+      "revokeNote": "Un dispositivo desconectado puede seguir abierto hasta una hora antes de que se le pida iniciar sesión de nuevo"
     },
     "appearance": {
       "title": "Apariencia",

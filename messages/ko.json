@@ -2327,7 +2327,16 @@
       "signOutOthers": "다른 기기에서 로그아웃",
       "signOutOthersConfirmTitle": "다른 기기에서 로그아웃할까요?",
       "signOutOthersConfirmDesc": "다른 모든 휴대폰, 태블릿, 컴퓨터는 다시 로그인해야 합니다. 이 기기는 로그인 상태로 유지됩니다.",
-      "signedOutOthers": "다른 기기에서 로그아웃했습니다."
+      "signedOutOthers": "다른 기기에서 로그아웃했습니다.",
+      "lastActive": "마지막 활동 {time}",
+      "activeNow": "현재 활동 중",
+      "signOutDevice": "로그아웃",
+      "signOutDeviceAria": "{device}에서 로그아웃",
+      "signedOutDevice": "해당 기기에서 로그아웃되었습니다",
+      "signOutDeviceFailed": "해당 기기에서 로그아웃하지 못했습니다",
+      "noOtherDevices": "로그인된 다른 기기가 없습니다",
+      "devicesTitle": "로그인된 기기",
+      "revokeNote": "로그아웃된 기기는 다시 로그인하라는 요청이 나오기까지 최대 1시간 동안 열려 있을 수 있습니다"
     },
     "appearance": {
       "title": "화면 설정",

@@ -2327,7 +2327,16 @@
       "signOutOthers": "Sign out other devices",
       "signOutOthersConfirmTitle": "Sign out other devices?",
       "signOutOthersConfirmDesc": "Every other phone, tablet and computer signed in to this account will need to log in again. You stay signed in here.",
-      "signedOutOthers": "Other devices are signed out."
+      "signedOutOthers": "Other devices are signed out.",
+      "lastActive": "Last active {time}",
+      "activeNow": "Active now",
+      "signOutDevice": "Sign out",
+      "signOutDeviceAria": "Sign out {device}",
+      "signedOutDevice": "That device is signed out",
+      "signOutDeviceFailed": "Couldn't sign that device out",
+      "noOtherDevices": "No other devices are signed in",
+      "devicesTitle": "Signed-in devices",
+      "revokeNote": "A signed-out device can stay open for up to an hour before it is asked to log in again"
     },
     "appearance": {
       "title": "Appearance",
