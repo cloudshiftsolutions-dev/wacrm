@@ -1967,8 +1967,11 @@
         "Authentication": "Autenticación"
       },
       "gatewayTitle": "Con la pasarela WA-AKG no necesitas plantillas",
-      "gatewayDescription": "Las plantillas de mensajes son una función de la API de Meta Cloud.",
-      "gatewayHint": "Esta cuenta envía WhatsApp mediante la pasarela WA-AKG, así que no hay ventana de 24 horas: puedes escribir a cualquier contacto en cualquier momento con texto normal."
+      "gatewayDescription": "Mensajes guardados con huecos como {{1}} que rellenas al enviar. En la pasarela WA-AKG se quedan en el CRM, no necesitan aprobación y se envían como mensajes normales.",
+      "gatewayHint": "Esta cuenta envía WhatsApp mediante la pasarela WA-AKG, así que no hay ventana de 24 horas: puedes escribir a cualquier contacto en cualquier momento con texto normal.",
+      "toastGatewayCreated": "Plantilla creada. Ya puedes usarla.",
+      "toastGatewaySaved": "Plantilla guardada.",
+      "nameFixedGateway": "El nombre no se puede cambiar. Crea una plantilla nueva para usar otro nombre."
     },
     "roles": {
       "admin": "Administrador",

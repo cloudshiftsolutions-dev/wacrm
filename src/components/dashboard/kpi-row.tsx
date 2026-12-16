@@ -7,7 +7,7 @@ import { compare, type DashboardOverview } from '@/lib/dashboard/overview'
 import { ChangeText, KpiTile, KpiTileSkeleton, TargetBar } from './kpi-tile'
 import { useFormatDuration } from './use-format-duration'
 
-const GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'
+const GRID = 'grid grid-cols-1 gap-px sm:grid-cols-2 xl:grid-cols-4'
 
 export function KpiRow({
   data,

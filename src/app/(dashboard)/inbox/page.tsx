@@ -32,7 +32,7 @@ const CONTACT_PANEL_STORAGE_KEY = "wacrm:inbox:contact-panel-open";
 // The width at which the contact panel fits beside the thread, matching the
 // `lg:` prefix on its wrapper below (Tailwind's `lg` is 64rem). Kept next to
 // the wrapper's breakpoint so the two can't quietly drift apart.
-const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 80rem)";
+const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 64rem)";
 
 // `useSearchParams` (the `?c=<id>` deep link below) requires a Suspense
 // boundary or the production build bails to CSR and errors out. Thin
@@ -620,38 +620,37 @@ function InboxPageInner() {
     [activeConversation]
   );
 
-  // On phones (<md) we show a SINGLE pane — either the list or the
+  // On mobile (<lg) we show a SINGLE pane — either the list or the
   // thread — rather than cramming both side-by-side. Selecting a
   // conversation slides the thread in; the thread's back button pops
-  // it back to the list. On md+ both panes render side-by-side as
-  // before; tablets get both panes too.
+  // it back to the list. On lg+ both panes render side-by-side as
+  // before, unchanged.
   const hasActiveConv = !!activeConversation;
 
   return (
     // Fills the shell's fit-screen <main> exactly; only the panels scroll.
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40">
       {/* WhatsApp connection banner — in the flex column, not absolute,
           so it pushes the panels down instead of overlapping them. */}
       {whatsappConnected === false && (
-        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-status-warning/25 bg-warn-soft px-4 py-2">
-          <WifiOff className="h-4 w-4 text-status-warning" />
-          <p className="text-xs text-status-warning">
+        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
+          <WifiOff className="h-4 w-4 text-amber-400" />
+          <p className="text-xs text-amber-400">
             {t("whatsappNotConnected")}
           </p>
         </div>
       )}
 
-      {/* Columns run edge to edge, split by hairlines; on phones a single
-          pane fills the screen. */}
-      <div className="flex flex-1 overflow-hidden">
+      {/* Columns fill the screen edge to edge, split by thin lines. */}
+      <div className="flex flex-1 overflow-hidden bg-card">
 
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
-            thread can occupy the full width. Always visible on md+. */}
+            thread can occupy the full width. Always visible on lg+. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 sm:flex-none sm:overflow-hidden sm:border-r sm:border-border",
-            hasActiveConv ? "hidden sm:flex" : "flex",
+            "flex h-full min-w-0 flex-1 lg:flex-none lg:overflow-hidden lg:border-r lg:border-border",
+            hasActiveConv ? "hidden lg:flex" : "flex",
           )}
         >
           <ConversationList
@@ -668,7 +667,7 @@ function InboxPageInner() {
 
         {/* Center panel: Message thread.
             Hidden on mobile when no conversation is selected so the
-            list can occupy the full width. Always visible on md+
+            list can occupy the full width. Always visible on lg+
             (shows its own empty-state if no thread is picked yet).
 
             `min-w-0` is load-bearing: without it, a single wide piece
@@ -678,8 +677,8 @@ function InboxPageInner() {
             on the right. Issue #165. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 sm:flex sm:overflow-hidden",
-            hasActiveConv ? "flex" : "hidden sm:flex",
+            "flex h-full min-w-0 flex-1 lg:flex lg:overflow-hidden",
+            hasActiveConv ? "flex" : "hidden lg:flex",
           )}
         >
           <MessageThread
@@ -703,10 +702,10 @@ function InboxPageInner() {
 
         {/* Right panel: Contact sidebar — desktop only, and only when the
             agent hasn't collapsed it via the thread-header toggle (#258).
-            Below `xl` it isn't rendered at all (`panelFits`), so the
+            Below `lg` it isn't rendered at all (`panelFits`), so the
             toggle — which is itself desktop-only — never affects it. */}
         {contactPanelOpen && panelFits && (
-          <div className="hidden overflow-hidden border-l border-border xl:block">
+          <div className="hidden overflow-hidden border-l border-border lg:block">
             <ContactSidebar
               contact={activeContact}
               onClose={handleToggleContactPanel}

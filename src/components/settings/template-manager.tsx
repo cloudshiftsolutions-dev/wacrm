@@ -348,7 +348,11 @@ export function TemplateManager() {
       // immediately should not show a stale list.
       if (accountId) await fetchTemplates(accountId);
       toast.success(
-        data.dry_run
+        onGateway
+          ? isEdit
+            ? t('toastGatewaySaved')
+            : t('toastGatewayCreated')
+          : data.dry_run
           ? isEdit
             ? t('toastSaveEditDry')
             : t('toastSaveNewDry')
@@ -577,18 +581,6 @@ export function TemplateManager() {
     }
   }
 
-  if (onGateway) {
-    return (
-      <SettingsPanel className="animate-in fade-in-50 duration-200">
-        <SettingsPanelHead title={t('title')} description={t('gatewayDescription')} />
-        <div className="mt-6 rounded-[12px] border border-dashed border-border px-6 py-10 text-center">
-          <p className="text-sm font-medium text-foreground">{t('gatewayTitle')}</p>
-          <p className="mx-auto mt-1 max-w-md text-[13px] text-muted-foreground">{t('gatewayHint')}</p>
-        </div>
-      </SettingsPanel>
-    );
-  }
-
   const counts: Record<TemplateView, number> = {
     all: templates.length,
     approved: 0,
@@ -623,22 +615,25 @@ export function TemplateManager() {
     <SettingsPanel className="animate-in fade-in-50 duration-200">
       <SettingsPanelHead
         title={t('title')}
-        description={t('description')}
+        description={onGateway ? t.raw('gatewayDescription') : t('description')}
         action={
           <>
-            <Button
-              variant="ghost"
-              onClick={handleSyncFromMeta}
-              disabled={syncing}
-              title={t('syncTitle')}
-              className={settingsGhostButtonClass}
-            >
-              <RefreshCw
-                className={cn('size-4', syncing && 'animate-spin')}
-                strokeWidth={1.5}
-              />
-              {syncing ? t('syncing') : t('syncFromMeta')}
-            </Button>
+            {/* Gateway templates live only in the CRM, so there is nothing to sync. */}
+            {!onGateway && (
+              <Button
+                variant="ghost"
+                onClick={handleSyncFromMeta}
+                disabled={syncing}
+                title={t('syncTitle')}
+                className={settingsGhostButtonClass}
+              >
+                <RefreshCw
+                  className={cn('size-4', syncing && 'animate-spin')}
+                  strokeWidth={1.5}
+                />
+                {syncing ? t('syncing') : t('syncFromMeta')}
+              </Button>
+            )}
             <Button onClick={openCreate} className={settingsPrimaryButtonClass}>
               <Plus className="size-4" strokeWidth={1.5} />
               {t('newTemplate')}
@@ -772,7 +767,7 @@ export function TemplateManager() {
                                   {canEdit && (
                                     <DropdownMenuItem
                                       onClick={() => openEdit(template)}
-                                      title={t('editTitle')}
+                                      title={onGateway ? t('editLabel') : t('editTitle')}
                                       aria-label={t('editLabel')}
                                     >
                                       <Pencil className="size-4" strokeWidth={1.5} />
@@ -883,7 +878,9 @@ export function TemplateManager() {
               />
               <p className={dialogHintClass}>
                 {editingId
-                  ? t('nameFixed')
+                  ? onGateway
+                    ? t('nameFixedGateway')
+                    : t('nameFixed')
                   : t('nameHint')}
               </p>
             </div>

@@ -663,7 +663,7 @@ export function WhatsAppConfig() {
       <SettingsPanel className="animate-in fade-in-50 duration-200">
         <SettingsPanelHead title={t('title')} description={t('description')} />
         <div className="pt-2">
-          <SettingsBlock title={t('gatewayTitle')} description={t('gatewayDescription')}>
+          <SettingsBlock title={t('gatewayTitle')} description={t.raw('gatewayDescription')}>
             <div className="flex flex-col gap-5">
               <StatusCard
                 icon={Link2}

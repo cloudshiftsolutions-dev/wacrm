@@ -311,11 +311,26 @@ function unixSeconds(value: unknown): string {
   return String(seconds)
 }
 
-/** Real phone when the gateway gives one, else the routing JID (often @lid). */
-function pickParty(primaryJid: string, altJid: string): string {
-  const primary = jidToSender(primaryJid)
-  const alt = jidToSender(altJid)
-  return (alt && !alt.endsWith('@lid') ? alt : '') || primary || alt
+/** First value that is a phone JID or bare phone digits, not a LID. */
+function firstPhoneJid(values: unknown[]): string {
+  for (const v of values) {
+    const jid = str(v).trim()
+    if (jid && !jid.endsWith('@lid') && jidToSender(jid) && !jidToSender(jid).endsWith('@lid')) {
+      return jid
+    }
+  }
+  return ''
+}
+
+/**
+ * The customer's id from several candidate JIDs: the first real phone
+ * number, else the first LID. WA-AKG resolves a LID to the phone in
+ * some fields (from, key.remoteJid) but not always in others (sender),
+ * so no single field can be trusted on its own.
+ */
+function pickParty(candidates: string[]): string {
+  const ids = candidates.map(jidToSender).filter(Boolean)
+  return ids.find((id) => !id.endsWith('@lid')) ?? ids[0] ?? ''
 }
 
 /**
@@ -344,15 +359,43 @@ export function parseWaAkgWebhook(
   const body = bodyText(data)
   if (!body.trim()) return { ignore: 'empty' }
   const timestamp = unixSeconds(data.timestamp ?? p.timestamp)
-  const altJid = str(key.remoteJidAlt) || str(data.remoteJidAlt)
+  // When WhatsApp routes a chat by LID (an anonymous linked id), the
+  // phone number comes in a second field. Its name depends on the Baileys
+  // version behind WA-AKG, so read every known spelling.
+  const altJid = firstPhoneJid([
+    key.remoteJidAlt,
+    data.remoteJidAlt,
+    key.senderPn,
+    data.senderPn,
+    key.participantPn,
+    data.participantPn,
+    key.participantAlt,
+    data.participantAlt,
+    data.senderPhone,
+  ])
+  if (!altJid && remote.endsWith('@lid')) {
+    // Field names only (no message content), so the next LID-only
+    // webhook shows where this gateway keeps the phone, if anywhere.
+    console.warn('[wa-akg webhook] LID with no phone number; fields:', {
+      key: Object.keys(key),
+      data: Object.keys(data),
+    })
+  }
 
   if (event === 'message.sent' || data.fromMe === true || key.fromMe === true) {
-    const to = pickParty(remote || str(data.to) || str(data.chatId), altJid)
+    const to = pickParty([altJid, remote, str(data.to), str(data.chatId)])
     if (!to) return { ignore: 'no_recipient' }
     return { direction: 'out', sessionId, id, to, text: body, timestamp }
   }
 
-  const from = pickParty(str(data.sender) || str(data.from) || str(key.participant) || remote, altJid)
+  const from = pickParty([
+    altJid,
+    str(data.from),
+    remote,
+    str(data.remoteJid),
+    str(data.sender),
+    str(key.participant),
+  ])
   if (!from) return { ignore: 'no_sender' }
   return {
     direction: 'in',

@@ -1967,8 +1967,11 @@
         "Authentication": "Autenticação"
       },
       "gatewayTitle": "Modelos não são necessários no gateway WA-AKG",
-      "gatewayDescription": "Modelos de mensagem são um recurso da API Meta Cloud.",
-      "gatewayHint": "Esta conta envia WhatsApp pelo gateway WA-AKG, então não há janela de 24 horas: você pode escrever para qualquer contato a qualquer momento com texto normal."
+      "gatewayDescription": "Mensagens salvas com lacunas como {{1}} que você preenche ao enviar. No gateway WA-AKG elas ficam no CRM, não precisam de aprovação e saem como mensagens normais.",
+      "gatewayHint": "Esta conta envia WhatsApp pelo gateway WA-AKG, então não há janela de 24 horas: você pode escrever para qualquer contato a qualquer momento com texto normal.",
+      "toastGatewayCreated": "Modelo criado. Você já pode usá-lo.",
+      "toastGatewaySaved": "Modelo salvo.",
+      "nameFixedGateway": "O nome não pode ser alterado. Crie um modelo novo para usar outro nome."
     },
     "roles": {
       "admin": "Administrador",

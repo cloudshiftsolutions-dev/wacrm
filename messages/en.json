@@ -1967,8 +1967,11 @@
         "Authentication": "Authentication"
       },
       "gatewayTitle": "Templates aren't needed on the WA-AKG gateway",
-      "gatewayDescription": "Message templates are a Meta Cloud API feature.",
-      "gatewayHint": "This account sends WhatsApp through the WA-AKG gateway, so there is no 24-hour reply window: you can message any contact at any time with ordinary text."
+      "gatewayDescription": "Saved messages with blanks like {{1}} that you fill in when sending. On the WA-AKG gateway they stay in the CRM, need no approval, and go out as normal messages.",
+      "gatewayHint": "This account sends WhatsApp through the WA-AKG gateway, so there is no 24-hour reply window: you can message any contact at any time with ordinary text.",
+      "toastGatewayCreated": "Template created. You can use it right away.",
+      "toastGatewaySaved": "Template saved.",
+      "nameFixedGateway": "The name can't be changed. Create a new template to use a different name."
     },
     "roles": {
       "admin": "Admin",

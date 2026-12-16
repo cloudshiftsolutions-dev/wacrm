@@ -375,3 +375,11 @@ html[data-theme="rose"] {
     @apply font-sans;
   }
 }
+/* Dashboard: square, frameless sections that fill the width. Their own
+ * rounded corners, rings and shadows are dropped; the 1px gaps between
+ * sections show the border colour behind them as divider lines. */
+.dashboard-flush [data-slot="card"],
+.dashboard-flush .ring-1.rounded-2xl {
+  border-radius: 0;
+  box-shadow: none;
+}

@@ -160,6 +160,30 @@ describe('parseWaAkgWebhook', () => {
     })
   })
 
+  it('prefers the phone in from over a LID in sender', () => {
+    const parsed = parseWaAkgWebhook(
+      received({
+        key: { id: 'M4', remoteJid: '919876543210@s.whatsapp.net' },
+        from: '919876543210@s.whatsapp.net',
+        sender: '123456789012345@lid',
+        type: 'TEXT',
+        content: 'hi',
+      }),
+    )
+    expect('message' in parsed && parsed.message.from).toBe('919876543210')
+  })
+
+  it.each([
+    ['key.senderPn', { senderPn: '919876543210@s.whatsapp.net' }, {}],
+    ['key.participantPn', { participantPn: '919876543210@s.whatsapp.net' }, {}],
+    ['data.senderPn', {}, { senderPn: '919876543210@s.whatsapp.net' }],
+  ])('uses the real phone from %s when the chat is a LID', (_label, keyExtra, dataExtra) => {
+    const parsed = parseWaAkgWebhook(
+      received({ key: { id: 'M3', remoteJid: '123456789012345@lid', ...keyExtra }, type: 'TEXT', content: 'hi', ...dataExtra }),
+    )
+    expect('message' in parsed && parsed.message.from).toBe('919876543210')
+  })
+
   it('keeps a linked identity when there is no phone number', () => {
     const parsed = parseWaAkgWebhook(received({ key: { id: 'M2', remoteJid: '123456789012345@lid' }, type: 'TEXT', content: 'hi' }))
     expect('message' in parsed && parsed.message.from).toBe('123456789012345@lid')

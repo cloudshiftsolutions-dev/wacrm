@@ -15,6 +15,7 @@ import { metaApiBase } from './meta-version'
 import { getT } from '@/lib/i18n/translate'
 import { resolveMetaMediaLink } from '@/lib/storage/media-access'
 import { isMediaHeaderKind } from './media-header-types'
+import { gatewayTemplateMessage } from './gateway-template'
 import { isMetaMediaId, parseMetaMediaUrl } from './meta-media-url'
 
 const ti = getT('Validation.interactive')
@@ -630,6 +631,33 @@ export async function sendTemplateMessage(
     messageParams,
     contextMessageId,
   } = args
+
+  // The WA-AKG gateway has no Meta templates: send the template's text
+  // (and header picture, if any) as an ordinary message instead.
+  if (template && isWaAkgPhoneNumberId(phoneNumberId)) {
+    const message = gatewayTemplateMessage(template, {
+      body: messageParams?.body ?? params,
+      headerText: messageParams?.headerText,
+      headerMediaUrl: await resolveTemplateHeaderLink(template, messageParams, accountId),
+    })
+    return message.media
+      ? postMessage({
+          phoneNumberId,
+          accessToken,
+          to,
+          type: message.media.kind,
+          payload: { link: message.media.link, caption: message.text },
+          contextMessageId,
+        })
+      : postMessage({
+          phoneNumberId,
+          accessToken,
+          to,
+          type: 'text',
+          payload: { body: message.text },
+          contextMessageId,
+        })
+  }
 
   const templatePayload: Record<string, unknown> = {
     name: templateName,
