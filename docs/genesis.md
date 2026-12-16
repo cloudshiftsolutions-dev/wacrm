@@ -25,3 +25,12 @@ the CRM changes.
 
 The sender details on the 4×6 packing label are typed in the print dialog and
 remembered on that device, separately for each business.
+
+## Who answers a chat
+
+When Genesis has enquiry routing, each chat belongs to the CRM or to Genesis.
+The inbox header shows a **CRM / Genesis** switch on every chat, and so does
+the open chat under **Genesis → Paused chats**. Choosing Genesis also pauses
+the CRM's own AI on that chat; choosing CRM resumes it unless a teammate is
+assigned. The switch only appears when Genesis is connected, your Genesis role
+may manage chats, and the Genesis API has the `/oms/chats/owner` routes.
