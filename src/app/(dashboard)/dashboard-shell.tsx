@@ -18,6 +18,8 @@ const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
 // Pages laid out as fixed panels that fill the screen: the page itself
 // never scrolls, only the panels inside it do.
 const FIT_SCREEN_PATHS = ["/inbox", "/contacts"];
+// Pages that lay out their own full-bleed sections, with no page padding.
+const FLUSH_PATHS = ["/dashboard"];
 function isFitScreen(pathname: string) {
   return FIT_SCREEN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
@@ -31,6 +33,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const fitScreen = isFitScreen(pathname);
+  const flush = FLUSH_PATHS.includes(pathname);
   const t = useTranslations("DashboardShell");
   // One realtime subscription per count, shared by the sidebar, the top
   // bar and the phone bottom bar (Supabase refuses two channels with the
@@ -76,7 +79,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-dvh items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <p className="text-sm text-muted-foreground">{t("loading")}</p>
@@ -88,7 +91,10 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    // h-dvh, not h-screen: on phones and tablets 100vh is taller than the
+    // visible area (address bar, keyboard), which let the whole page scroll
+    // and moved the inbox title and message box.
+    <div className="flex h-dvh overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless — renders nothing. */}
       <PresenceHeartbeat />
@@ -108,13 +114,18 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           onOpenSidebar={() => setSidebarOpen(true)}
           unreadNotifications={unreadNotifications}
         />
-        {/* Full width with a slim margin, so text never touches the sidebar. */}
+        {/* Every page is one panel that fills the area edge to edge, like the
+            inbox: no grey frame, gap or rounded edge around it. The spacing
+            is inside the panel, so text never touches the sidebar. */}
         <main
           className={
             fitScreen
               ? // Leaves room for the phone bottom bar, which floats over the page.
                 "flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0"
-              : "flex-1 overflow-y-auto px-3 pt-3 pb-24 sm:px-4 sm:pt-4 lg:p-4"
+              : flush
+                ? "flex-1 overflow-y-auto bg-border pb-24 lg:pb-0"
+                : // Extra bottom room on phones for the bottom bar that floats over the page.
+                  "flex-1 overflow-y-auto bg-card px-4 pt-4 pb-24 sm:px-6 sm:pt-6 lg:pb-6"
           }
         >
           {/* Above every page: writes are being rejected and here's why.

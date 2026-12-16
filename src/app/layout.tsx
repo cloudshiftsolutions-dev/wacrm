@@ -59,6 +59,9 @@ const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#f3f4f3",
   colorScheme: "dark light",
+  // The on-screen keyboard shrinks the page instead of pushing it up, so
+  // the inbox title and message box stay in place while typing.
+  interactiveWidget: "resizes-content",
 };
 
 // Inline boot script — runs before React hydrates so the user's
