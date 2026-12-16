@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   contactTemplateSendBody,
   sendContactTemplate,
+  sendContactText,
 } from "./contact-template-send";
 
 const TEMPLATE = { name: "order_update", language: "en_US" };
@@ -106,5 +107,27 @@ describe("sendContactTemplate", () => {
     );
 
     expect(result).toEqual({ ok: false, reason: "HTTP 502" });
+  });
+});
+
+describe("sendContactText", () => {
+  it("sends plain text to the contact and returns the conversation id", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(200, { success: true, conversation_id: "conv-2" }),
+    );
+    const result = await sendContactText("contact-1", "Hello", fetchImpl as unknown as typeof fetch);
+    expect(result).toEqual({ ok: true, conversationId: "conv-2" });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({
+      contact_id: "contact-1",
+      message_type: "text",
+      content_text: "Hello",
+    });
+  });
+
+  it("returns the route error", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(502, { error: "gateway down" }));
+    const result = await sendContactText("contact-1", "Hi", fetchImpl as unknown as typeof fetch);
+    expect(result).toEqual({ ok: false, reason: "gateway down" });
   });
 });

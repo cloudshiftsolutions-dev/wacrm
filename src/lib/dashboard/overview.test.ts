@@ -139,6 +139,14 @@ describe('setup', () => {
     ])
   })
 
+  it('drops the template step on the WA-AKG gateway', () => {
+    expect(setupSteps(base, { onGateway: true }).map((s) => s.id)).toEqual([
+      'whatsapp',
+      'contacts',
+      'teammate',
+    ])
+  })
+
   it('shows setup only until the first conversation exists', () => {
     expect(needsSetup(base)).toBe(true)
     expect(needsSetup({ ...base, hasConversations: true })).toBe(false)

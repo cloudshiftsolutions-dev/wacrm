@@ -34,6 +34,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsPanelHead } from './settings-panel-head';
+import { useOnWaAkgGateway } from '@/hooks/use-wa-akg-gateway';
 import {
   Dialog,
   DialogContent,
@@ -138,6 +139,7 @@ export function TemplateManager() {
     t.has(`categoryLabels.${category}`) ? t(`categoryLabels.${category}`) : category;
   const supabase = createClient();
   const { user, accountId, loading: authLoading } = useAuth();
+  const onGateway = useOnWaAkgGateway();
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
@@ -517,6 +519,20 @@ export function TemplateManager() {
     } finally {
       setUploadingHeader(false);
     }
+  }
+
+  if (onGateway) {
+    return (
+      <section className="animate-in fade-in-50 space-y-4 duration-200">
+        <SettingsPanelHead title={t('title')} description={t('gatewayDescription')} />
+        <Card>
+          <CardContent className="py-8 text-center">
+            <p className="text-sm font-medium text-foreground">{t('gatewayTitle')}</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{t('gatewayHint')}</p>
+          </CardContent>
+        </Card>
+      </section>
+    );
   }
 
   return (

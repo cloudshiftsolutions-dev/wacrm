@@ -279,13 +279,15 @@ export interface SetupStep {
   href: string
 }
 
-export function setupSteps(setup: OverviewSetup): SetupStep[] {
-  return [
+/** onGateway: WA-AKG accounts have no Meta templates, so that step is dropped. */
+export function setupSteps(setup: OverviewSetup, opts: { onGateway?: boolean } = {}): SetupStep[] {
+  const steps: SetupStep[] = [
     { id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' },
     { id: 'contacts', done: setup.hasContacts, href: '/contacts' },
     { id: 'template', done: setup.hasApprovedTemplate, href: '/settings?tab=templates' },
     { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members' },
   ]
+  return opts.onGateway ? steps.filter((s) => s.id !== 'template') : steps
 }
 
 export function needsSetup(setup: OverviewSetup): boolean {

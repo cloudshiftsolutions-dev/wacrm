@@ -11,7 +11,9 @@ import {
   TemplatePicker,
   type TemplateSendValues,
 } from '@/components/inbox/template-picker';
-import { sendContactTemplate } from '@/lib/inbox/contact-template-send';
+import { sendContactTemplate, sendContactText } from '@/lib/inbox/contact-template-send';
+import { FirstMessageDialog } from '@/components/inbox/first-message-dialog';
+import { useOnWaAkgGateway } from '@/hooks/use-wa-akg-gateway';
 import {
   Sheet,
   SheetContent,
@@ -64,6 +66,7 @@ export function ContactDetailView({
   const locale = useLocale();
   const supabase = createClient();
   const { accountId, defaultCurrency } = useAuth();
+  const onGateway = useOnWaAkgGateway();
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
@@ -362,6 +365,26 @@ export function ContactDetailView({
     }
   }
 
+  async function handleSendText(text: string): Promise<boolean> {
+    if (!contactId) return false;
+    setSendingTemplate(true);
+    try {
+      const result = await sendContactText(contactId, text);
+      if (!result.ok) {
+        toast.error(t('toastTemplateFailed', { reason: result.reason }));
+        return false;
+      }
+      toast.success(t('toastTextSent'));
+      return true;
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : t('networkError');
+      toast.error(t('toastTemplateFailed', { reason }));
+      return false;
+    } finally {
+      setSendingTemplate(false);
+    }
+  }
+
   function getInitials(name?: string | null) {
     if (!name) return '?';
     return name
@@ -444,7 +467,7 @@ export function ContactDetailView({
                   ) : (
                     <LayoutTemplate className="size-4" />
                   )}
-                  {t('sendTemplateBtn')}
+                  {onGateway ? t('sendMessageBtn') : t('sendTemplateBtn')}
                 </Button>
               </div>
             </SheetHeader>
@@ -749,11 +772,19 @@ export function ContactDetailView({
         )}
       </SheetContent>
     </Sheet>
-    <TemplatePicker
-      open={templatePickerOpen}
-      onOpenChange={setTemplatePickerOpen}
-      onSelect={handleSendTemplate}
-    />
+    {onGateway ? (
+      <FirstMessageDialog
+        open={templatePickerOpen}
+        onOpenChange={setTemplatePickerOpen}
+        onSend={handleSendText}
+      />
+    ) : (
+      <TemplatePicker
+        open={templatePickerOpen}
+        onOpenChange={setTemplatePickerOpen}
+        onSelect={handleSendTemplate}
+      />
+    )}
     </>
   );
 }
