@@ -2019,7 +2019,13 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "gatewayTitle": "Conectado mediante la pasarela WA-AKG",
+      "gatewayDescription": "Esta cuenta envía y recibe mensajes de WhatsApp mediante la pasarela WA-AKG (un dispositivo vinculado), no la API de Meta Cloud, así que no hay nada que guardar aquí.",
+      "gatewaySession": "Sesión de la pasarela",
+      "gatewayUseMeta": "Cambiar a la API de Meta Cloud",
+      "gatewayUseMetaHint": "Guardar credenciales de Meta abajo reemplaza la conexión de la pasarela para esta cuenta.",
+      "gatewayBack": "Volver a la pasarela"
     },
     "sections": {
       "overview": "Resumen",
