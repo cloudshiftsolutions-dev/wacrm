@@ -3,9 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-import { Bot, RotateCcw, Send, Loader2, UserCircle2, ArrowRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ArrowRight, Bot, Hand, MessageSquare, RotateCcw } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
+import {
+  settingsGhostButtonClass,
+  settingsPrimaryButtonClass,
+} from '@/components/settings/settings-layout';
+import { cn } from '@/lib/utils';
+
+import type { AgentStatus } from './use-agent-status';
 
 interface Turn {
   role: 'user' | 'assistant';
@@ -14,12 +21,45 @@ interface Turn {
   handoff?: boolean;
 }
 
-export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
+function BotAvatar() {
+  return (
+    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+      <Bot className="size-4" strokeWidth={1.5} />
+    </span>
+  );
+}
+
+function Rows({ rows }: { rows: [string, React.ReactNode, boolean?][] }) {
+  return (
+    <div className="mb-5 divide-y divide-border rounded-[12px] border border-border">
+      {rows.map(([label, value, mono]) => (
+        <div key={label} className="flex justify-between gap-3 px-3.5 py-2.5 text-[13px]">
+          <span className="text-muted-foreground">{label}</span>
+          <span className={cn('min-w-0 truncate text-right text-foreground', mono && 'font-mono tabular-nums')}>
+            {value}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AiPlayground({
+  status,
+  loaded,
+  onGoToSetup,
+}: {
+  status: AgentStatus;
+  loaded: boolean;
+  onGoToSetup?: () => void;
+}) {
   const t = useTranslations('Agents.playground');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const notSetUp = loaded && !status.configured;
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -32,6 +72,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
     const next: Turn[] = [...turns, { role: 'user', content: text }];
     setTurns(next);
     setInput('');
+    if (inputRef.current) inputRef.current.style.height = '40px';
     setSending(true);
     try {
       const res = await fetch('/api/ai/playground', {
@@ -39,7 +80,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
         headers: { 'Content-Type': 'application/json' },
         // Send only role+content — the server ignores anything else.
         body: JSON.stringify({
-          messages: next.map((t) => ({ role: t.role, content: t.content })),
+          messages: next.map((turn) => ({ role: turn.role, content: turn.content })),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -58,10 +99,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
         ...next,
         {
           role: 'assistant',
-          content:
-            typeof data.reply === 'string' && data.reply.trim()
-              ? data.reply
-              : '',
+          content: typeof data.reply === 'string' && data.reply.trim() ? data.reply : '',
           handoff: Boolean(data.handoff),
         },
       ]);
@@ -82,118 +120,169 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
   };
 
   return (
-    <div className="flex h-[60vh] min-h-[420px] flex-col rounded-2xl border border-border bg-card shadow-card">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium text-foreground">{t('title')}</span>
-          <span className="text-xs text-muted-foreground">
-            {t('subtitle')}
-          </span>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setTurns([])}
-          disabled={turns.length === 0 || sending}
-          className="text-muted-foreground"
-        >
-          <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> {t('reset')}
-        </Button>
-      </div>
-
-      {/* Transcript */}
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
-        {turns.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center text-center text-sm text-muted-foreground">
-            <Bot className="mb-2 h-8 w-8 text-muted-foreground/60" />
-            <p>{t('emptyTitle')}</p>
-            <p className="mt-1 text-xs">
-              {t('emptyDesc')}
-            </p>
-            {onGoToSetup && (
-              <Button
-                variant="link"
-                size="sm"
-                onClick={onGoToSetup}
-                className="mt-1 h-auto p-0 text-xs"
-              >
-                {t('goToSetup')} <ArrowRight className="ml-1 h-3 w-3" />
-              </Button>
-            )}
+    <div className="grid min-h-0 w-full flex-1 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="flex min-h-0 flex-col xl:border-r xl:border-border">
+        <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground">{t('tryTitle')}</p>
+            <p className="truncate text-[13px] text-muted-foreground">{t('trySub')}</p>
           </div>
-        )}
-
-        {turns.map((turn, i) => (
-          <div
-            key={i}
-            className={cn(
-              'flex gap-2',
-              turn.role === 'user' ? 'justify-end' : 'justify-start',
-            )}
-          >
-            {turn.role === 'assistant' && (
-              <Bot className="mt-1 h-5 w-5 shrink-0 text-primary" />
-            )}
-            <div
-              className={cn(
-                'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm',
-                turn.role === 'user'
-                  ? 'rounded-br-sm bg-primary text-primary-foreground'
-                  : 'rounded-bl-sm bg-muted text-foreground',
-              )}
+          {!notSetUp ? (
+            <Button
+              variant="ghost"
+              onClick={() => setTurns([])}
+              disabled={turns.length === 0 || sending}
+              className={settingsGhostButtonClass}
             >
-              {turn.content && <p className="whitespace-pre-wrap">{turn.content}</p>}
-              {turn.role === 'assistant' && turn.handoff && (
-                <p
-                  className={cn(
-                    'flex items-center gap-1 text-xs text-amber-500',
-                    turn.content && 'mt-1.5 border-t border-border/50 pt-1.5',
-                  )}
-                >
-                  <UserCircle2 className="h-3.5 w-3.5" />
-                  {t('handoff')}
-                </p>
-              )}
-            </div>
-            {turn.role === 'user' && (
-              <UserCircle2 className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-            )}
-          </div>
-        ))}
+              <RotateCcw className="size-4" strokeWidth={1.5} />
+              {t('reset')}
+            </Button>
+          ) : null}
+        </div>
 
-        {sending && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Bot className="h-5 w-5 text-primary" />
-            <Loader2 className="h-4 w-4 animate-spin" /> {t('thinking')}
-          </div>
-        )}
-      </div>
-
-      {/* Composer */}
-      <div className="flex items-end gap-2 border-t border-border p-3">
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={t('placeholder')}
-          rows={1}
-          className="flex-1 resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-primary/50"
-        />
-        <Button
-          size="sm"
-          onClick={send}
-          disabled={!input.trim() || sending}
-          className="h-9 w-9 shrink-0 p-0"
+        <div
+          ref={scrollRef}
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8"
         >
-          {sending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
+          {notSetUp ? (
+            <div className="m-auto max-w-[380px] text-center text-sm text-muted-foreground">
+              <span className="mx-auto mb-3 grid size-11 place-items-center rounded-[12px] bg-muted">
+                <Bot className="size-4" strokeWidth={1.5} />
+              </span>
+              <p className="mb-1 font-medium text-foreground">{t('notSetUpTitle')}</p>
+              <p>{t('notSetUpDesc')}</p>
+              {onGoToSetup ? (
+                <Button onClick={onGoToSetup} className={cn(settingsPrimaryButtonClass, 'mt-4')}>
+                  {t('goToSetupCta')}
+                  <ArrowRight className="size-4" strokeWidth={1.5} />
+                </Button>
+              ) : null}
+            </div>
+          ) : turns.length === 0 && !sending ? (
+            <div className="m-auto max-w-[380px] text-center text-sm text-muted-foreground">
+              <span className="mx-auto mb-3 grid size-11 place-items-center rounded-[12px] bg-muted">
+                <MessageSquare className="size-4" strokeWidth={1.5} />
+              </span>
+              <p className="mb-1 font-medium text-foreground">{t('emptyTitle')}</p>
+              <p>{t('emptyDesc')}</p>
+            </div>
+          ) : null}
+
+          {turns.map((turn, i) =>
+            turn.role === 'user' ? (
+              <div
+                key={i}
+                className="max-w-[92%] animate-in self-end rounded-[14px] bg-primary-soft px-3.5 py-2.5 text-sm whitespace-pre-wrap text-foreground duration-200 fade-in slide-in-from-bottom-1 sm:max-w-[min(560px,86%)]"
+              >
+                {turn.content}
+              </div>
+            ) : (
+              <div key={i} className="contents">
+                {turn.content ? (
+                  <div className="flex max-w-[92%] animate-in gap-2.5 duration-200 fade-in slide-in-from-bottom-1 sm:max-w-[min(560px,86%)]">
+                    <BotAvatar />
+                    <div className="min-w-0">
+                      <p className="mb-1 text-xs text-muted-foreground">{t('agentName')}</p>
+                      <p className="rounded-[14px] bg-muted px-3.5 py-2.5 text-sm whitespace-pre-wrap text-foreground">
+                        {turn.content}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+                {turn.handoff ? (
+                  <div className="inline-flex items-center gap-2 self-center rounded-[8px] border border-status-warning/35 px-2.5 py-1.5 text-[13px] text-status-warning">
+                    <Hand className="size-4" strokeWidth={1.5} />
+                    {t('handoff')}
+                  </div>
+                ) : null}
+              </div>
+            ),
           )}
-        </Button>
+
+          {sending ? (
+            <div className="flex items-center gap-2.5">
+              <BotAvatar />
+              <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                {[0, 150, 300].map((d) => (
+                  <span
+                    key={d}
+                    className="size-1.5 animate-pulse rounded-full bg-muted-foreground/60"
+                    style={{ animationDelay: `${d}ms` }}
+                  />
+                ))}
+                <span className="ml-0.5">{t('thinking')}</span>
+              </span>
+            </div>
+          ) : null}
+        </div>
+
+        {!notSetUp ? (
+          <div className="flex shrink-0 items-end gap-2 border-t border-border px-4 pt-3 pb-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 flex-1 rounded-[18px] border border-border bg-card pl-1 transition-colors focus-within:border-muted-foreground/60">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  e.target.style.height = '40px';
+                  e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={t('placeholder')}
+                aria-label={t('placeholder')}
+                rows={1}
+                className="h-10 max-h-[120px] min-h-10 w-full resize-none bg-transparent px-2 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={send}
+              disabled={!input.trim() || sending}
+              aria-label={t('send')}
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background transition-opacity active:scale-95 disabled:opacity-35"
+            >
+              <ArrowRight className="size-4" strokeWidth={1.5} />
+            </button>
+          </div>
+        ) : null}
       </div>
+
+      <aside className="hidden overflow-y-auto p-6 xl:block">
+        <h2 className="mb-2.5 text-[13px] font-medium text-muted-foreground">{t('agent')}</h2>
+        {notSetUp ? (
+          <p className="text-[13px] text-muted-foreground">{t('notSetUpDesc')}</p>
+        ) : (
+          <>
+            <Rows
+              rows={[
+                [t('model'), status.model ?? '—', true],
+                [t('autoReply'), status.autoReply ? t('on') : t('off')],
+                [t('repliesPerChat'), status.maxReplies ?? '—', true],
+                [t('handsOffTo'), status.handoffName ?? t('queue')],
+              ]}
+            />
+            <h2 className="mb-2.5 text-[13px] font-medium text-muted-foreground">{t('knowledge')}</h2>
+            <Rows
+              rows={[
+                [t('documents'), status.docCount ?? '—', true],
+                [t('search'), status.hasEmbeddingsKey ? t('byMeaning') : t('byKeywords')],
+              ]}
+            />
+            <p className="text-[13px] text-muted-foreground">
+              {t('sameRules')}{' '}
+              {onGoToSetup ? (
+                <button
+                  type="button"
+                  onClick={onGoToSetup}
+                  className="text-foreground underline decoration-border underline-offset-[3px] hover:decoration-foreground"
+                >
+                  {t('changeInSetup')}
+                </button>
+              ) : null}
+            </p>
+          </>
+        )}
+      </aside>
     </div>
   );
 }

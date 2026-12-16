@@ -60,7 +60,8 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
   const titleKey = getPageTitleKey(pathname);
   const isSettings = pathname === "/settings" || pathname.startsWith("/settings/");
   // Pages drawn on the card surface get a matching top bar in light mode.
-  const whiteTop = isSettings || pathname.startsWith("/pipelines");
+  const whiteTop =
+    isSettings || pathname.startsWith("/pipelines") || pathname.startsWith("/agents");
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??

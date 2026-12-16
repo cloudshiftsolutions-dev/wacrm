@@ -3,28 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
-import { BarChart3, Bot, PencilLine } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/dashboard/skeleton';
-import { BarChart } from '@/components/tremor/bar-chart';
 import { formatCompactNumber } from '@/lib/currency';
+import { cn } from '@/lib/utils';
 import { parseISO } from 'date-fns';
-
 interface UsageResponse {
   window_days: number;
   truncated: boolean;
@@ -101,148 +85,166 @@ export function AiUsageCard() {
 
   if (profileLoading || !canView) return null;
 
-  // The category label doubles as the data key so the chart tooltip
-  // shows the translated series name.
-  const tokensLabel = t('tokens');
-  const chartData =
-    data?.daily.map((d) => ({
-      day: parseISO(d.date).toLocaleDateString(locale, { month: 'short', day: 'numeric' }),
-      [tokensLabel]: d.tokens,
-    })) ?? [];
+  const nf = new Intl.NumberFormat(locale);
   const hasSpend = (data?.totals.total_tokens ?? 0) > 0;
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-4 w-4 text-primary" /> {t('title')}
-            </CardTitle>
-            <CardDescription>
-              {t('description')}
-            </CardDescription>
-          </div>
-          <Select
-            value={String(days)}
-            onValueChange={(v) => setDays(Number(v))}
-          >
-            <SelectTrigger className="w-32 flex-shrink-0">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {WINDOWS.map((w) => (
-                <SelectItem key={w} value={String(w)}>
-                  {t('window', { days: w })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        {loading || !data ? (
-          <Skeleton className="h-[220px] w-full" />
-        ) : !hasSpend ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-muted-foreground">
-            <BarChart3 className="h-8 w-8 opacity-40" />
-            <p>{t('empty', { days: data.window_days })}</p>
-            <p className="text-xs">
-              {t('emptyHint')}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label={t('totalTokens')} value={formatCompactNumber(data.totals.total_tokens)} />
-              <Stat label={t('llmCalls')} value={String(data.totals.calls)} />
-              <Stat
-                label={t('autoReply')}
-                value={formatCompactNumber(data.by_mode.auto_reply.tokens)}
-                icon={Bot}
-              />
-              <Stat
-                label={t('drafts')}
-                value={formatCompactNumber(data.by_mode.draft.tokens)}
-                icon={PencilLine}
-              />
-            </div>
-
-            <div>
-              <p className="mb-2 text-xs font-medium text-muted-foreground">
-                {t('tokensPerDay')}
-              </p>
-              <BarChart
-                data={chartData}
-                index="day"
-                categories={[tokensLabel]}
-                colors={['primary']}
-                valueFormatter={(v) => formatCompactNumber(v)}
-                showLegend={false}
-                yAxisWidth={48}
-                className="h-[200px]"
-              />
-            </div>
-
-            {data.by_model.length > 0 && (
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted-foreground">
-                  {t('byModel')}
-                </p>
-                <ul className="divide-y divide-border rounded-md border border-border">
-                  {data.by_model.map((m) => (
-                    <li
-                      key={`${m.provider}:${m.model}`}
-                      className="flex items-center justify-between px-3 py-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate">
-                        <span className="text-foreground">{m.model}</span>{' '}
-                        <span className="text-xs text-muted-foreground">
-                          ({m.provider})
-                        </span>
-                      </span>
-                      <span className="flex-shrink-0 tabular-nums text-muted-foreground">
-                        {t('modelCalls', {
-                          tokens: formatCompactNumber(m.tokens),
-                          count: m.calls,
-                        })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {data.truncated && (
-              <p className="text-xs text-muted-foreground">
-                {t('partialWindow')}
-              </p>
-            )}
-          </>
-        )}
-      </CardContent>
-    </Card>
+  const daily = data?.daily ?? [];
+  const peak = Math.max(1, ...daily.map((d) => d.tokens));
+  const dayLabel = (iso: string) =>
+    parseISO(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  // Up to five evenly spaced date ticks under the chart.
+  const tickCount = Math.min(5, daily.length);
+  const ticks = Array.from({ length: tickCount }, (_, i) =>
+    tickCount === 1 ? 0 : Math.round((i * (daily.length - 1)) / (tickCount - 1)),
   );
-}
+  const topModelTokens = Math.max(1, ...(data?.by_model.map((m) => m.tokens) ?? []));
 
-function Stat({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon?: typeof Bot;
-}) {
+  const windowPicker = (
+    <div className="inline-flex shrink-0 rounded-[8px] bg-muted p-0.5">
+      {WINDOWS.map((w) => (
+        <button
+          key={w}
+          type="button"
+          onClick={() => setDays(w)}
+          aria-pressed={days === w}
+          className={cn(
+            'h-7 rounded-[6px] px-2.5 text-xs whitespace-nowrap transition-colors',
+            days === w
+              ? 'bg-card text-foreground shadow-[0_0_0_1px_var(--border)]'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t('windowShort', { days: w })}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (loading || !data) {
+    return (
+      <div className="px-4 py-6 sm:px-6 lg:px-8">
+        <Skeleton className="h-[96px] w-full rounded-[12px]" />
+        <Skeleton className="mt-6 h-[260px] w-full rounded-[12px]" />
+      </div>
+    );
+  }
+
+  if (!hasSpend) {
+    return (
+      <div className="max-w-[1104px] px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+        <div className="mb-4 flex justify-end">{windowPicker}</div>
+        <div className="rounded-[12px] border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+          <p className="mb-1 font-medium text-foreground">
+            {t('emptyTitle', { days: data.window_days })}
+          </p>
+          <p>{t('emptyHint')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const avg = data.totals.calls > 0 ? Math.round(data.totals.total_tokens / data.totals.calls) : 0;
+  const cells: [string, string, string][] = [
+    [t('totalTokens'), nf.format(data.totals.total_tokens), t('window', { days: data.window_days })],
+    [t('llmCalls'), nf.format(data.totals.calls), t('avgTokens', { count: nf.format(avg) })],
+    [
+      t('autoReply'),
+      nf.format(data.by_mode.auto_reply.tokens),
+      t('callsCount', { count: data.by_mode.auto_reply.calls }),
+    ],
+    [
+      t('drafts'),
+      nf.format(data.by_mode.draft.tokens),
+      t('callsCount', { count: data.by_mode.draft.calls }),
+    ],
+  ];
+
   return (
-    <div className="rounded-md border border-border p-3">
-      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        {Icon && <Icon className="h-3 w-3" />}
-        {label}
-      </p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-        {value}
-      </p>
+    <div className="pb-10">
+      <div className="grid grid-cols-2 border-b border-border md:grid-cols-4">
+        {cells.map(([label, value, sub], i) => (
+          <div
+            key={label}
+            className={cn(
+              'min-w-0 px-4 py-[18px] sm:px-6 lg:px-8',
+              i % 2 === 1 && 'border-l border-border',
+              i >= 2 && 'border-t border-border md:border-t-0',
+              i === 2 && 'md:border-l',
+            )}
+          >
+            <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+            <p className="mt-1 truncate text-[22px] leading-8 font-medium tracking-[-0.01em] text-foreground tabular-nums md:text-[26px]">
+              {value}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">{sub}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+        <section className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] leading-[22px] font-medium text-foreground">
+                {t('tokensPerDay')}
+              </h2>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">{t('lastBarToday')}</p>
+            </div>
+            {windowPicker}
+          </div>
+          <div
+            role="img"
+            aria-label={t('tokensPerDay')}
+            className="flex h-[150px] items-end gap-[2px] border-b border-border bg-[repeating-linear-gradient(to_top,transparent_0_49px,var(--border)_49px_50px)] md:h-[200px] md:gap-[3px]"
+          >
+            {daily.map((d, i) => (
+              <span
+                key={d.date}
+                title={`${dayLabel(d.date)} · ${nf.format(d.tokens)} ${t('tokens').toLowerCase()}`}
+                style={{ height: `${Math.max(d.tokens > 0 ? 2 : 0, (d.tokens / peak) * 95)}%` }}
+                className={cn(
+                  'min-w-[2px] flex-1 rounded-t-[3px] transition-opacity',
+                  i === daily.length - 1
+                    ? 'bg-current text-primary'
+                    : 'bg-muted-foreground/45 hover:bg-muted-foreground/80',
+                )}
+              />
+            ))}
+          </div>
+          <div className="mt-2 flex justify-between font-mono text-[11px] leading-none text-muted-foreground">
+            {ticks.map((idx) => (
+              <span key={idx}>{dayLabel(daily[idx].date)}</span>
+            ))}
+          </div>
+        </section>
+
+        <section className="min-w-0 border-t border-border px-4 py-6 sm:px-6 lg:px-8 xl:border-t-0 xl:border-l">
+          <h2 className="text-[15px] leading-[22px] font-medium text-foreground">{t('byModel')}</h2>
+          <p className="mt-0.5 mb-5 text-[13px] text-muted-foreground">{t('byModelDesc')}</p>
+          {data.by_model.map((m, i) => (
+            <div key={`${m.provider}:${m.model}`} className="mb-4">
+              <div className="mb-1.5 flex justify-between gap-3 text-[13px]">
+                <span className="min-w-0 truncate font-mono text-foreground">{m.model}</span>
+                <span className="shrink-0 text-muted-foreground tabular-nums">
+                  {t('modelCalls', { tokens: formatCompactNumber(m.tokens), count: m.calls })}
+                </span>
+              </div>
+              <div className="h-1 rounded-full bg-muted">
+                <div
+                  className={cn(
+                    'h-full rounded-full',
+                    i === 0 ? 'bg-current text-primary' : 'bg-muted-foreground',
+                  )}
+                  style={{ width: `${Math.max(2, (m.tokens / topModelTokens) * 100)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+          <p className="mt-5 text-[13px] text-muted-foreground">{t('countsOnly')}</p>
+          {data.truncated ? (
+            <p className="mt-2 text-xs text-muted-foreground">{t('partialWindow')}</p>
+          ) : null}
+        </section>
+      </div>
     </div>
   );
 }
