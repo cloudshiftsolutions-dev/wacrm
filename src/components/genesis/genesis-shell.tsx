@@ -72,7 +72,7 @@ function Gate({ children }: { children: ReactNode }) {
                 className={cn(
                   'border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                   active
-                    ? 'border-primary text-foreground'
+                    ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -86,13 +86,16 @@ function Gate({ children }: { children: ReactNode }) {
             {me?.business?.name ? `${me.business.name} · ` : ''}
             {me?.name} ({me?.role_label})
           </span>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => void signOut().catch((e: Error) => toast.error(e.message))}
-          >
-            <LogOut /> Sign out of Genesis
-          </Button>
+          {/* Signed in through the CRM account: it ends when the CRM session does. */}
+          {me?.via !== 'crm' && (
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => void signOut().catch((e: Error) => toast.error(e.message))}
+            >
+              <LogOut /> Sign out of Genesis
+            </Button>
+          )}
         </div>
       </div>
       {allowed ? (
@@ -109,7 +112,9 @@ function Gate({ children }: { children: ReactNode }) {
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto mt-10 max-w-md text-center">
-      <Store className="mx-auto size-8 text-muted-foreground" aria-hidden />
+      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <Store className="size-6" aria-hidden />
+      </span>
       <h2 className="mt-3 text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{children}</p>
     </div>
@@ -117,7 +122,8 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function SignIn() {
-  const { signIn } = useGenesis();
+  // Set when CRM sign-in found no Genesis staff account with this CRM email.
+  const { signIn, error: crmNote } = useGenesis();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [businesses, setBusinesses] = useState<{ id: string; name: string }[]>([]);
@@ -181,6 +187,9 @@ function SignIn() {
         <p className="mt-1 text-sm text-muted-foreground">
           Use your Genesis staff account. It is separate from your CRM login.
         </p>
+        {crmNote && (
+          <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">{crmNote}</p>
+        )}
       </div>
       <Field label="Email">
         <Input

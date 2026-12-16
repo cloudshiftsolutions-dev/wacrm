@@ -184,3 +184,35 @@ export function omsPath(segments: string[], search: string): string | null {
   if (segments.some((s) => s === '' || s === '.' || s === '..' || /[/\\]/.test(s))) return null;
   return `/oms/${segments.map(encodeURIComponent).join('/')}${search}`;
 }
+
+type SignedInCrmUser = { userId: string; email: string | null; baseUrl: string };
+
+/**
+ * Sign in to Genesis as the staff account with the CRM user's confirmed email,
+ * and keep its token. 'no_staff' when Genesis has no active account with that
+ * email; null when CRM sign-in is off or Genesis did not accept it.
+ */
+export async function crmSignIn(ctx: SignedInCrmUser): Promise<string | 'no_staff' | null> {
+  const secret = genesisSsoSecret();
+  if (!secret || !ctx.email) return null;
+  const res = await callGenesis(ctx.baseUrl, '/oms/auth/crm', {
+    method: 'POST',
+    body: JSON.stringify({ note: crmSignInNote(secret, ctx.email) }),
+  });
+  if (!res) return null;
+  if (res.status === 403) return 'no_staff';
+  if (!res.ok) {
+    // 404: Genesis has CRM sign-in off; 401: the two secrets differ.
+    console.warn('[genesis] CRM sign-in refused:', res.status);
+    return null;
+  }
+  const data = (await res.json().catch(() => null)) as { access_token?: unknown; expires_at?: unknown } | null;
+  if (typeof data?.access_token !== 'string') return null;
+  await saveToken(ctx.userId, data.access_token, String(data.expires_at ?? ''), 'crm');
+  return data.access_token;
+}
+
+/** Message for a CRM user whose email has no Genesis staff account. */
+export const NO_STAFF_DETAIL =
+  'No Genesis staff account uses your CRM email. Ask a Genesis admin to add one, or sign in with a Genesis password.';
+
