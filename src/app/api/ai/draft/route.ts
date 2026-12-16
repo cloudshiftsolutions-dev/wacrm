@@ -2,6 +2,7 @@ import { NextResponse, after } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadAiConfig } from '@/lib/ai/config'
+import { EncryptionConfigError } from '@/lib/whatsapp/encryption'
 import { buildConversationContext } from '@/lib/ai/context'
 import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { generateReply } from '@/lib/ai/generate'
@@ -64,6 +65,12 @@ export async function POST(request: Request) {
     const config = await loadAiConfig(supabase, accountId).catch((err) => {
       // Decrypt failure — surface distinctly from "not configured".
       console.error('[ai/draft] loadAiConfig error:', err)
+      if (err instanceof EncryptionConfigError) {
+        throw new AiError(t('ai.encryptionKeyMissing'), {
+          code: 'encryption_not_configured',
+          status: 500,
+        })
+      }
       throw new AiError(t('ai.storedKeyUndecryptable'), {
         code: 'key_decrypt_failed',
         status: 400,

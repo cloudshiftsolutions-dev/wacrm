@@ -38,6 +38,8 @@
     "roleAgent": "상담원",
     "roleViewer": "뷰어",
     "closeMenu": "메뉴 닫기",
+    "collapseMenu": "메뉴 접기",
+    "expandMenu": "메뉴 펼치기",
     "defaultUser": "사용자",
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
@@ -364,7 +366,10 @@
       "noConversations": "대화를 찾을 수 없습니다",
       "noMessagesYet": "아직 메시지가 없습니다",
       "unknown": "알 수 없음",
-      "newMessage": "새 메시지"
+      "newMessage": "새 메시지",
+      "title": "메시지",
+      "sortNewest": "최신순",
+      "sortOldest": "오래된순"
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",
@@ -402,7 +407,9 @@
       "assigneeNoLongerMember": "해당 팀원은 더 이상 이 계정의 멤버가 아닙니다",
       "networkError": "네트워크 오류",
       "documentFallback": "문서",
-      "you": "나"
+      "you": "나",
+      "aiAssistant": "AI 어시스턴트",
+      "teamMember": "팀"
     },
     "sessionTimer": {
       "expired": "만료됨",
@@ -560,7 +567,16 @@
       "removeTag": "{tag} 태그 제거",
       "tagUpdateFailed": "연락처 태그를 업데이트하지 못했습니다.",
       "noDeals": "딜 없음",
-      "addNotePlaceholder": "메모 추가..."
+      "addNotePlaceholder": "메모 추가...",
+      "about": "정보",
+      "fullName": "이름",
+      "company": "회사",
+      "phone": "전화",
+      "email": "이메일",
+      "contactSince": "등록일",
+      "call": "전화하기",
+      "openContact": "연락처 열기",
+      "copy": "복사"
     },
     "aiBanner": {
       "pausedTitle": "이 대화에서 AI 어시스턴트가 일시 중지됨",
@@ -630,7 +646,9 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "allContacts": "전체 연락처",
+      "searchTags": "태그 검색"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -738,7 +756,17 @@
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
       "networkError": "네트워크 오류",
       "sendMessageBtn": "메시지 보내기",
-      "toastTextSent": "메시지를 보냈습니다"
+      "toastTextSent": "메시지를 보냈습니다",
+      "contactSince": "등록일",
+      "contactDetailsHeading": "연락처 정보",
+      "quick": {
+        "message": "메시지",
+        "template": "템플릿",
+        "call": "전화",
+        "email": "이메일",
+        "copy": "복사",
+        "copied": "복사됨"
+      }
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -2127,6 +2155,10 @@
         "dark": "다크"
       },
       "themes": {
+        "lime": {
+          "name": "라임",
+          "tagline": "기본값. 검정과 흰색 위의 선명한 라임."
+        },
         "forest": {
           "name": "산뜻한 그린",
           "tagline": "기본 테마 — 차분하고 깔끔하며 산뜻해요."
@@ -2288,7 +2320,22 @@
       "providerOpenAiCompatible": "OpenAI 호환 API",
       "baseUrl": "기본 URL",
       "baseUrlHint": "OpenAI 호환 API의 기본 URL입니다. 예: https://api.groq.com/openai/v1. /chat/completions 경로는 직접 입력하지 않는 경우 자동으로 추가됩니다.",
-      "missingBaseUrl": "OpenAI 호환 API의 기본 URL을 입력하세요."
+      "missingBaseUrl": "OpenAI 호환 API의 기본 URL을 입력하세요.",
+      "loading": "AI 설정을 불러오는 중...",
+      "secureBadge": "암호화됨",
+      "showKey": "키 보기",
+      "hideKey": "키 숨기기",
+      "previewTitle": "에이전트 미리보기",
+      "previewName": "AI 에이전트",
+      "statusActive": "켜짐",
+      "statusOff": "꺼짐",
+      "previewReady": "고객을 도울 준비가 되었습니다.",
+      "previewNotReady": "키를 추가하고 켜면 시작됩니다.",
+      "previewExample": "예시",
+      "previewQuestion": "어떤 피클이 있나요?",
+      "previewAnswer": "망고, 레몬, 치킨, 새우 피클이 100g과 250g 포장으로 있어요. 어떤 걸 원하세요?",
+      "openPlayground": "플레이그라운드에서 테스트",
+      "controlsTitle": "스위치"
     },
     "aiKnowledge": {
       "loadFailed": "지식베이스를 불러오지 못했습니다",
@@ -2620,7 +2667,7 @@
       "otherSection": "기타",
       "humanRow": "상담원과 대화",
       "hoursAnswer": "월–금, 현지 시간 오전 9시–오후 6시에 운영합니다. 주말에는 긴급한 문제만 지원합니다.",
-      "pricingAnswer": "요금은 월 $9부터 시작합니다. 자세한 내용은 https://example.com/pricing 에서 확인하세요.",
+      "pricingAnswer": "요금은 월 ₹499부터 시작합니다. 자세한 내용은 https://example.com/pricing 에서 확인하세요.",
       "refundsAnswer": "구매 후 30일 이내에 환불이 가능합니다. 주문 번호를 답장으로 보내주시면 처리해 드리겠습니다.",
       "humanNote": "고객이 FAQ 봇에서 상담원과의 대화를 요청했습니다."
     },
@@ -2972,7 +3019,8 @@
         "savedIndexFailed": "저장되었지만 의미 기반 색인에 실패했습니다({message}). 키워드 검색은 계속 작동합니다. 재색인을 사용해 다시 시도하세요.",
         "savedNotIndexed": "저장되었지만 색인에 실패했습니다({message}). 아직 문서를 검색할 수 없습니다. 재색인을 사용해 다시 시도하세요.",
         "savedKeywordOnly": "키워드 검색만으로 저장되었습니다 — 임베딩 키를 복호화할 수 없습니다(ENCRYPTION_KEY를 확인한 후 키를 다시 입력하세요)."
-      }
+      },
+      "encryptionKeyMissing": "이 서버에 ENCRYPTION_KEY가 없어 API 키를 저장하거나 읽을 수 없습니다. 운영 환경의 ENCRYPTION_KEY를 서버 환경에 추가하고 다시 시작하세요."
     },
     "automations": {
       "copyName": "{name} (복사본)",

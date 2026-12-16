@@ -5,7 +5,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
-import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
+import { encrypt, decrypt, EncryptionConfigError } from '@/lib/whatsapp/encryption'
 import { validateAiCredentials } from '@/lib/ai/validate'
 import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, type AiProvider } from '@/lib/ai/types'
@@ -161,7 +161,8 @@ export async function POST(request: Request) {
     } else if (existing?.api_key && canReuseStoredAiKey(existing, provider, baseUrl)) {
       try {
         apiKeyPlain = decrypt(existing.api_key)
-      } catch {
+      } catch (err) {
+        if (err instanceof EncryptionConfigError) throw err
         return bad(t('ai.storedKeyReenter'))
       }
     } else {
@@ -271,6 +272,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true })
   } catch (err) {
+    // No ENCRYPTION_KEY on this server: say so instead of a bare 500.
+    if (err instanceof EncryptionConfigError) {
+      console.error('[ai/config POST] encryption not configured:', err.message)
+      return NextResponse.json(
+        { error: t('ai.encryptionKeyMissing'), code: 'encryption_not_configured' },
+        { status: 500 },
+      )
+    }
     return toErrorResponse(err)
   }
 }

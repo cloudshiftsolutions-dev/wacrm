@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "lime",
   "forest",
   "violet",
   "emerald",
@@ -24,9 +25,9 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "forest";
+export const DEFAULT_THEME: ThemeId = "lime";
 
-export const STORAGE_KEY = "wacrm.theme";
+export const STORAGE_KEY = "wacrm.theme.v2";
 
 /**
  * MODE — the light/dark dimension, orthogonal to the accent theme.
@@ -69,9 +70,15 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
+    id: "lime",
+    name: "Lime",
+    tagline: "The default. Electric lime on black and white.",
+    swatch: "#d6f84c",
+  },
+  {
     id: "forest",
     name: "Fresh green",
-    tagline: "The default — clean, bright, made for selling.",
+    tagline: "Clean and bright green.",
     swatch: "#138a4b",
   },
   {

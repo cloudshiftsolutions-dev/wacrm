@@ -2,7 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Sparkles, CheckCircle2, Trash2, Eye, EyeOff } from 'lucide-react';
+import {
+  Loader2,
+  Trash2,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Link2,
+  KeyRound,
+  Rocket,
+  Info,
+  Bot,
+  Zap,
+  MessageSquareReply,
+  Play,
+  User,
+  Save,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
@@ -11,20 +28,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SettingsPanelHead } from './settings-panel-head';
 import { AiKnowledgeCard } from './ai-knowledge';
 import { AI_PROVIDER_DEFAULT_MODEL } from '@/lib/ai/defaults';
 import type { AiProvider } from '@/lib/ai/types';
@@ -50,7 +59,86 @@ const KEY_PLACEHOLDER: Record<AiProvider, string> = {
   openai_compatible: 'your-api-key',
 };
 
-export function AiConfig() {
+/** A numbered setup section, as in the agent setup design. */
+function StepCard({
+  step,
+  title,
+  description,
+  badge,
+  children,
+  className,
+}: {
+  step?: number;
+  title: string;
+  description?: string;
+  badge?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn(
+        'rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6',
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          {step !== undefined && (
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+              {step}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-foreground">{title}</h2>
+            {description && (
+              <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+            )}
+          </div>
+        </div>
+        {badge}
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+/** A setting with a label, a short explanation and a control on the right. */
+function ToggleRow({
+  icon,
+  title,
+  description,
+  control,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  control: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-border p-3.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+      </div>
+      <div className="shrink-0 self-center">{control}</div>
+    </div>
+  );
+}
+
+/** Leading icon inside a text field. */
+function FieldIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+      {children}
+    </span>
+  );
+}
+
+export function AiConfig({ onOpenPlayground }: { onOpenPlayground?: () => void } = {}) {
   const { accountId, accountRole, profileLoading } = useAuth();
   const canEdit = accountRole ? canEditSettings(accountRole) : false;
   const t = useTranslations('Settings.aiConfig');
@@ -250,38 +338,47 @@ export function AiConfig() {
   if (loading || profileLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('loadFailed')} {/* Re-using label or a global one, wait, loading is better. Let's use useTranslations from overview or just hardcode Loading... actually I should add loading to aiConfig */}
-        {/* Wait, I didn't add loading to aiConfig. I'll just use loading. */}
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('loading')}
       </div>
     );
   }
 
   const disabled = !canEdit || saving;
+  const ready = configured && isActive;
 
   return (
-    <div>
-      <SettingsPanelHead
-        title={t('title')}
-        description={t('description')}
-      />
+    <div className="space-y-5 pb-24">
+      {/* What this page is for */}
+      <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary-soft px-4 py-3.5">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-xs">
+          <Zap className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground">{t('title')}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t('description')}</p>
+        </div>
+      </div>
 
       {!canEdit && (
-        <p className="mb-4 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
           {t('adminOnlyConfig')}
         </p>
       )}
 
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="h-4 w-4 text-primary" /> {t('providerAndKey')}
-            </CardTitle>
-            <CardDescription>
-              {t('encryptionNotice')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* 1. Provider and key */}
+        <StepCard
+          step={1}
+          title={t('providerAndKey')}
+          description={t('encryptionNotice')}
+          badge={
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">
+              <ShieldCheck className="size-3.5" />
+              {t('secureBadge')}
+            </span>
+          }
+        >
+          <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>{t('provider')}</Label>
@@ -290,7 +387,7 @@ export function AiConfig() {
                   onValueChange={(v) => handleProviderChange(v as AiProvider)}
                   disabled={disabled}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="h-10 w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -313,12 +410,18 @@ export function AiConfig() {
                   onChange={(e) => setModel(e.target.value)}
                   placeholder={AI_PROVIDER_DEFAULT_MODEL[provider]}
                   disabled={disabled}
+                  className="h-10"
                 />
               </div>
+            </div>
 
-              {provider === 'openai_compatible' && (
-                <div className="space-y-2">
-                  <Label htmlFor="ai-base-url">{t('baseUrl')}</Label>
+            {provider === 'openai_compatible' && (
+              <div className="space-y-2">
+                <Label htmlFor="ai-base-url">{t('baseUrl')}</Label>
+                <div className="relative">
+                  <FieldIcon>
+                    <Link2 className="size-4" />
+                  </FieldIcon>
                   <Input
                     id="ai-base-url"
                     value={baseUrl}
@@ -326,16 +429,20 @@ export function AiConfig() {
                     placeholder="https://api.example.com/v1"
                     disabled={disabled}
                     autoComplete="off"
+                    className="h-10 pl-9"
                   />
-                  <p className="text-xs text-muted-foreground">{t('baseUrlHint')}</p>
                 </div>
-              )}
-            </div>
+                <p className="text-xs text-muted-foreground">{t('baseUrlHint')}</p>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="ai-key">{t('apiKey')}</Label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
+                  <FieldIcon>
+                    <KeyRound className="size-4" />
+                  </FieldIcon>
                   <Input
                     id="ai-key"
                     type={showKey ? 'text' : 'password'}
@@ -353,11 +460,13 @@ export function AiConfig() {
                     placeholder={KEY_PLACEHOLDER[provider]}
                     disabled={disabled}
                     autoComplete="off"
+                    className="h-10 pl-9 pr-9"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKey((s) => !s)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label={showKey ? t('hideKey') : t('showKey')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     tabIndex={-1}
                   >
                     {showKey ? (
@@ -371,11 +480,12 @@ export function AiConfig() {
                   variant="outline"
                   onClick={handleTest}
                   disabled={disabled || testing}
+                  className="h-10"
                 >
                   {testing ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                   ) : (
-                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                    <Rocket className="mr-1.5 h-4 w-4" />
                   )}
                   {t('testKey')}
                 </Button>
@@ -389,41 +499,111 @@ export function AiConfig() {
                   {t('optionalSemanticSearch')}
                 </span>
               </Label>
-              <Input
-                id="ai-embeddings-key"
-                type="password"
-                value={embeddingsKey}
-                onChange={(e) => {
-                  setEmbeddingsKey(e.target.value);
-                  setEmbeddingsKeyEdited(true);
-                }}
-                onFocus={() => {
-                  if (!embeddingsKeyEdited && hasStoredEmbeddingsKey) {
-                    setEmbeddingsKey('');
+              <div className="relative">
+                <FieldIcon>
+                  <KeyRound className="size-4" />
+                </FieldIcon>
+                <Input
+                  id="ai-embeddings-key"
+                  type="password"
+                  value={embeddingsKey}
+                  onChange={(e) => {
+                    setEmbeddingsKey(e.target.value);
                     setEmbeddingsKeyEdited(true);
-                  }
-                }}
-                placeholder="sk-... (OpenAI)"
-                disabled={disabled}
-                autoComplete="off"
-              />
-              <p className="text-xs text-muted-foreground">
+                  }}
+                  onFocus={() => {
+                    if (!embeddingsKeyEdited && hasStoredEmbeddingsKey) {
+                      setEmbeddingsKey('');
+                      setEmbeddingsKeyEdited(true);
+                    }
+                  }}
+                  placeholder="sk-... (OpenAI)"
+                  disabled={disabled}
+                  autoComplete="off"
+                  className="h-10 pl-9"
+                />
+              </div>
+              <p className="flex items-start gap-2 rounded-lg bg-primary-soft/60 px-3 py-2 text-xs text-muted-foreground">
+                <Info className="mt-px size-3.5 shrink-0 text-primary" />
                 {t('embeddingsHint', {
                   sameKeyText: provider === 'openai' ? t('sameKeyText') : '',
                 })}
               </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </StepCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{t('behaviour')}</CardTitle>
-            <CardDescription>
-              {t('behaviourDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        {/* Preview: what the agent is and whether it's on */}
+        <section className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+          <h2 className="text-base font-semibold text-foreground">{t('previewTitle')}</h2>
+          <div className="mt-5 flex flex-col items-center text-center">
+            <span className="flex size-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+              <Bot className="size-8" />
+            </span>
+            <div className="mt-3 flex items-center gap-2">
+              <p className="text-base font-semibold text-foreground">{t('previewName')}</p>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
+                  ready ? 'bg-primary-soft text-primary' : 'bg-muted text-muted-foreground',
+                )}
+              >
+                <span
+                  className={cn(
+                    'size-1.5 rounded-full',
+                    ready ? 'bg-primary' : 'bg-muted-foreground',
+                  )}
+                />
+                {ready ? t('statusActive') : t('statusOff')}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {ready ? t('previewReady') : t('previewNotReady')}
+            </p>
+          </div>
+
+          {/* A made-up exchange, labelled as such, showing the reply style */}
+          <div className="mt-5 flex-1 space-y-3 rounded-xl bg-muted/40 p-3">
+            <p className="text-center text-[11px] font-medium uppercase text-muted-foreground">
+              {t('previewExample')}
+            </p>
+            <div className="flex items-end justify-end gap-2">
+              <p className="max-w-[80%] rounded-2xl rounded-br-md bg-primary-soft px-3 py-2 text-sm text-foreground">
+                {t('previewQuestion')}
+              </p>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground">
+                <User className="size-3.5" />
+              </span>
+            </div>
+            <div className="flex items-end gap-2">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Bot className="size-3.5" />
+              </span>
+              <p className="max-w-[80%] rounded-2xl rounded-bl-md border border-border bg-card px-3 py-2 text-sm text-foreground">
+                {t('previewAnswer')}
+              </p>
+            </div>
+          </div>
+
+          {onOpenPlayground && (
+            <Button
+              variant="outline"
+              onClick={onOpenPlayground}
+              className="mt-4 w-full"
+            >
+              <Play className="mr-1.5 size-4" />
+              {t('openPlayground')}
+            </Button>
+          )}
+        </section>
+
+        {/* 2. Behaviour */}
+        <StepCard
+          step={2}
+          title={t('behaviour')}
+          description={t('behaviourDesc')}
+        >
+          <div className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="ai-prompt">{t('businessContext')}</Label>
               <Textarea
@@ -431,63 +611,8 @@ export function AiConfig() {
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder={t('promptPlaceholder')}
-                rows={5}
+                rows={7}
                 disabled={disabled}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  {t('enableAssistant')}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t('enableAssistantDesc')}
-                </p>
-              </div>
-              <Switch
-                checked={isActive}
-                onCheckedChange={setIsActive}
-                disabled={disabled}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  {t('autoReply')}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t('autoReplyDesc')}
-                </p>
-              </div>
-              <Switch
-                checked={autoReplyEnabled}
-                onCheckedChange={setAutoReplyEnabled}
-                disabled={disabled || !isActive}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label htmlFor="ai-max">{t('maxAutoReplies')}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t('maxAutoRepliesDesc')}
-                </p>
-              </div>
-              <Input
-                id="ai-max"
-                type="number"
-                min={1}
-                max={20}
-                value={maxPerConversation}
-                onChange={(e) =>
-                  setMaxPerConversation(
-                    Math.min(20, Math.max(1, Number(e.target.value) || 1)),
-                  )
-                }
-                disabled={disabled || !autoReplyEnabled}
-                className="w-20"
               />
             </div>
 
@@ -503,7 +628,7 @@ export function AiConfig() {
                 }
                 disabled={disabled || !autoReplyEnabled}
               >
-                <SelectTrigger id="ai-handoff">
+                <SelectTrigger id="ai-handoff" className="h-10 w-full sm:max-w-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -518,43 +643,100 @@ export function AiConfig() {
                 </SelectContent>
               </Select>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </StepCard>
 
-        <AiKnowledgeCard
-          accountId={accountId}
-          canEdit={canEdit}
-          hasEmbeddingsKey={
-            embeddingsKeyEdited
-              ? embeddingsKey.trim().length > 0
-              : hasStoredEmbeddingsKey
-          }
-        />
+        {/* Switches */}
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+          <h2 className="text-base font-semibold text-foreground">{t('controlsTitle')}</h2>
+          <ToggleRow
+            icon={<Bot className="size-4" />}
+            title={t('enableAssistant')}
+            description={t('enableAssistantDesc')}
+            control={
+              <Switch
+                checked={isActive}
+                onCheckedChange={setIsActive}
+                disabled={disabled}
+              />
+            }
+          />
+          <ToggleRow
+            icon={<MessageSquareReply className="size-4" />}
+            title={t('autoReply')}
+            description={t('autoReplyDesc')}
+            control={
+              <Switch
+                checked={autoReplyEnabled}
+                onCheckedChange={setAutoReplyEnabled}
+                disabled={disabled || !isActive}
+              />
+            }
+          />
+          <ToggleRow
+            icon={<Zap className="size-4" />}
+            title={t('maxAutoReplies')}
+            description={t('maxAutoRepliesDesc')}
+            control={
+              <Input
+                id="ai-max"
+                type="number"
+                min={1}
+                max={20}
+                aria-label={t('maxAutoReplies')}
+                value={maxPerConversation}
+                onChange={(e) =>
+                  setMaxPerConversation(
+                    Math.min(20, Math.max(1, Number(e.target.value) || 1)),
+                  )
+                }
+                disabled={disabled || !autoReplyEnabled}
+                className="h-9 w-16 text-center"
+              />
+            }
+          />
+        </section>
+      </div>
 
-        <div className="flex items-center justify-between">
-          {configured ? (
-            <Button
-              variant="ghost"
-              onClick={handleRemove}
-              disabled={!canEdit || removing}
-              className="text-destructive hover:text-destructive"
-            >
-              {removing ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Trash2 className="mr-2 h-4 w-4" />
-              )}
-              {t('remove')}
-            </Button>
-          ) : (
-            <span />
-          )}
+      {/* 3. Knowledge base */}
+      <AiKnowledgeCard
+        accountId={accountId}
+        canEdit={canEdit}
+        hasEmbeddingsKey={
+          embeddingsKeyEdited
+            ? embeddingsKey.trim().length > 0
+            : hasStoredEmbeddingsKey
+        }
+      />
 
-          <Button onClick={handleSave} disabled={disabled}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t('save')}
+      {/* Save bar, always in reach at the bottom of the screen */}
+      <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-sm backdrop-blur">
+        {configured ? (
+          <Button
+            variant="ghost"
+            onClick={handleRemove}
+            disabled={!canEdit || removing}
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            {removing ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="mr-2 h-4 w-4" />
+            )}
+            {t('remove')}
           </Button>
-        </div>
+        ) : (
+          <span />
+        )}
+
+        <Button onClick={handleSave} disabled={disabled} className="min-w-28">
+          {saving ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 h-4 w-4" />
+          )}
+          {t('save')}
+        </Button>
       </div>
     </div>
   );

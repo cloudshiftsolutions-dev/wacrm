@@ -61,6 +61,7 @@ import {
   templateNamesInMessages,
 } from "@/lib/whatsapp/template-message-view";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
+import { WhatsAppBadge } from "./whatsapp-badge";
 import { resolveAssignmentResult } from "@/lib/inbox/assignment";
 import { fetchOlderMessagePage } from "@/lib/inbox/message-history";
 import {
@@ -174,8 +175,8 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
  * Defined once at module scope so the two render paths can't drift —
  * if we ever switch the asset, both spots update together.
  */
-const DOODLE_BG_CLASSES =
-  "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
+// A plain card surface, matching the list and contact panels beside it.
+const DOODLE_BG_CLASSES = "bg-card";
 
 export function MessageThread({
   conversation,
@@ -871,6 +872,27 @@ export function MessageThread({
   const contactDisplayName =
     contact?.name || (contact ? contactHandle(contact) : "") || t("customer");
 
+  // Name and avatar for the line above each run of bubbles.
+  const authorFor = useCallback(
+    (m: Message): { name: string; avatarUrl?: string | null } => {
+      if (m.sender_type === "bot") return { name: t("aiAssistant") };
+      if (m.sender_type === "agent") {
+        const sender = m.sender_id
+          ? profiles.find((p) => p.user_id === m.sender_id)
+          : undefined;
+        if (sender) {
+          return {
+            name: sender.full_name || t("teamMember"),
+            avatarUrl: sender.avatar_url,
+          };
+        }
+        return { name: m.sender_id && m.sender_id === user?.id ? t("you") : t("teamMember") };
+      }
+      return { name: contactDisplayName, avatarUrl: contact?.avatar_url };
+    },
+    [profiles, user?.id, contact?.avatar_url, contactDisplayName, t],
+  );
+
   // Author label for a quoted message: "You" when we sent the parent,
   // contact name when the customer sent it.
   const authorLabelFor = useCallback(
@@ -1018,7 +1040,7 @@ export function MessageThread({
     <div className={cn("flex min-w-0 flex-1 flex-col", DOODLE_BG_CLASSES)}>
       {/* Header — solid card surface sits on top of the doodle so the
           name/avatar/dropdowns stay legible. */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-4">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread. */}
@@ -1032,11 +1054,21 @@ export function MessageThread({
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
-            {displayName.charAt(0).toUpperCase()}
+          <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+            {contact.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={contact.avatar_url}
+                alt=""
+                className="h-10 w-10 rounded-full object-cover"
+              />
+            ) : (
+              displayName.charAt(0).toUpperCase()
+            )}
+            <WhatsAppBadge className="absolute -bottom-0.5 -right-0.5" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
+            <h2 className="truncate text-[15px] font-semibold text-foreground">{displayName}</h2>
             <p className="truncate text-xs text-muted-foreground">
               {contactHandle(contact)}
             </p>
@@ -1200,7 +1232,7 @@ export function MessageThread({
       </div>
 
       {/* Messages Area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto bg-muted/30 px-4 py-5 sm:px-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -1229,14 +1261,21 @@ export function MessageThread({
             {messageGroups.map((group) => (
               <div key={group.date}>
                 {/* Date separator */}
-                <div className="mb-4 flex items-center justify-center">
-                  <span className="rounded-full bg-muted px-3 py-1 text-[10px] font-medium text-muted-foreground">
+                <div className="mb-5 flex items-center justify-center">
+                  <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
                     {formatDateSeparator(group.date, t, locale)}
                   </span>
                 </div>
                 {/* Messages */}
                 <div className="space-y-2">
-                  {group.messages.map((msg) => {
+                  {group.messages.map((msg, index) => {
+                    // A new run starts when the sender changes, so the
+                    // name line shows once per block, as in a chat app.
+                    const prev = index > 0 ? group.messages[index - 1] : null;
+                    const startsRun =
+                      !prev ||
+                      prev.sender_type !== msg.sender_type ||
+                      (prev.sender_id ?? null) !== (msg.sender_id ?? null);
                     const parent = msg.reply_to_message_id
                       ? messagesById.get(msg.reply_to_message_id)
                       : null;
@@ -1276,6 +1315,7 @@ export function MessageThread({
                           reactions={msgReactions}
                           onToggleReaction={handlePillToggle}
                           onOpenMedia={handleMediaChange}
+                          author={startsRun ? authorFor(msg) : null}
                         />
                       </MessageActions>
                     );

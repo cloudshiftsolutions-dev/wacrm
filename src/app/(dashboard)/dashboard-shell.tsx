@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -13,6 +13,15 @@ import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 
+const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
+
+// Pages laid out as fixed panels that fill the screen: the page itself
+// never scrolls, only the panels inside it do.
+const FIT_SCREEN_PATHS = ["/inbox", "/contacts"];
+function isFitScreen(pathname: string) {
+  return FIT_SCREEN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) —
 // client components can't export Next's metadata object.
@@ -20,6 +29,8 @@ import { BrowserNotificationsListener } from "@/components/notifications/browser
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const fitScreen = isFitScreen(pathname);
   const t = useTranslations("DashboardShell");
   // One realtime subscription per count, shared by the sidebar, the top
   // bar and the phone bottom bar (Supabase refuses two channels with the
@@ -31,6 +42,31 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   // always visible and this stays at `false` (ignored by the component).
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+
+  // Desktop only: the sidebar can shrink to an icon rail. Starts expanded
+  // to match the server render, then restores the saved choice after
+  // mount (reading storage in the initializer would break hydration).
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      // One-off restore after mount; see the hydration note above.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSidebarCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true");
+    } catch {
+      // localStorage can throw in private-browsing / sandboxed contexts.
+    }
+  }, []);
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // Persistence is best-effort.
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -62,6 +98,8 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <Sidebar
         open={sidebarOpen}
         onClose={closeSidebar}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={toggleSidebarCollapsed}
         totalUnread={totalUnread}
         unreadNotifications={unreadNotifications}
       />
@@ -71,7 +109,14 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           unreadNotifications={unreadNotifications}
         />
         {/* Thinner horizontal padding on mobile so cards have room to breathe. */}
-        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
+        <main
+          className={
+            fitScreen
+              ? // Leaves room for the phone bottom bar, which floats over the page.
+                "flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0"
+              : "flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8"
+          }
+        >
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />

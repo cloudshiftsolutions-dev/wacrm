@@ -53,6 +53,25 @@ interface MessageBubbleProps {
    * stays inline and non-clickable.
    */
   onOpenMedia?: (messageId: string) => void;
+  /**
+   * Who sent it, shown above the first bubble of a run (name, time and
+   * avatar). Omitted for the rest of the run so a burst of messages from
+   * one person reads as one block.
+   */
+  author?: { name: string; avatarUrl?: string | null } | null;
+}
+
+function AuthorAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-[11px] font-semibold text-primary">
+      {avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={avatarUrl} alt="" className="h-7 w-7 object-cover" />
+      ) : (
+        name.charAt(0).toUpperCase()
+      )}
+    </span>
+  );
 }
 
 /**
@@ -379,6 +398,7 @@ export function MessageBubble({
   reactions,
   onToggleReaction,
   onOpenMedia,
+  author = null,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
 
@@ -395,26 +415,44 @@ export function MessageBubble({
         isAgent ? "items-end" : "items-start",
       )}
     >
+      {author && (
+        <div
+          className={cn(
+            "mb-1.5 mt-2 flex items-center gap-2",
+            isAgent && "flex-row-reverse",
+          )}
+        >
+          <AuthorAvatar name={author.name} avatarUrl={author.avatarUrl} />
+          <span className="truncate text-sm font-medium text-foreground">
+            {author.name}
+          </span>
+          <span className="shrink-0 text-xs text-muted-foreground">{time}</span>
+        </div>
+      )}
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          // Indented under the author line, so a run of bubbles lines up
+          // with the name rather than the avatar.
+          "relative rounded-2xl px-3.5 py-2.5 text-foreground",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "mr-9 rounded-tr-md bg-primary-soft"
+            : "ml-9 rounded-tl-md border border-border bg-card shadow-xs",
         )}
       >
+        {/* Both sides are light surfaces now, so inner content (links,
+            template chips, quotes) uses the neutral palette on either side
+            rather than the on-primary one. */}
         {reply && (
           <ReplyQuote
             authorLabel={reply.authorLabel}
             preview={reply.preview}
-            onPrimary={isAgent}
           />
         )}
         <MessageContent
           message={message}
           template={template}
           t={t}
-          isAgent={isAgent}
+          isAgent={false}
           onOpenMedia={onOpenMedia}
         />
         <div
@@ -429,7 +467,7 @@ export function MessageBubble({
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold leading-none text-primary-foreground"
+              className="inline-flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-px text-[9px] font-semibold leading-none text-primary"
               title={t("aiBadgeTitle")}
             >
               <Sparkles className="h-2.5 w-2.5" />
@@ -443,7 +481,7 @@ export function MessageBubble({
               // timestamp must read against that (not the neutral
               // foreground) — otherwise it goes low-contrast in light
               // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              "text-muted-foreground",
             )}
           >
             {time}
@@ -453,7 +491,7 @@ export function MessageBubble({
       </div>
       {failure && (
         <p
-          className="mt-0.5 px-1 text-[10px] leading-tight text-muted-foreground"
+          className="mr-9 mt-0.5 px-1 text-[10px] leading-tight text-muted-foreground"
           title={failure}
         >
           {t("notDelivered")}: {failure}

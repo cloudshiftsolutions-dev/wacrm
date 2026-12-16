@@ -11,7 +11,7 @@ import {
 import type { Conversation, Message, Contact, ConversationStatus } from "@/types";
 import { useRealtime } from "@/hooks/use-realtime";
 import { ConversationList } from "@/components/inbox/conversation-list";
-import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
+import { parseInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
 import { NewConversationDialog } from "@/components/inbox/new-conversation-dialog";
@@ -74,6 +74,11 @@ function InboxPageInner() {
    * once on conversationId-change as usual.
    */
   const [resyncToken, setResyncToken] = useState(0);
+
+  // Starts from ?filter= so links from the dashboard land pre-filtered.
+  const [filter, setFilter] = useState<InboxFilter>(() =>
+    parseInboxFilter(searchParams.get("filter")),
+  );
 
   /**
    * Whether the desktop contact sidebar (tags / deals / notes) is shown.
@@ -623,7 +628,8 @@ function InboxPageInner() {
   const hasActiveConv = !!activeConversation;
 
   return (
-    <div className="-m-4 flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden sm:-m-6">
+    // Fills the shell's fit-screen <main> exactly; only the panels scroll.
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40">
       {/* WhatsApp connection banner — in the flex column, not absolute,
           so it pushes the panels down instead of overlapping them. */}
       {whatsappConnected === false && (
@@ -635,13 +641,16 @@ function InboxPageInner() {
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
+      {/* On desktop each column is its own rounded panel on a light
+          canvas; on phones a single pane fills the screen edge to edge. */}
+      <div className="flex flex-1 overflow-hidden lg:gap-3 lg:p-3">
+
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
             thread can occupy the full width. Always visible on lg+. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 lg:flex-none",
+            "flex h-full min-w-0 flex-1 lg:flex-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border",
             hasActiveConv ? "hidden lg:flex" : "flex",
           )}
         >
@@ -651,7 +660,8 @@ function InboxPageInner() {
             conversations={conversations}
             onConversationsLoaded={handleConversationsLoaded}
             resyncToken={resyncToken}
-            initialFilter={parseInboxFilter(searchParams.get("filter"))}
+            filter={filter}
+            onFilterChange={setFilter}
             onNewConversation={handleOpenNewConversation}
           />
         </div>
@@ -668,7 +678,7 @@ function InboxPageInner() {
             on the right. Issue #165. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 lg:flex",
+            "flex h-full min-w-0 flex-1 lg:flex lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border",
             hasActiveConv ? "flex" : "hidden lg:flex",
           )}
         >
@@ -696,8 +706,11 @@ function InboxPageInner() {
             Below `lg` it isn't rendered at all (`panelFits`), so the
             toggle — which is itself desktop-only — never affects it. */}
         {contactPanelOpen && panelFits && (
-          <div className="hidden lg:block">
-            <ContactSidebar contact={activeContact} />
+          <div className="hidden overflow-hidden rounded-2xl border border-border lg:block">
+            <ContactSidebar
+              contact={activeContact}
+              onClose={handleToggleContactPanel}
+            />
           </div>
         )}
       </div>

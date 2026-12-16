@@ -177,9 +177,12 @@ export function AiKnowledgeCard({
   };
 
   return (
-    <Card>
+    <Card className="rounded-2xl shadow-xs">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
+        <CardTitle className="flex items-center gap-3 text-base">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+            3
+          </span>
           <BookOpen className="h-4 w-4 text-primary" /> {t('title')}
         </CardTitle>
         <CardDescription>

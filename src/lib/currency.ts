@@ -11,10 +11,20 @@
  */
 
 import { getT } from "@/lib/i18n/translate";
-import { APP_FORMAT_LOCALE } from "@/lib/i18n/format-locale";
+
+/**
+ * The one currency this deployment trades in. The shop sells only in
+ * India, so every amount is shown in rupees whatever code an old row
+ * stored (early deals were saved as "USD" by the previous default, but
+ * the numbers were always rupees).
+ */
+export const APP_CURRENCY = "INR";
+
+/** Money is written the Indian way: ₹1,23,456 (lakh grouping). */
+const MONEY_LOCALE = "en-IN";
 
 /** App-wide fallback when no account/deal currency is available. */
-export const DEFAULT_CURRENCY = "INR";
+export const DEFAULT_CURRENCY = APP_CURRENCY;
 
 export interface CurrencyOption {
   /** ISO-4217 code, e.g. "USD". Stored verbatim in the DB. */
@@ -33,21 +43,7 @@ const t = getT("Currency");
  * list to offer more — nothing else needs to change.
  */
 export const CURRENCIES: CurrencyOption[] = [
-  { code: "USD", label: t("USD"), symbol: "$" },
-  { code: "EUR", label: t("EUR"), symbol: "€" },
-  { code: "GBP", label: t("GBP"), symbol: "£" },
-  { code: "INR", label: t("INR"), symbol: "₹" },
-  { code: "AUD", label: t("AUD"), symbol: "A$" },
-  { code: "CAD", label: t("CAD"), symbol: "C$" },
-  { code: "BRL", label: t("BRL"), symbol: "R$" },
-  { code: "JPY", label: t("JPY"), symbol: "¥" },
-  { code: "CNY", label: t("CNY"), symbol: "¥" },
-  { code: "AED", label: t("AED"), symbol: "د.إ" },
-  { code: "ZAR", label: t("ZAR"), symbol: "R" },
-  { code: "NGN", label: t("NGN"), symbol: "₦" },
-  { code: "SGD", label: t("SGD"), symbol: "S$" },
-  { code: "MXN", label: t("MXN"), symbol: "$" },
-  { code: "COP", label: t("COP"), symbol: "$" },
+  { code: APP_CURRENCY, label: t(APP_CURRENCY), symbol: "₹" },
 ];
 
 /**
@@ -65,24 +61,17 @@ export const CURRENCIES: CurrencyOption[] = [
  */
 export function formatCurrency(
   value: number,
-  currency: string = DEFAULT_CURRENCY,
+  // Kept so callers can keep passing the stored code; every amount is
+  // shown in APP_CURRENCY regardless (see its note above).
+  _currency: string = DEFAULT_CURRENCY,
 ): string {
-  const code = (currency || DEFAULT_CURRENCY).trim();
   const amount = Number(value) || 0;
-  try {
-    return new Intl.NumberFormat(APP_FORMAT_LOCALE, {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    // Invalid ISO code — show the raw code + grouped number so the
-    // value is still legible instead of throwing.
-    return `${code} ${new Intl.NumberFormat(APP_FORMAT_LOCALE, {
-      maximumFractionDigits: 0,
-    }).format(amount)}`;
-  }
+  return new Intl.NumberFormat(MONEY_LOCALE, {
+    style: "currency",
+    currency: APP_CURRENCY,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
 
 /**
@@ -92,11 +81,10 @@ export function formatCurrency(
  */
 export function formatCurrencyShort(
   value: number,
-  currency: string = DEFAULT_CURRENCY,
+  // Ignored for the same reason as in formatCurrency.
+  _currency: string = DEFAULT_CURRENCY,
 ): string {
-  const code = currency || DEFAULT_CURRENCY;
-  const symbol = CURRENCIES.find((c) => c.code === code)?.symbol ?? `${code} `;
-  return `${symbol}${formatCompactNumber(value)}`;
+  return `₹${formatCompactNumber(value)}`;
 }
 
 /**

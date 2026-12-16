@@ -38,6 +38,8 @@
     "roleAgent": "Agente",
     "roleViewer": "Visualizador",
     "closeMenu": "Fechar menu",
+    "collapseMenu": "Recolher menu",
+    "expandMenu": "Expandir menu",
     "defaultUser": "Usuário",
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
@@ -364,7 +366,10 @@
       "noConversations": "Nenhuma conversa encontrada",
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
-      "newMessage": "Nova mensagem"
+      "newMessage": "Nova mensagem",
+      "title": "Mensagens",
+      "sortNewest": "Mais recentes",
+      "sortOldest": "Mais antigas"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",
@@ -402,7 +407,9 @@
       "assigneeNoLongerMember": "Esse colega não é mais membro desta conta",
       "networkError": "erro de rede",
       "documentFallback": "Documento",
-      "you": "Você"
+      "you": "Você",
+      "aiAssistant": "Assistente de IA",
+      "teamMember": "Equipe"
     },
     "sessionTimer": {
       "expired": "Expirada",
@@ -560,7 +567,16 @@
       "removeTag": "Remover {tag}",
       "tagUpdateFailed": "Não foi possível atualizar as tags do contato.",
       "noDeals": "Sem negócios",
-      "addNotePlaceholder": "Adicionar uma nota..."
+      "addNotePlaceholder": "Adicionar uma nota...",
+      "about": "Sobre",
+      "fullName": "Nome completo",
+      "company": "Empresa",
+      "phone": "Telefone",
+      "email": "E-mail",
+      "contactSince": "Contato desde",
+      "call": "Ligar",
+      "openContact": "Abrir contato",
+      "copy": "Copiar"
     },
     "aiBanner": {
       "pausedTitle": "O assistente de IA está pausado aqui",
@@ -630,7 +646,9 @@
       "toastBulkDeleted": "{count, plural, =1 {# contato excluído} other {# contatos excluídos}}",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "allContacts": "Todos os contatos",
+      "searchTags": "Buscar tags"
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -738,7 +756,17 @@
       "toastTemplateFailed": "Falha ao enviar o modelo: {reason}",
       "networkError": "erro de rede",
       "sendMessageBtn": "Enviar mensagem",
-      "toastTextSent": "Mensagem enviada"
+      "toastTextSent": "Mensagem enviada",
+      "contactSince": "Contato desde",
+      "contactDetailsHeading": "Detalhes do contato",
+      "quick": {
+        "message": "Mensagem",
+        "template": "Modelo",
+        "call": "Ligar",
+        "email": "E-mail",
+        "copy": "Copiar",
+        "copied": "Copiado"
+      }
     },
     "importModal": {
       "title": "Importar contatos",
@@ -2127,6 +2155,10 @@
         "dark": "escuro"
       },
       "themes": {
+        "lime": {
+          "name": "Lima",
+          "tagline": "Padrão. Verde-limão elétrico sobre preto e branco."
+        },
         "forest": {
           "name": "Verde fresco",
           "tagline": "O padrão — calmo, limpo e fresco."
@@ -2288,7 +2320,22 @@
       "providerOpenAiCompatible": "API compatível com OpenAI",
       "baseUrl": "URL base",
       "baseUrlHint": "URL base da API compatível com OpenAI, por exemplo https://api.groq.com/openai/v1. O caminho /chat/completions é adicionado automaticamente, a menos que você informe esse caminho.",
-      "missingBaseUrl": "Informe a URL base da API compatível com OpenAI."
+      "missingBaseUrl": "Informe a URL base da API compatível com OpenAI.",
+      "loading": "Carregando configurações de IA...",
+      "secureBadge": "Criptografado",
+      "showKey": "Mostrar chave",
+      "hideKey": "Ocultar chave",
+      "previewTitle": "Prévia do agente",
+      "previewName": "Agente de IA",
+      "statusActive": "Ligado",
+      "statusOff": "Desligado",
+      "previewReady": "Pronto para ajudar seus clientes.",
+      "previewNotReady": "Adicione uma chave e ative para começar.",
+      "previewExample": "Exemplo",
+      "previewQuestion": "Quais picles vocês têm?",
+      "previewAnswer": "Temos picles de manga, limão, frango e camarão, em pacotes de 100 g e 250 g. Qual você prefere?",
+      "openPlayground": "Testar no playground",
+      "controlsTitle": "Controles"
     },
     "aiKnowledge": {
       "loadFailed": "Falha ao carregar a base de conhecimento",
@@ -2620,7 +2667,7 @@
       "otherSection": "Outros",
       "humanRow": "Falar com um atendente",
       "hoursAnswer": "Atendemos de segunda a sexta, das 9h às 18h (horário local). Aos fins de semana, o suporte é limitado a casos urgentes.",
-      "pricingAnswer": "Nossos preços começam em US$ 9/mês. Acesse https://example.com/pricing para ver todos os detalhes.",
+      "pricingAnswer": "Nossos preços começam em ₹499/mês. Acesse https://example.com/pricing para ver todos os detalhes.",
       "refundsAnswer": "Reembolsos são aceitos em até 30 dias após a compra. Responda com o número do seu pedido e nós o processaremos.",
       "humanNote": "O cliente pediu para falar com um atendente pelo bot de perguntas frequentes."
     },
@@ -2972,7 +3019,8 @@
         "savedIndexFailed": "Salvo, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
         "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "savedKeywordOnly": "Salvo apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
-      }
+      },
+      "encryptionKeyMissing": "Este servidor não tem ENCRYPTION_KEY, então não consegue salvar nem ler chaves de API. Adicione a ENCRYPTION_KEY de produção ao ambiente do servidor e reinicie."
     },
     "automations": {
       "copyName": "{name} (Cópia)",

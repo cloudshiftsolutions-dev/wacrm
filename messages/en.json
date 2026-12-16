@@ -14,7 +14,7 @@
     "noAccount": "Don't have an account?",
     "createAccount": "Create account",
     "linkExpired": "That link has expired. For a password reset, use “Forgot password?” to request a new one; if you were confirming your email, sign up again.",
-    "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
+    "linkInvalid": "We couldn't sign you in with that link. If you were confirming your email, it may already be confirmed, so try signing in below. For a password reset, ask for a new link and open it in the same browser."
   },
   "Sidebar": {
     "title": "CRM Template for WhatsApp",
@@ -38,6 +38,8 @@
     "roleAgent": "Agent",
     "roleViewer": "Viewer",
     "closeMenu": "Close menu",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu",
     "defaultUser": "User",
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
@@ -79,7 +81,7 @@
   },
   "AccountAccess": {
     "unlinkedTitle": "This user is not linked to an account",
-    "unlinkedBody": "Nothing you change will be saved while this is unresolved — the database rejects every write from a user with no account or role. If you were invited to a team, ask the owner to re-send the invitation. On a self-hosted install, check that the account-bootstrap migration ran for this user.",
+    "unlinkedBody": "Changes won't save until this is fixed, because your user has no account or role yet. If someone invited you, ask them to send the invite again. If you host wacrm yourself, check that the account setup migration ran for this user.",
     "errorTitle": "Could not load your permissions",
     "errorBody": "Your account role did not load, so every action is treated as read-only and changes will not save. Check your connection and try again.",
     "retry": "Retry"
@@ -364,7 +366,10 @@
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
       "unknown": "Unknown",
-      "newMessage": "New message"
+      "newMessage": "New message",
+      "title": "Messages",
+      "sortNewest": "Newest",
+      "sortOldest": "Oldest"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -402,7 +407,9 @@
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
       "networkError": "network error",
       "documentFallback": "Document",
-      "you": "You"
+      "you": "You",
+      "aiAssistant": "AI assistant",
+      "teamMember": "Team"
     },
     "sessionTimer": {
       "expired": "Expired",
@@ -411,13 +418,13 @@
       "noCustomerMessages": "No customer messages"
     },
     "composer": {
-      "draftHint": "Tap the ✨ to draft a reply with AI — you can edit it before sending",
+      "draftHint": "Tap the sparkle button to have AI draft a reply. You can edit it before you send.",
       "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
       "templates": "Templates",
-      "readOnlyPlaceholder": "Read-only — viewers can browse but not reply",
+      "readOnlyPlaceholder": "You can read this chat, but your role can't reply",
       "sessionExpiredPlaceholder": "Session expired - use a template",
       "typeMessagePlaceholder": "Type a message... (Shift+Enter for new line)",
-      "readOnlyTitle": "Read-only — your role can't send messages",
+      "readOnlyTitle": "Your role can't send messages",
       "recording": "Recording… {current} / {max}",
       "cancel": "Cancel",
       "stopAndAttach": "Stop and attach",
@@ -427,7 +434,7 @@
       "document": "Document",
       "voiceNote": "Voice note",
       "sendTemplate": "Send template",
-      "aiNotConfigured": "AI isn't set up yet — enable it in Settings → AI Assistant.",
+      "aiNotConfigured": "AI isn't set up yet. Turn it on in Settings, under AI Assistant.",
       "draftFailed": "Couldn't draft a reply.",
       "draftEmpty": "The assistant didn't return a reply.",
       "aiUnreachable": "Couldn't reach the AI assistant.",
@@ -446,7 +453,7 @@
       "quickReplyNamePrompt": "Name this quick reply:",
       "quickReplySaved": "Saved as a quick reply.",
       "quickReplySaveError": "Couldn't save the quick reply.",
-      "fileTooLarge": "File is {size} MB — {kind} limit is {max} MB.",
+      "fileTooLarge": "This file is {size} MB. The limit for a {kind} is {max} MB.",
       "mediaKind": {
         "image": "image",
         "video": "video",
@@ -525,7 +532,7 @@
       "send": "Send template",
       "headerVarLabel": "Header {var}",
       "bodyVarLabel": "Body {var}",
-      "urlButtonVarLabel": "URL button \"{text}\" — value for {var}"
+      "urlButtonVarLabel": "Value for {var} in the \"{text}\" link button"
     },
     "newConversation": {
       "title": "New message",
@@ -560,7 +567,16 @@
       "removeTag": "Remove {tag}",
       "tagUpdateFailed": "Could not update contact tags.",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note..."
+      "addNotePlaceholder": "Add a note...",
+      "about": "About",
+      "fullName": "Full name",
+      "company": "Company",
+      "phone": "Phone",
+      "email": "Email",
+      "contactSince": "Contact since",
+      "call": "Call",
+      "openContact": "Open contact",
+      "copy": "Copy"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -574,7 +590,7 @@
     },
     "firstMessage": {
       "title": "Start a chat",
-      "description": "Type the first message. On the WA-AKG gateway you can message anyone at any time — no template needed.",
+      "description": "Type your first message. Through the WA-AKG gateway you can message anyone at any time, without a template.",
       "placeholder": "Write a message…",
       "cancel": "Cancel",
       "send": "Send"
@@ -630,7 +646,9 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "allContacts": "All contacts",
+      "searchTags": "Search tags"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -664,7 +682,7 @@
       "loadingTags": "Loading tags...",
       "noTagsAvailable": "No tags available. Create tags in Settings.",
       "phoneRequired": "Phone number is required",
-      "phoneNeedsCountryCode": "Include the country code — the number must start with + (e.g. +14155550123)",
+      "phoneNeedsCountryCode": "Add the country code. The number should start with +, for example +919876543210",
       "notAuthenticated": "Not authenticated",
       "notLinkedToAccount": "Your profile is not linked to an account."
     },
@@ -724,7 +742,7 @@
       "saveChangesBtn": "Save Changes",
       "saveCustomFieldsBtn": "Save Custom Fields",
       "toastPhoneRequired": "Phone number is required",
-      "toastPhoneNeedsCountryCode": "Include the country code — the number must start with + (e.g. +14155550123)",
+      "toastPhoneNeedsCountryCode": "Add the country code. The number should start with +, for example +919876543210",
       "toastUpdateFailed": "Failed to update contact",
       "toastUpdated": "Contact updated",
       "toastNotAuthenticated": "Not authenticated",
@@ -738,7 +756,17 @@
       "toastTemplateFailed": "Failed to send template: {reason}",
       "networkError": "network error",
       "sendMessageBtn": "Send message",
-      "toastTextSent": "Message sent"
+      "toastTextSent": "Message sent",
+      "contactSince": "Contact since",
+      "contactDetailsHeading": "Contact details",
+      "quick": {
+        "message": "Message",
+        "template": "Template",
+        "call": "Call",
+        "email": "Email",
+        "copy": "Copy",
+        "copied": "Copied"
+      }
     },
     "importModal": {
       "title": "Import Contacts",
@@ -923,9 +951,9 @@
       "totalDeals": "Total Deals",
       "totalDealsTooltip": "Count of every deal in this pipeline that isn't marked as Lost. Won deals are still included.",
       "pipelineValue": "Pipeline Value",
-      "pipelineValueTooltip": "Sum of the dollar values of all deals in this pipeline, excluding deals marked as Lost.",
+      "pipelineValueTooltip": "Total value of every deal in this pipeline, leaving out lost deals.",
       "avgDealSize": "Avg Deal Size",
-      "avgDealSizeTooltip": "Pipeline Value divided by Total Deals — the average value of a single non-lost deal.",
+      "avgDealSizeTooltip": "The average value of one deal, not counting lost deals.",
       "weightedValue": "Weighted Value",
       "weightedValueTooltip": "Expected revenue: each open deal's value × its stage probability. First stage ≈ 10%, stages progress up to 90%, Won = 100%. Lost deals are excluded.",
       "wonThisMonth": "Won This Month",
@@ -1008,7 +1036,7 @@
       "resumeTitle": "Some recipients need another attempt",
       "resumeStalledTitle": "This campaign stopped part-way",
       "resumeHint": "{count} recipients failed. Retrying sends them again from the server.",
-      "resumeStalledHint": "{count} recipients were never sent — the browser tab running this campaign was closed before it finished. Resuming completes it from the server.",
+      "resumeStalledHint": "{count} people didn't get this message because the browser tab sending it was closed early. Resume to finish sending from the server.",
       "resumePending": "Resume sending ({count})",
       "retryFailed": "Retry failed ({count})",
       "toastResumeStarted": "Sending {count} recipients in the background.",
@@ -1115,7 +1143,7 @@
         "enterValue": "Enter value...",
         "loadingFields": "Loading…",
         "noCustomFields": "No custom fields",
-        "unmappedWarning": "Map every placeholder before continuing — still missing <mono>{keys}</mono>. Otherwise those placeholders will ship to Meta as empty strings.",
+        "unmappedWarning": "Fill in every placeholder before you continue. Still missing: <mono>{keys}</mono>. Anything left empty is sent as a blank.",
         "fieldMap": {
           "name": "Name",
           "phone": "Phone",
@@ -1260,7 +1288,7 @@
         },
         "interactive_reply": {
           "label": "Button / List Reply",
-          "hint": "Customer taps a button or list row whose id matches — chain menus across automations"
+          "hint": "Runs when a customer taps a button or list item with this id. Use it to link menus across automations."
         },
         "new_contact_created": {
           "label": "New Contact Created",
@@ -1334,7 +1362,7 @@
         "templateNameLabel": "Template name",
         "languageLabel": "Language",
         "select": "Select a template…",
-        "unknown": "{name} ({lang}) — not in approved list",
+        "unknown": "{name} ({lang}), not approved yet",
         "unknownLang": "unknown"
       },
       "branches": {
@@ -1427,7 +1455,7 @@
       "deleteSuccess": "Flow deleted.",
       "deleteError": "Couldn't delete flow.",
       "emptyTitle": "No flows yet",
-      "emptyDesc": "Build your first conversation — a welcome menu, an order lookup, an FAQ bot. Customers tap buttons; the bot routes them to the right answer (or the right agent).",
+      "emptyDesc": "Build your first conversation, like a welcome menu, an order lookup or an FAQ. Customers tap buttons and get the right answer, or the right person.",
       "createFirst": "Create your first flow",
       "createTitle": "Create a new flow",
       "createDesc": "Start from a template or build from scratch.",
@@ -1482,13 +1510,13 @@
       "entryNodeTitle": "Entry node:",
       "entryNodePlaceholder": "Pick the first node…",
       "nodesTitle": "Nodes ({count})",
-      "nodesEmpty": "Add a <strong>Start</strong> node, then a <strong>Send buttons</strong> node, then a <strong>Handoff</strong> — that's the welcome-menu shape from the brief.",
+      "nodesEmpty": "Start with a <strong>Start</strong> step, add a <strong>Send buttons</strong> step, then finish with a <strong>Handoff</strong>. That makes a simple welcome menu.",
       "addNode": "Add node",
       "setAsEntry": "Set as entry",
       "removeNode": "Remove node",
       "showAdvanced": "Show advanced",
       "hideAdvanced": "Hide advanced",
-      "nodeKeyLabel": "Node key (internal identifier — keep stable for analytics)",
+      "nodeKeyLabel": "Step key (used internally; keep it the same so reports stay accurate)",
       "replyIdsHint": "Reply IDs for each option are shown inline above. They're returned by WhatsApp when a customer taps; you usually don't need to touch them.",
       "badgeEntry": "Entry",
       "noNodesYet": "No nodes yet.",
@@ -1510,7 +1538,7 @@
         "endNodeHelp": "Terminal node. When the runner reaches this node the run is marked complete. No config needed.",
         "bodyText": "Body text",
         "footerText": "Footer (optional, 60 chars)",
-        "buttonsHelp": "Buttons (1–3) — each one routes to a different next node",
+        "buttonsHelp": "Buttons (1 to 3). Each one can lead to a different next step",
         "optionTitlePlaceholder": "Visible title (≤20 chars)",
         "nextNodePlaceholder": "Next node…",
         "addButton": "Add button",
@@ -1555,11 +1583,11 @@
         "filenamePlaceholder": "invoice.pdf",
         "advanceAfterSending": "After sending, advance to",
         "pickNextNode": "Pick a next node…",
-        "none": "— None —",
+        "none": "None",
         "removeSection": "Remove section",
         "fileUploaded": "File uploaded.",
         "uploadFailed": "Upload failed.",
-        "fileTooLarge": "File is {size} MB — limit is 16 MB.",
+        "fileTooLarge": "This file is {size} MB. The limit is 16 MB.",
         "defaultOptionTitle": "Option",
         "optionN": "Option {n}"
       },
@@ -1653,7 +1681,7 @@
     "header": {
       "backToFlows": "Back to Flows",
       "namePlaceholder": "Flow name",
-      "unsavedHint": "Unsaved changes — hit Save to persist",
+      "unsavedHint": "You have unsaved changes. Click Save to keep them",
       "edited": "Edited",
       "runs": "Runs",
       "delete": "Delete",
@@ -1661,13 +1689,13 @@
       "activate": "Activate",
       "fixIssues": "Fix the issues below before activating",
       "save": "Save",
-      "descriptionPlaceholder": "Add a short description (internal — customers don't see this)",
+      "descriptionPlaceholder": "Add a short description (only your team sees this)",
       "descriptionLabel": "Flow description"
     }
   },
   "Settings": {
     "pageTitle": "Settings",
-    "pageDesc": "Everything in one place — your account and your workspace. Pick a section to manage it.",
+    "pageDesc": "Manage your account and your workspace. Pick a section to get started.",
     "sectionsNav": "Settings sections",
     "overview": {
       "notSetup": "Not set up yet",
@@ -1701,7 +1729,7 @@
       "removedToast": "Removed {name}",
       "updatedToast": "Updated {name} to {role}",
       "pendingInvitations": "Pending invitations",
-      "inviteHint": "The plaintext invite URL is only shown once at creation for security — to re-share, revoke the invite below and create a new one.",
+      "inviteHint": "For safety, an invite link is shown only once. To share it again, cancel the invite below and create a new one.",
       "noPendingTitle": "No pending invitations.",
       "noPendingDesc": "Click <bold>Invite member</bold> above to generate a shareable link.",
       "untitledInvite": "Untitled invite",
@@ -1740,13 +1768,13 @@
       "inviteLink": "Invite link",
       "copy": "Copy",
       "saveLinkNow": "Save this link now.",
-      "saveLinkHint": "We never store the plaintext — once you close this dialog the URL is gone. To re-share, revoke this invite and create a new one.",
+      "saveLinkHint": "We don't keep a copy of this link, so it's gone once you close this window. To share it again, cancel this invite and create a new one.",
       "sendViaWhatsApp": "Send via WhatsApp",
       "done": "Done",
       "dialogTitle": "Invite a teammate",
       "networkError": "Could not reach the server. Try again?",
       "fallbackAccountName": "our wacrm account",
-      "dialogDesc": "Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.",
+      "dialogDesc": "Create a one-time invite link and send it however you like, on WhatsApp, Slack or anywhere else. No email needed.",
       "roleLabel": "Role",
       "validForLabel": "Link valid for",
       "days1": "1 day",
@@ -1754,14 +1782,14 @@
       "days30": "30 days",
       "labelTitle": "Label",
       "optional": "(optional)",
-      "labelPlaceholder": "e.g. Sara — support team",
+      "labelPlaceholder": "e.g. Priya, support team",
       "labelHint": "Helps you remember who you sent the link to in the pending list below.",
       "cancel": "Cancel",
       "creating": "Creating...",
       "generateLink": "Generate link",
       "labelTooLong": "Label must be {max} characters or fewer",
       "copied": "Invite link copied",
-      "clipboardBlocked": "Clipboard blocked — copy the link manually",
+      "clipboardBlocked": "Couldn't copy automatically. Please copy the link yourself",
       "whatsappMessage": "Join {accountName} on wacrm using this link (valid for {expiresInDays} days): {url}",
       "createFailed": "Failed to create invitation"
     },
@@ -1781,7 +1809,7 @@
       "tagDeleted": "Tag deleted",
       "failedToDeleteTag": "Failed to delete tag",
       "deleteAria": "Delete {name}",
-      "noTags": "No tags yet — create your first one below.",
+      "noTags": "No tags yet. Create your first one below.",
       "placeholder": "e.g. Newsletter",
       "useColor": "Use {color}",
       "addTag": "Add tag",
@@ -1813,7 +1841,7 @@
       "newTemplate": "New Template",
       "noTemplates": "No templates yet.",
       "createFirst": "Create your first message template to get started.",
-      "editTitle": "Editing triggers Meta re-review — status flips to PENDING.",
+      "editTitle": "Editing sends the template back to Meta for review, so its status changes to Pending.",
       "editLabel": "Edit template",
       "edit": "Edit",
       "resubmitTitle": "Edit the template and resubmit to Meta for review.",
@@ -1830,13 +1858,13 @@
       "authWarning": "AUTHENTICATION templates have a fixed body + OTP button shape that needs a different builder. Create them in Meta WhatsApp Manager for now and use <bold>Sync from Meta</bold> to bring them in.",
       "templateName": "Template Name",
       "namePlaceholder": "e.g. order_confirmation",
-      "nameFixed": "Name is fixed once a template exists on Meta — create a new template to change it.",
+      "nameFixed": "You can't rename a template once it's on Meta. Create a new one to use a different name.",
       "nameHint": "Lowercase letters, digits, and underscores only.",
       "category": "Category",
       "language": "Language",
       "langFixed": "Language is fixed once a template exists on Meta.",
       "categoryFixed": "The category of an approved template can't be changed.",
-      "langHint": "Must match the exact code on Meta — <code>en_US</code> and <code>en</code> are distinct.",
+      "langHint": "This must match the code on Meta exactly. <code>en_US</code> and <code>en</code> are different.",
       "header": "Header",
       "headerNone": "None",
       "headerText": "Text",
@@ -1853,8 +1881,8 @@
       "uploadHintVideo": "MP4 or 3GPP, ≤16 MB",
       "uploadHintDocument": "PDF, Word, PowerPoint, Excel or text, ≤16 MB",
       "mediaUrlPlaceholder": "https://… (or paste a public {format} link)",
-      "imageHint": "Upload a JPEG/PNG (≤5 MB, ≥800×418 px recommended) or paste a public HTTPS link — we upload it to Meta for review automatically.",
-      "mediaHint": "Upload a file or paste a public HTTPS link — we upload it to Meta for review automatically.",
+      "imageHint": "Upload a JPEG or PNG (up to 5 MB, ideally at least 800×418 px) or paste a public HTTPS link. We send it to Meta for review for you.",
+      "mediaHint": "Upload a file or paste a public HTTPS link. We send it to Meta for review for you.",
       "videoHint": " MP4 or 3GPP, ≤16 MB, ≤60 seconds recommended.",
       "documentHint": " PDF, Word, PowerPoint, Excel or text, ≤100 MB via link (≤16 MB when uploaded here).",
       "bodyText": "Body Text",
@@ -1889,21 +1917,21 @@
       "delete": "Delete",
       "toastLoadFailed": "Failed to load templates",
       "toastSubmitFailed": "Failed to submit",
-      "toastSubmitEditSuccess": "Edit submitted — Meta typically reviews within 24 hours.",
-      "toastSubmitNewSuccess": "Submitted to Meta — typical review time is 24 hours. Status updates automatically.",
-      "toastSaveEditDry": "Template updated (dry-run — no Meta call)",
-      "toastSaveNewDry": "Template saved (dry-run — no Meta call)",
+      "toastSubmitEditSuccess": "Changes sent. Meta usually reviews within 24 hours.",
+      "toastSubmitNewSuccess": "Sent to Meta. Reviews usually take up to 24 hours, and the status updates on its own.",
+      "toastSaveEditDry": "Template updated (test mode, nothing sent to Meta)",
+      "toastSaveNewDry": "Template saved (test mode, nothing sent to Meta)",
       "toastSyncCount": "Synced {total} {total, plural, =1 {template} other {templates}} from Meta",
       "toastSyncDetails": " ({inserted} new, {updated} updated)",
       "toastSyncFailed": "Failed to sync: {preview}",
-      "toastSyncTruncated": "Synced the first 2000 templates only — your account has more. Sync again to continue, or contact support if this persists.",
+      "toastSyncTruncated": "Only the first 2,000 templates were synced because your account has more. Sync again to continue, or contact support if this keeps happening.",
       "toastSyncError": "Failed to sync templates",
       "toastDeleteSuccess": "Template deleted",
       "toastDeleteError": "Failed to delete template",
       "toastInvalidImage": "Header image must be a JPEG or PNG.",
       "toastInvalidVideo": "Header video must be an MP4 or 3GPP file.",
       "toastInvalidDocument": "Header document must be a PDF, Word, PowerPoint, Excel or text file.",
-      "toastMediaTooLarge": "File is {size} MB — the upload limit is {max} MB.",
+      "toastMediaTooLarge": "This file is {size} MB. The upload limit is {max} MB.",
       "toastUploadSuccess": "File uploaded.",
       "toastUploadFailed": "Upload failed.",
       "syncFailedHttp": "Sync failed (HTTP {status})",
@@ -1939,15 +1967,15 @@
       "notConnected": "Not Connected",
       "connectedDesc": "Your access token authenticates with Meta. See Registration status below for whether webhooks are actually wired.",
       "notConnectedDesc": "Configure your Meta API credentials below to connect your WhatsApp Business account.",
-      "registered": "Registered — Meta will deliver events to wacrm",
-      "notRegistered": "Not registered — Meta will not deliver events",
+      "registered": "Registered. Meta will send messages to wacrm",
+      "notRegistered": "Not registered. Meta won't send messages to wacrm yet",
       "verifyWithMeta": "Verify with Meta",
       "subscribedSince": "Subscribed since {date}. Click Verify with Meta if events stop arriving.",
       "unknownDate": "unknown",
       "lastAttemptFailed": "Last attempt failed with: ",
       "retryHint": "Enter (or correct) the 2-step PIN below and click Save Configuration to retry.",
       "noRegistrationHint": "This number was saved before registration tracking existed, or registration was skipped. Enter the 2-step PIN below and click Save Configuration to subscribe it.",
-      "diagnosticLastRun": "Diagnostic — last run: ",
+      "diagnosticLastRun": "Last check: ",
       "live": "live",
       "notLive": "not live",
       "apiCredentialsTitle": "API Credentials",
@@ -1964,7 +1992,7 @@
       "twoStepPin": "Two-step verification PIN",
       "optional": "(optional)",
       "pinPlaceholder": "6-digit PIN from Meta WhatsApp Manager",
-      "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so wacrm can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
+      "pinHint": "You only need this to receive messages on a live number. Set the PIN in Meta Business Manager (WhatsApp Accounts, Phone Numbers, Two-step verification) and paste it here so wacrm can connect the number. Without it, Meta may send incoming messages to another app that used the number before, which often happens with a second number on a shared account. Meta test numbers have no PIN, so leave this blank for them. Leaving it blank also keeps any existing registration as it is.",
       "webhookTitle": "Webhook Configuration",
       "webhookDesc": "Use this URL as your webhook callback in the Meta App Dashboard.",
       "webhookUrl": "Webhook Callback URL",
@@ -1980,14 +2008,14 @@
       "reenterAccessToken": "Please re-enter the Access Token to save changes",
       "saveFailed": "Failed to save configuration",
       "savedButRegistrationFailed": "Saved, but Meta couldn't register the number: {error}",
-      "savedRegistrationSkipped": "Credentials saved and verified. Inbound registration was skipped (no PIN) — see Registration status below.",
-      "liveWithName": "Live — {name} can now receive events.",
+      "savedRegistrationSkipped": "Details saved and checked. We skipped registering for incoming messages because there's no PIN. See Registration status below.",
+      "liveWithName": "{name} is live and can now receive messages.",
       "connectedGeneric": "WhatsApp connected. Events will start flowing within a minute.",
       "connectedTo": "Connected to {name}",
       "apiConnectionOk": "API connection successful",
       "apiConnectionFailed": "API connection failed",
       "connectionTestFailed": "Connection test failed. Check network and try again.",
-      "fullyWired": "Number is fully wired — Meta is delivering events.",
+      "fullyWired": "Your number is fully connected and Meta is sending messages.",
       "notFullyRegistered": "Number is not fully registered. See the checks below for which step failed.",
       "verifyEndpointUnreachable": "Could not reach the verification endpoint.",
       "resetConfirm": "This will delete the current WhatsApp config so you can re-enter it. Continue?",
@@ -2031,7 +2059,7 @@
       "metaErrorDetailsHint": "Quote these details when contacting Meta support.",
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
-      "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
+      "wabaSubscribed": "Your WhatsApp Business Account is linked to this app, so incoming messages can arrive.",
       "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
       "gatewayTitle": "Connected through the WA-AKG gateway",
       "gatewayDescription": "This account sends and receives WhatsApp messages through the WA-AKG gateway (a linked device), not the Meta Cloud API, so there is nothing to save here.",
@@ -2068,7 +2096,7 @@
       "unknownError": "Unknown error",
       "displayName": "Display name",
       "email": "Email",
-      "emailChangeHint": "Check the inbox for <bold>{oldEmail}</bold> and <bold>{newEmail}</bold> — both need to confirm before the change takes effect.",
+      "emailChangeHint": "Check the inboxes for <bold>{oldEmail}</bold> and <bold>{newEmail}</bold>. Both need to confirm before the change happens.",
       "accountDetails": "Account details",
       "role": "Role",
       "joined": "Joined",
@@ -2086,7 +2114,7 @@
       "saveFailed": "Save failed: {message}",
       "profileSaved": "Profile saved",
       "emailChangeFailed": "Email change failed: {message}",
-      "profileSavedEmailCheck": "Profile saved — check your email to confirm the address change",
+      "profileSavedEmailCheck": "Profile saved. Check your email to confirm the new address",
       "passwordTitle": "Password",
       "passwordDesc": "Use at least {min} characters. You will stay signed in on this device after changing it.",
       "currentPassword": "Current password",
@@ -2101,7 +2129,7 @@
       "passwordUpdateFailed": "Password update failed: {message}",
       "passwordUpdated": "Password updated",
       "sessionsTitle": "Active sessions",
-      "sessionsDesc": "Sign out of every device where you're logged in — including this one. Useful if you lost a laptop or shared your password.",
+      "sessionsDesc": "Sign out on every device, including this one. Handy if you've lost a laptop or shared your password.",
       "signOutAll": "Sign out of all devices",
       "signOutConfirmTitle": "Sign out everywhere?",
       "signOutConfirmDesc": "Every device logged into this account will be signed out and will need to log in again. You will be redirected to the login page.",
@@ -2114,7 +2142,7 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Set the mode and accent colour used across the app. Saved to this device — try it, it changes live.",
+      "description": "Choose light or dark mode and an accent colour. It's saved on this device and changes as you pick.",
       "mode": "Mode",
       "colorMode": "Color mode",
       "useMode": "Use {mode} mode",
@@ -2127,9 +2155,13 @@
         "dark": "dark"
       },
       "themes": {
+        "lime": {
+          "name": "Lime",
+          "tagline": "The default. Electric lime on black and white."
+        },
         "forest": {
           "name": "Fresh green",
-          "tagline": "The default — calm, clean and fresh."
+          "tagline": "Clean and bright green."
         },
         "violet": {
           "name": "Violet",
@@ -2141,15 +2173,15 @@
         },
         "cobalt": {
           "name": "Cobalt",
-          "tagline": "Clean B2B-SaaS blue — calm and product-y."
+          "tagline": "A clean, businesslike blue."
         },
         "amber": {
           "name": "Amber",
-          "tagline": "Warm and friendly — feels good for SMB teams."
+          "tagline": "Warm and friendly."
         },
         "rose": {
           "name": "Rose",
-          "tagline": "Bold and modern — D2C, creator-economy, lifestyle."
+          "tagline": "Bold and modern."
         }
       }
     },
@@ -2209,11 +2241,11 @@
       "creating": "Creating…",
       "createKey": "Create key",
       "copyTitle": "Copy your API key",
-      "copyDesc": "This is the only time the full key is shown. Store it somewhere safe — if you lose it, revoke it and create a new one.",
+      "copyDesc": "This is the only time you'll see the full key, so keep it somewhere safe. If you lose it, delete it and create a new one.",
       "apiKeyLabel": "API key",
       "copy": "Copy",
       "copySuccess": "API key copied",
-      "copyFailed": "Copy failed — select and copy manually",
+      "copyFailed": "Couldn't copy. Select the key and copy it yourself",
       "newKeyTitle": "New API key",
       "newKeyDesc": "Name it after the integration that will use it, and grant only the scopes it needs.",
       "done": "Done",
@@ -2248,7 +2280,7 @@
     },
     "aiConfig": {
       "title": "Agent setup",
-      "description": "Bring your own OpenAI, Anthropic, or OpenAI-compatible API key. wacrm calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
+      "description": "Use your own OpenAI, Anthropic or OpenAI-compatible API key. wacrm talks to the provider with your key, so there are no extra AI fees per user and your data stays with you. It runs AI drafts in the inbox, the auto-reply bot and the Playground.",
       "adminOnlyConfig": "Only admins and owners can change the AI configuration.",
       "loadFailed": "Failed to load AI configuration",
       "providerAndKey": "Provider & key",
@@ -2257,17 +2289,17 @@
       "model": "Model",
       "apiKey": "API key",
       "testKey": "Test key",
-      "testSuccess": "Key works — the provider responded.",
+      "testSuccess": "Your key works. The provider replied.",
       "testRejected": "The provider rejected the request.",
       "testNetworkError": "Could not reach the provider.",
       "embeddingsKey": "Embeddings key",
-      "optionalSemanticSearch": "(optional — enables semantic knowledge-base search)",
+      "optionalSemanticSearch": "(optional, lets the bot search your knowledge base by meaning)",
       "embeddingsHint": "An OpenAI key used only to embed your knowledge base (text-embedding-3-small){sameKeyText}. Leave blank to use keyword search instead. Clear it to turn semantic search off.",
-      "sameKeyText": " — can be the same key as above",
+      "sameKeyText": " (this can be the same key as above)",
       "behaviour": "Behaviour",
-      "behaviourDesc": "Tell the assistant about your business — products, tone, what it may and may not promise. This context feeds both drafts and auto-replies.",
+      "behaviourDesc": "Tell the assistant about your business: what you sell, how you talk, and what it can and can't promise. It uses this for both drafts and auto-replies.",
       "businessContext": "Business context & instructions",
-      "promptPlaceholder": "e.g. We are Acme, a coffee-equipment store. Be warm and concise. Never quote prices or delivery dates — hand off to a human for those.",
+      "promptPlaceholder": "e.g. We are Sindhu's Pickles, a homemade pickle shop. Be warm and keep replies short. Don't promise delivery dates; pass those questions to a person.",
       "enableAssistant": "Enable AI assistant",
       "enableAssistantDesc": "Master switch. Turns on the “Draft with AI” button in the inbox.",
       "autoReply": "Auto-reply to inbound messages",
@@ -2275,7 +2307,7 @@
       "maxAutoReplies": "Max auto-replies per conversation",
       "maxAutoRepliesDesc": "After this many bot replies in one thread, the bot goes quiet.",
       "handoffTo": "Hand off to",
-      "handoffToDesc": "When the bot can’t help — or hits the reply cap — it pauses and routes the chat here, with a short note on what happened.",
+      "handoffToDesc": "When the bot can't help, or reaches its reply limit, it stops and passes the chat here with a short note about what happened.",
       "handoffQueue": "Unassigned queue (any agent can pick it up)",
       "remove": "Remove",
       "save": "Save",
@@ -2288,7 +2320,22 @@
       "providerOpenAiCompatible": "OpenAI-compatible API",
       "baseUrl": "Base URL",
       "baseUrlHint": "Base URL for the OpenAI-compatible API, for example https://api.groq.com/openai/v1. /chat/completions is added automatically unless you include that path yourself.",
-      "missingBaseUrl": "Enter the Base URL for the OpenAI-compatible API."
+      "missingBaseUrl": "Enter the Base URL for the OpenAI-compatible API.",
+      "loading": "Loading AI settings...",
+      "secureBadge": "Encrypted",
+      "showKey": "Show key",
+      "hideKey": "Hide key",
+      "previewTitle": "Agent preview",
+      "previewName": "AI agent",
+      "statusActive": "On",
+      "statusOff": "Off",
+      "previewReady": "Ready to help your customers.",
+      "previewNotReady": "Add a key and switch it on to start.",
+      "previewExample": "Example",
+      "previewQuestion": "Which pickles do you have?",
+      "previewAnswer": "We have mango, lemon, chicken and prawn pickles, in 100g and 250g packs. Which one would you like?",
+      "openPlayground": "Try it in the playground",
+      "controlsTitle": "Switches"
     },
     "aiKnowledge": {
       "loadFailed": "Failed to load knowledge base",
@@ -2306,7 +2353,7 @@
       "title": "Knowledge base",
       "description": "Add FAQs, policies, or product details. The assistant retrieves the relevant pieces when drafting and auto-replying, so it can answer instead of handing off.{searchType}",
       "semanticSearchOn": " Semantic search is on (embeddings key set).",
-      "keywordSearchOn": " Using keyword search — add an embeddings key above for semantic search.",
+      "keywordSearchOn": " Searching by keywords. Add an embeddings key above to search by meaning.",
       "noDocs": "No documents yet.",
       "editDocTitle": "Title",
       "editDocTitlePlaceholder": "e.g. Returns & refunds policy",
@@ -2329,7 +2376,7 @@
       "deleteConfirm": "Delete this quick reply?",
       "deleteError": "Couldn't delete the quick reply.",
       "title": "Quick replies",
-      "description": "Reusable snippets — plain text or a saved interactive message — that agents can insert from the inbox composer.",
+      "description": "Saved replies your team can drop into a chat from the inbox. They can be plain text or a saved interactive message.",
       "new": "New quick reply",
       "edit": "Edit quick reply",
       "empty": "No quick replies yet. Create one to reuse it across conversations.",
@@ -2403,7 +2450,7 @@
       "usedTitle": "Invite already used",
       "usedBody": "This invitation has already been accepted. If that wasn't you, ask the account admin to send a fresh link.",
       "expiredTitle": "Invite expired",
-      "expiredBody": "This invitation has expired. Ask the account admin to send a new one — they take a few seconds to generate.",
+      "expiredBody": "This invite has expired. Ask the account admin to send you a new one.",
       "rateLimitedTitle": "Too many attempts",
       "rateLimitedBody": "You've checked this invitation too many times in a short period. Wait a minute, then try again.",
       "serverErrorTitle": "Something went wrong",
@@ -2448,27 +2495,27 @@
   },
   "Agents": {
     "title": "AI Agents",
-    "description": "Your bring-your-own-key AI agent — set it up, then test it in the playground before it replies to customers in the inbox.",
+    "description": "Your AI agent, running on your own API key. Set it up, then try it in the playground before it replies to customers.",
     "tabPlayground": "Playground",
     "tabSetup": "Setup",
     "tabUsage": "Usage",
     "playground": {
       "title": "Playground",
-      "subtitle": "— test replies as if you were a customer",
+      "subtitle": "Try it out as if you were a customer",
       "reset": "Reset",
       "emptyTitle": "Send a message to see how your agent would reply.",
-      "emptyDesc": "It uses your knowledge base and behaves exactly like the auto-reply bot — including handoff.",
+      "emptyDesc": "It uses your knowledge base and works just like the auto-reply bot, including handing chats to your team.",
       "goToSetup": "Not set up yet? Go to Setup",
       "handoff": "Would hand off to a human here",
       "thinking": "Thinking…",
       "placeholder": "Type a customer message…",
-      "notConfigured": "No agent configured yet — finish Setup first.",
+      "notConfigured": "No agent set up yet. Finish Setup first.",
       "noReply": "Couldn't get a reply.",
       "unreachable": "Couldn't reach the agent."
     },
     "usage": {
       "title": "Token usage",
-      "description": "Tokens spent on your provider key by drafts and the auto-reply bot. Counts only — no message content is stored here.",
+      "description": "How many tokens drafts and the auto-reply bot have used on your key. We only store the counts, never the messages.",
       "window": "Last {days} days",
       "loadFailed": "Failed to load usage",
       "empty": "No AI usage in the last {days} days yet.",
@@ -2481,7 +2528,7 @@
       "tokensPerDay": "Tokens per day",
       "byModel": "By model",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# call} other {# calls}}",
-      "partialWindow": "Showing a partial window — usage is high enough that only the most recent records are summarized here."
+      "partialWindow": "Only recent usage is shown, because there's too much to summarise in full."
     }
   },
   "Interactive": {
@@ -2516,7 +2563,7 @@
     "close": "Close"
   },
   "GatedButton": {
-    "readOnly": "Read-only — your role can't {action}",
+    "readOnly": "Your role can't {action}",
     "reasons": {
       "createAutomations": "create automations",
       "createBroadcasts": "create broadcasts",
@@ -2529,9 +2576,9 @@
     }
   },
   "Presence": {
-    "online": "Online — active now",
-    "away": "Away — idle",
-    "offline": "Offline — last seen {time}",
+    "online": "Online now",
+    "away": "Away",
+    "offline": "Offline, last seen {time}",
     "unknown": "a while ago",
     "justNow": "just now",
     "minutesAgo": "{count, plural, =1 {# minute ago} other {# minutes ago}}",
@@ -2576,7 +2623,7 @@
     "welcome_message": {
       "name": "Welcome Message",
       "description": "Auto-reply to first-time contacts with a greeting.",
-      "text": "Hi! 👋 Thanks for reaching out. We'll get back to you shortly."
+      "text": "Hi, thanks for getting in touch! We'll reply shortly."
     },
     "out_of_office": {
       "name": "Out of Office",
@@ -2587,12 +2634,12 @@
       "name": "Lead Qualifier",
       "description": "Ask qualification questions to filter inbound leads.",
       "keywords": "pricing,quote,buy",
-      "text": "Great — happy to help with pricing! Quick question: roughly how many seats are you looking for?"
+      "text": "Happy to help with prices! Which products are you interested in, and roughly how much do you need?"
     },
     "follow_up_reminder": {
       "name": "Follow-up Reminder",
       "description": "Send a nudge if a contact has not replied within 24 hours.",
-      "text": "Just circling back — did you have any other questions for us? Happy to help!"
+      "text": "Hi, just checking in. Is there anything else we can help you with?"
     }
   },
   "StarterFlows": {
@@ -2600,12 +2647,12 @@
       "name": "Welcome menu",
       "description": "Greet customers who type a keyword and route them to the right agent based on whether they're new or existing.",
       "keywords": "support,help,hi",
-      "text": "Hi! 👋 Welcome to support. Are you an existing customer or new here?",
+      "text": "Hi, welcome! Have you ordered from us before, or is this your first time?",
       "footer": "Tap a button below to continue.",
       "existingButton": "Existing customer",
       "newButton": "New customer",
-      "existingNote": "Existing customer needs assistance — please check account history before replying.",
-      "newNote": "New customer — share pricing + onboarding link."
+      "existingNote": "Returning customer needs help. Check their past orders before replying.",
+      "newNote": "New customer. Share the price list and how to order."
     },
     "faq_bot": {
       "name": "FAQ bot",
@@ -2620,18 +2667,18 @@
       "otherSection": "Other",
       "humanRow": "Talk to a human",
       "hoursAnswer": "We're open Mon–Fri, 9am–6pm local time. Weekend support is limited to urgent issues.",
-      "pricingAnswer": "Our pricing starts at $9/mo. Visit https://example.com/pricing for the full breakdown.",
+      "pricingAnswer": "Our pricing starts at ₹499 a month. Visit https://example.com/pricing for the full breakdown.",
       "refundsAnswer": "Refunds are honored within 30 days of purchase. Reply with your order number and we'll process it.",
       "humanNote": "Customer asked to talk to a human from the FAQ bot."
     },
     "lead_capture": {
       "name": "Lead capture",
       "description": "Greet first-time inbounds, capture name + email + company, then hand off to sales with the answers in the note.",
-      "intro": "Welcome! 👋 I'll ask a few quick questions so we can get you to the right person.",
+      "intro": "Welcome! I'll ask a few quick questions so we can connect you with the right person.",
       "askName": "What's your name?",
       "askEmail": "Thanks {name}! What's your work email?",
-      "askCompany": "Almost done — what's your company name?",
-      "handoffNote": "New lead — name={name}, email={email}, company={company}."
+      "askCompany": "Nearly done. What's your company called?",
+      "handoffNote": "New lead: name {name}, email {email}, company {company}."
     }
   },
   "LibErrors": {
@@ -2937,7 +2984,7 @@
       "baseUrlInvalid": "base_url must be a valid http(s) URL",
       "modelRequired": "model is required",
       "handoffNotMember": "handoff_agent_id must be a member of this account",
-      "storedKeyReenter": "Stored API key could not be decrypted — re-enter your key.",
+      "storedKeyReenter": "We couldn't read your saved API key. Please enter it again.",
       "apiKeyRequired": "api_key is required",
       "validateWithProviderFailed": "Could not validate the API key with the provider.",
       "embeddingsKeyError": "Embeddings key: {message}",
@@ -2962,7 +3009,7 @@
         "indexingFailed": "indexing failed",
         "updatedIndexFailed": "Updated, but semantic indexing failed ({message}). Lexical search still works; use Reindex to retry.",
         "updatedNotIndexed": "Updated, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
-        "updatedKeywordOnly": "Updated with keyword search only — your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key).",
+        "updatedKeywordOnly": "Updated, but only keyword search will work because we couldn't read your embeddings key. Check ENCRYPTION_KEY, then enter the key again.",
         "deleteDocFailed": "Failed to delete document",
         "loadDocsFailed": "Failed to load documents",
         "reindexKeyCorrupt": "Your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key in Settings → AI Assistant). Nothing was reindexed.",
@@ -2971,8 +3018,9 @@
         "saveDocFailed": "Failed to save document",
         "savedIndexFailed": "Saved, but semantic indexing failed ({message}). Lexical search still works; use Reindex to retry.",
         "savedNotIndexed": "Saved, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
-        "savedKeywordOnly": "Saved with keyword search only — your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key)."
-      }
+        "savedKeywordOnly": "Saved, but only keyword search will work because we couldn't read your embeddings key. Check ENCRYPTION_KEY, then enter the key again."
+      },
+      "encryptionKeyMissing": "This server has no ENCRYPTION_KEY, so it can't save or read API keys. Add the live ENCRYPTION_KEY to the server's environment and restart it."
     },
     "automations": {
       "copyName": "{name} (Copy)",
@@ -2986,7 +3034,7 @@
     },
     "flows": {
       "statusInvalid": "status must be one of 'draft' | 'active' | 'archived'",
-      "cannotActivate": "Cannot activate flow — fix the issues below first.",
+      "cannotActivate": "This flow can't be turned on yet. Fix the problems below first.",
       "cannotSaveActive": "This flow is live, so it can't be saved with these issues. Fix them or pause the flow first.",
       "timeoutHoursInvalid": "on_timeout_hours must be a number greater than 0 and at most {max}.",
       "nameEmpty": "name cannot be empty",
@@ -3001,9 +3049,9 @@
     },
     "broadcast": {
       "alreadyRunning": "A delivery pass is already running for this broadcast. Wait for it to finish before resuming again.",
-      "recipientsRequired": "Provide either `recipients` (preferred) or `phone_numbers` — must be a non-empty array",
+      "recipientsRequired": "Send a non-empty `recipients` list (preferred) or `phone_numbers` list.",
       "templateNameRequired": "template_name is required",
-      "templateMalformed": "Template row is malformed locally — run \"Sync from Meta\" in Settings to repair it before broadcasting.",
+      "templateMalformed": "This template's saved copy is broken. Run \"Sync from Meta\" in Settings before sending a broadcast.",
       "invalidPhoneFormat": "Invalid phone number format"
     },
     "whatsappConfig": {
@@ -3011,8 +3059,8 @@
       "noConfig": "No WhatsApp configuration saved yet. Fill in the form and click Save Configuration.",
       "tokenCorrupted": "The stored access token cannot be decrypted with the current ENCRYPTION_KEY. This usually means the key changed, or it differs between environments (local vs Hostinger vs Vercel). Click \"Reset Configuration\" below, then re-save.",
       "credentialsRequired": "access_token and phone_number_id are required",
-      "phoneIdDigits": "Phone Number ID must contain only digits — it is the numeric id shown under Meta → WhatsApp → API Setup, not the phone number itself.",
-      "wabaIdDigits": "WhatsApp Business Account ID must contain only digits — copy it from Meta → WhatsApp → API Setup.",
+      "phoneIdDigits": "The Phone Number ID should be digits only. It's the ID shown in Meta under WhatsApp, API Setup, not the phone number itself.",
+      "wabaIdDigits": "The WhatsApp Business Account ID should be digits only. Copy it from Meta under WhatsApp, API Setup.",
       "pinDigits": "PIN must be exactly 6 digits.",
       "validateFailed": "Failed to validate configuration",
       "numberLinkedElsewhere": "This WhatsApp phone number is already linked to another account on this instance. Each phone number can only be connected to one wacrm user.",
@@ -3021,11 +3069,11 @@
       "saveFailed": "Failed to save configuration",
       "deleteFailed": "Failed to delete configuration",
       "noConfigShort": "No WhatsApp configuration saved yet.",
-      "tokenUndecryptable": "Stored access token can't be decrypted — likely ENCRYPTION_KEY changed. Re-enter the token to repair.",
+      "tokenUndecryptable": "We can't read the saved access token, probably because ENCRYPTION_KEY changed. Enter the token again to fix it.",
       "phoneCheckFailed": "Phone metadata check failed: {message}",
       "wabaNoApps": "WABA has no subscribed apps. Re-save the configuration to subscribe.",
       "wabaCheckFailed": "WABA subscription check failed: {message}",
-      "noWabaId": "No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save."
+      "noWabaId": "There's no WhatsApp Business Account ID saved, and incoming messages can't be set up without it. Add it in the form and save again."
     },
     "media": {
       "idRequired": "Media ID is required",
@@ -3051,20 +3099,20 @@
       "invalidId": "Invalid template id.",
       "invalidJsonBody": "Invalid JSON body.",
       "notFound": "Template not found.",
-      "neverSubmitted": "This template was never submitted to Meta — use New Template to submit it instead.",
+      "neverSubmitted": "This template was never sent to Meta. Use New Template to submit it.",
       "statusNotEditable": "Templates in status {status} cannot be edited. Allowed: APPROVED, REJECTED, PAUSED.",
-      "authNotEditable": "AUTHENTICATION templates are not editable here — manage them in Meta WhatsApp Manager.",
+      "authNotEditable": "Authentication templates can't be edited here. Manage them in Meta WhatsApp Manager.",
       "categoryLockedApproved": "Meta doesn't allow changing the category of an approved template. Create a new template instead.",
       "validationFailed": "Validation failed.",
       "headerUploadFailed": "Header media upload failed.",
       "metaEditFailed": "Meta edit failed.",
       "editedSaveFailed": "Edited on Meta but failed to save locally: {message}. Run \"Sync from Meta\" to recover.",
       "editFailed": "Failed to edit template.",
-      "notConfiguredDelete": "WhatsApp not configured — cannot delete on Meta.",
+      "notConfiguredDelete": "WhatsApp isn't set up, so we can't delete this on Meta.",
       "metaDeleteFailed": "Meta delete failed.",
       "deletedLocalFailed": "Deleted on Meta but failed to delete locally: {message}.",
       "deleteFailed": "Failed to delete template.",
-      "authNotSupported": "AUTHENTICATION templates are not yet supported here — create them in Meta WhatsApp Manager and use \"Sync from Meta\".",
+      "authNotSupported": "Authentication templates aren't supported here yet. Create them in Meta WhatsApp Manager, then use \"Sync from Meta\".",
       "metaSubmitFailed": "Meta submit failed.",
       "rateLimit": "Meta rate limit hit (100 template creates per hour). Try again later.",
       "submittedSaveFailed": "Submitted to Meta but failed to save locally: {message}. Run \"Sync from Meta\" to recover.",

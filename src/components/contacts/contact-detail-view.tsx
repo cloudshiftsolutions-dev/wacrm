@@ -17,7 +17,6 @@ import { useOnWaAkgGateway } from '@/hooks/use-wa-akg-gateway';
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
@@ -40,7 +39,7 @@ import {
   Trash2,
   Save,
   X,
-  DollarSign,
+  IndianRupee,
   LayoutTemplate,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -48,6 +47,56 @@ import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import { ContactReferralSourceLine } from '@/components/contacts/contact-referral-source';
+
+function QuickAction({
+  label,
+  icon,
+  onClick,
+  href,
+  disabled,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onClick?: () => void;
+  href?: string;
+  disabled?: boolean;
+}) {
+  const circle =
+    'flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors group-hover:bg-muted';
+  const body = (
+    <>
+      <span className={circle}>{icon}</span>
+      <span className="truncate text-[11px] text-muted-foreground">{label}</span>
+    </>
+  );
+  const base = 'group flex min-w-0 flex-col items-center gap-1.5';
+  if (href) {
+    return (
+      <a href={href} className={base}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled || !onClick}
+      className={`${base} disabled:opacity-40`}
+    >
+      {body}
+    </button>
+  );
+}
+
+function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-foreground">{children}</dd>
+    </div>
+  );
+}
 
 interface ContactDetailViewProps {
   open: boolean;
@@ -400,115 +449,165 @@ export function ContactDetailView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        className="w-full gap-0 border-border bg-popover p-0 text-popover-foreground data-[side=right]:sm:max-w-4xl"
       >
         {loading || !contact ? (
           <div className="flex items-center justify-center h-full">
             <Loader2 className="size-6 animate-spin text-primary" />
           </div>
         ) : (
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <SheetHeader className="p-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-12 bg-muted border border-border">
-                  <AvatarFallback className="bg-primary/10 text-primary text-sm font-medium">
-                    {getInitials(contact.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <SheetTitle className="text-popover-foreground truncate">
-                    {contact.name || t('unnamed')}
-                  </SheetTitle>
-                  <SheetDescription className="text-muted-foreground text-xs mt-0.5">
-                    {t('contactDetailsDesc')}
-                  </SheetDescription>
-                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-muted-foreground">
-                    <button
-                      onClick={copyPhone}
-                      className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <Phone className="size-3" />
-                      {contactHandle(contact)}
-                      {copiedPhone ? (
-                        <Check className="size-3 text-primary" />
-                      ) : (
-                        <Copy className="size-3" />
-                      )}
-                    </button>
-                    {contact.email && (
-                      <span className="flex items-center gap-1">
-                        <Mail className="size-3" />
-                        {contact.email}
-                      </span>
-                    )}
-                    {contact.company && (
-                      <span className="flex items-center gap-1">
-                        <Building2 className="size-3" />
-                        {contact.company}
-                      </span>
-                    )}
+          <div className="flex h-full flex-col md:flex-row">
+            {/* Profile column: who this is, quick actions, key details */}
+            <aside className="shrink-0 overflow-y-auto border-b border-border md:w-72 md:border-b-0 md:border-r">
+              <div className="p-5">
+                <div className="flex items-center gap-3 pr-8">
+                  <Avatar className="size-14 border border-border bg-muted">
+                    <AvatarFallback className="bg-primary-soft text-base font-semibold text-primary">
+                      {getInitials(contact.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <SheetTitle className="truncate text-base font-semibold text-popover-foreground">
+                      {contact.name || t('unnamed')}
+                    </SheetTitle>
+                    <SheetDescription className="truncate text-xs text-muted-foreground">
+                      {contact.company || t('contactDetailsDesc')}
+                    </SheetDescription>
                   </div>
-                  <ContactReferralSourceLine
-                    referralSource={contact.referral_source}
-                    receivedAt={contact.referral_received_at}
+                </div>
+
+                {/* Quick actions, each a round icon over a label */}
+                <div className="mt-5 grid grid-cols-4 gap-2">
+                  <QuickAction
+                    label={onGateway ? t('quick.message') : t('quick.template')}
+                    onClick={() => setTemplatePickerOpen(true)}
+                    disabled={sendingTemplate}
+                    icon={
+                      sendingTemplate ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <LayoutTemplate className="size-4" />
+                      )
+                    }
+                  />
+                  <QuickAction
+                    label={t('quick.call')}
+                    href={contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, '')}` : undefined}
+                    icon={<Phone className="size-4" />}
+                  />
+                  <QuickAction
+                    label={t('quick.email')}
+                    href={contact.email ? `mailto:${contact.email}` : undefined}
+                    icon={<Mail className="size-4" />}
+                  />
+                  <QuickAction
+                    label={copiedPhone ? t('quick.copied') : t('quick.copy')}
+                    onClick={copyPhone}
+                    icon={
+                      copiedPhone ? (
+                        <Check className="size-4 text-primary" />
+                      ) : (
+                        <Copy className="size-4" />
+                      )
+                    }
                   />
                 </div>
               </div>
-              <div className="mt-3">
-                <Button
-                  size="sm"
-                  onClick={() => setTemplatePickerOpen(true)}
-                  disabled={sendingTemplate}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {sendingTemplate ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <LayoutTemplate className="size-4" />
-                  )}
-                  {onGateway ? t('sendMessageBtn') : t('sendTemplateBtn')}
-                </Button>
+
+              <div className="border-t border-border p-5">
+                <p className="text-sm font-semibold text-foreground">{t('contactDetailsHeading')}</p>
+                <dl className="mt-3 space-y-3 text-sm">
+                  <DetailRow label={t('phone')}>
+                    <span className="text-primary">{contactHandle(contact)}</span>
+                  </DetailRow>
+                  <DetailRow label={t('email')}>
+                    {contact.email ? (
+                      <a href={`mailto:${contact.email}`} className="break-all text-primary hover:underline">
+                        {contact.email}
+                      </a>
+                    ) : (
+                      '--'
+                    )}
+                  </DetailRow>
+                  <DetailRow label={t('company')}>
+                    {contact.company ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="size-3.5 text-muted-foreground" />
+                        {contact.company}
+                      </span>
+                    ) : (
+                      '--'
+                    )}
+                  </DetailRow>
+                  <DetailRow label={t('contactSince')}>
+                    {new Date(contact.created_at).toLocaleDateString(locale, {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </DetailRow>
+                </dl>
+                <ContactReferralSourceLine
+                  referralSource={contact.referral_source}
+                  receivedAt={contact.referral_received_at}
+                />
+                {contactTagIds.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1">
+                    {allTags
+                      .filter((tag) => contactTagIds.includes(tag.id))
+                      .map((tag) => (
+                        <span
+                          key={tag.id}
+                          className="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
+                          style={{ backgroundColor: tag.color + '22', color: tag.color }}
+                        >
+                          {tag.name}
+                        </span>
+                      ))}
+                  </div>
+                )}
               </div>
-            </SheetHeader>
+            </aside>
 
             {/* Tabs */}
-            <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
-              <TabsList className="bg-muted/50 border-b border-border mx-4 mt-3">
+            <Tabs defaultValue="details" className="flex min-h-0 flex-1 flex-col gap-0">
+              <div className="overflow-x-auto border-b border-border px-4 pt-4 md:pr-12">
+              <TabsList variant="line" className="h-auto gap-3 p-0">
                 <TabsTrigger
                   value="details"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
                 >
                   {t('tabs.details')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="tags"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
                 >
                   {t('tabs.tags')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="notes"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
                 >
                   {t('tabs.notes')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="custom"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
                 >
                   {t('tabs.custom')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="deals"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
                 >
                   {t('tabs.deals')}
                 </TabsTrigger>
               </TabsList>
+              </div>
 
               {/* Details Tab */}
-              <TabsContent value="details" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="details" className="flex-1 overflow-y-auto px-5 py-4">
                 <div className="space-y-3">
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">{t('name')}</Label>
@@ -561,7 +660,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Tags Tab */}
-              <TabsContent value="tags" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="tags" className="flex-1 overflow-y-auto px-5 py-4">
                 <div className="space-y-3">
                   <p className="text-xs text-muted-foreground">
                     {t('tagsTab.clickTagDesc')}
@@ -600,7 +699,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Notes Tab */}
-              <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 px-4 py-3">
+              <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 px-5 py-4">
                 <div className="space-y-2 mb-3">
                   <Textarea
                     value={newNote}
@@ -665,7 +764,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Custom Fields Tab */}
-              <TabsContent value="custom" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="custom" className="flex-1 overflow-y-auto px-5 py-4">
                 {loadingCustom ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -712,7 +811,7 @@ export function ContactDetailView({
               </TabsContent>
 
               {/* Deals Tab */}
-              <TabsContent value="deals" className="flex-1 overflow-y-auto px-4 py-3">
+              <TabsContent value="deals" className="flex-1 overflow-y-auto px-5 py-4">
                 {loadingDeals ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="size-5 animate-spin text-primary" />
@@ -744,7 +843,7 @@ export function ContactDetailView({
                         </div>
                         <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
-                            <DollarSign className="size-3" />
+                            <IndianRupee className="size-3" />
                             {formatCurrency(
                               deal.value ?? 0,
                               deal.currency || defaultCurrency,
