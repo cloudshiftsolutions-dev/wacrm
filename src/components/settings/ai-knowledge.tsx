@@ -2,18 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Plus, Trash2, Pencil, RefreshCw, BookOpen } from 'lucide-react';
+import { FileText, Loader2, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import {
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from './settings-layout';
 import { useTranslations } from 'next-intl';
 
 interface DocSummary {
@@ -25,14 +30,29 @@ interface DocSummary {
 /** Editor target: 'new' when creating, a doc id when editing, null when closed. */
 type EditTarget = 'new' | string | null;
 
+const labelClass = 'mb-1.5 block text-[13px] text-muted-foreground';
+const iconButtonClass =
+  'grid size-9 shrink-0 place-items-center rounded-[8px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50';
+
+/** "2 Dec" style date for the list; empty when the value is not a date. */
+function formatDocDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
 export function AiKnowledgeCard({
   accountId,
   canEdit,
   hasEmbeddingsKey,
+  onCountChange,
 }: {
   accountId: string | null;
   canEdit: boolean;
   hasEmbeddingsKey: boolean;
+  /** Told the number of documents once loaded, and whenever it changes. */
+  onCountChange?: (count: number) => void;
 }) {
   const [docs, setDocs] = useState<DocSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +61,13 @@ export function AiKnowledgeCard({
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
   const [reindexing, setReindexing] = useState(false);
+  // Sheet + confirm dialog. `sheetMode` and `deleteTarget` outlive the
+  // open flag so the text does not change while they animate out.
+  const [sheetMode, setSheetMode] = useState<'add' | 'edit'>('add');
+  const [docLoading, setDocLoading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<DocSummary | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const openRequestRef = useRef(0);
   const loadedAccountIdRef = useRef<string | null>(null);
   const t = useTranslations('Settings.aiKnowledge');
 
@@ -64,29 +91,53 @@ export function AiKnowledgeCard({
     void fetchDocs();
   }, [accountId, fetchDocs]);
 
+  const docCount = docs.length;
+  useEffect(() => {
+    if (loading) return;
+    onCountChange?.(docCount);
+  }, [loading, docCount, onCountChange]);
+
   const openNew = () => {
+    openRequestRef.current += 1;
+    setDocLoading(false);
+    setSheetMode('add');
     setEditing('new');
     setTitle('');
     setContent('');
   };
 
+  // The sheet opens straight away and shows a spinner until the full
+  // document arrives. A newer open/close makes a late answer a no-op.
   const openEdit = async (id: string) => {
+    const request = ++openRequestRef.current;
+    setSheetMode('edit');
+    setEditing(id);
+    setTitle('');
+    setContent('');
+    setDocLoading(true);
     try {
       const res = await fetch(`/api/ai/knowledge/${id}`);
       const data = await res.json();
+      if (openRequestRef.current !== request) return;
       if (!res.ok) {
         toast.error(data.error ?? t('openFailed'));
+        setEditing(null);
         return;
       }
-      setEditing(id);
       setTitle(data.title ?? '');
       setContent(data.content ?? '');
     } catch {
+      if (openRequestRef.current !== request) return;
       toast.error(t('openFailed'));
+      setEditing(null);
+    } finally {
+      if (openRequestRef.current === request) setDocLoading(false);
     }
   };
 
   const cancelEdit = () => {
+    openRequestRef.current += 1;
+    setDocLoading(false);
     setEditing(null);
     setTitle('');
     setContent('');
@@ -140,6 +191,16 @@ export function AiKnowledgeCard({
     }
   };
 
+  const askRemove = (doc: DocSummary) => {
+    setDeleteTarget(doc);
+    setDeleteOpen(true);
+  };
+
+  const confirmRemove = () => {
+    setDeleteOpen(false);
+    if (deleteTarget) void remove(deleteTarget.id);
+  };
+
   const reindex = async () => {
     setReindexing(true);
     try {
@@ -176,132 +237,229 @@ export function AiKnowledgeCard({
     }
   };
 
+  const addButton = (
+    <Button
+      type="button"
+      onClick={openNew}
+      className={cn(settingsPrimaryButtonClass, 'gap-2 font-normal')}
+    >
+      <Plus className="size-4" strokeWidth={1.5} />
+      {t('addDoc')}
+    </Button>
+  );
+
   return (
-    <Card className="rounded-2xl shadow-xs">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-3 text-base">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-            3
-          </span>
-          <BookOpen className="h-4 w-4 text-primary" /> {t('title')}
-        </CardTitle>
-        <CardDescription>
-          {t('description', {
-            searchType: hasEmbeddingsKey ? t('semanticSearchOn') : t('keywordSearchOn')
-          })}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {loading ? (
-          <div className="flex items-center py-4 text-sm text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('loading')}
-          </div>
-        ) : (
+    <div className="max-w-[1104px] px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="min-w-[240px] flex-1 text-[13px] leading-5 text-muted-foreground">
+          {t('intro')}
+        </p>
+        {canEdit && (
           <>
-            {docs.length === 0 && editing === null && (
-              <p className="text-sm text-muted-foreground">
-                {t('noDocs')}
-              </p>
-            )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={reindex}
+              disabled={reindexing || loading || docs.length === 0}
+              title={t('reindexTooltip')}
+              className={cn(settingsGhostButtonClass, 'gap-2 font-normal')}
+            >
+              <RefreshCw
+                className={cn('size-4', reindexing && 'animate-spin')}
+                strokeWidth={1.5}
+              />
+              {t('reindex')}
+            </Button>
+            {addButton}
+          </>
+        )}
+      </div>
 
-            {docs.length > 0 && (
-              <ul className="divide-y divide-border rounded-md border border-border">
-                {docs.map((doc) => (
-                  <li
-                    key={doc.id}
-                    className="flex items-center justify-between gap-2 px-3 py-2"
-                  >
-                    <span className="min-w-0 truncate text-sm text-foreground">
-                      {doc.title}
-                    </span>
-                    {canEdit && (
-                      <span className="flex shrink-0 gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0"
-                          onClick={() => void openEdit(doc.id)}
-                          title={t('editDoc')}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                          onClick={() => void remove(doc.id)}
-                          title={t('deleteDoc')}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+      {loading ? (
+        <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+          {t('loading')}
+        </div>
+      ) : docs.length === 0 ? (
+        <div className="rounded-[12px] border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+          <span className="mb-1 block font-medium text-foreground">{t('emptyTitle')}</span>
+          {t('emptyDesc')}
+          {canEdit && <div className="mt-4">{addButton}</div>}
+        </div>
+      ) : (
+        <ul className="overflow-hidden rounded-[12px] border border-border">
+          {docs.map((doc) => {
+            const date = formatDocDate(doc.updated_at);
+            return (
+              <li
+                key={doc.id}
+                className="flex items-center gap-3 border-t border-border px-4 py-3 transition-colors first:border-t-0 hover:bg-muted/40"
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-muted text-muted-foreground">
+                  <FileText className="size-4" strokeWidth={1.5} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {doc.title}
+                  </span>
+                </div>
+                {date && (
+                  <span className="hidden font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums md:block">
+                    {date}
+                  </span>
+                )}
+                {canEdit && (
+                  <>
+                    <button
+                      type="button"
+                      className={iconButtonClass}
+                      onClick={() => void openEdit(doc.id)}
+                      title={t('editDoc')}
+                      aria-label={t('editDoc')}
+                    >
+                      <Pencil className="size-4" strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      className={iconButtonClass}
+                      onClick={() => askRemove(doc)}
+                      title={t('deleteDoc')}
+                      aria-label={t('deleteDoc')}
+                    >
+                      <Trash2 className="size-4" strokeWidth={1.5} />
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-            {editing !== null ? (
-              <div className="space-y-3 rounded-md border border-border p-3">
-                <div className="space-y-2">
-                  <Label htmlFor="kb-title">{t('editDocTitle')}</Label>
+      <p className="mt-3 text-xs leading-[18px] text-muted-foreground">
+        {hasEmbeddingsKey ? t('hintMeaning') : t('hintKeywords')}
+      </p>
+
+      <Sheet
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open && !saving) cancelEdit();
+        }}
+      >
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          className="gap-0 border-border bg-card p-0 text-foreground data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-[480px] data-[side=right]:sm:border-l"
+        >
+          <div className="flex items-center gap-3 border-b border-border px-6 py-[18px]">
+            <SheetTitle className="flex-1 text-base leading-[22px] font-medium text-foreground">
+              {sheetMode === 'add' ? t('sheetAdd') : t('sheetEdit')}
+            </SheetTitle>
+            <button
+              type="button"
+              className={iconButtonClass}
+              onClick={cancelEdit}
+              disabled={saving}
+              aria-label={t('close')}
+            >
+              <X className="size-4" strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {docLoading ? (
+              <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+                {t('loading')}
+              </div>
+            ) : (
+              <>
+                <div className="mb-4">
+                  <label htmlFor="kb-title" className={labelClass}>
+                    {t('editDocTitle')}
+                  </label>
                   <Input
                     id="kb-title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder={t('editDocTitlePlaceholder')}
+                    placeholder={t('titlePlaceholderShort')}
                     disabled={saving}
+                    autoFocus
+                    className={cn(settingsInputClass, 'w-full')}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="kb-content">{t('editDocContent')}</Label>
+                <div>
+                  <label htmlFor="kb-content" className={labelClass}>
+                    {t('editDocContent')}
+                  </label>
                   <Textarea
                     id="kb-content"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder={t('editDocContentPlaceholder')}
-                    rows={8}
+                    placeholder={t('contentPlaceholderShort')}
+                    rows={12}
                     disabled={saving}
+                    className="min-h-[120px] resize-y rounded-[8px] border-border bg-card px-3 py-2.5 text-sm leading-5 text-foreground [field-sizing:fixed] placeholder:text-muted-foreground dark:bg-card"
                   />
+                  <p className="mt-1.5 text-xs leading-[18px] text-muted-foreground">
+                    {t('contentHint')}
+                  </p>
                 </div>
-                <div className="flex justify-end gap-2">
-                  <Button variant="ghost" onClick={cancelEdit} disabled={saving}>
-                    {t('cancel')}
-                  </Button>
-                  <Button onClick={save} disabled={saving}>
-                    {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {t('saveDoc')}
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              canEdit && (
-                <div className="flex items-center justify-between">
-                  <Button variant="outline" size="sm" onClick={openNew}>
-                    <Plus className="mr-2 h-4 w-4" /> {t('addDoc')}
-                  </Button>
-                  {hasEmbeddingsKey && docs.length > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={reindex}
-                      disabled={reindexing}
-                      title={t('reindexTooltip')}
-                    >
-                      {reindexing ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="mr-2 h-4 w-4" />
-                      )}
-                      {t('reindex')}
-                    </Button>
-                  )}
-                </div>
-              )
+              </>
             )}
-          </>
-        )}
-      </CardContent>
-    </Card>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-border px-6 py-3.5">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={cancelEdit}
+              disabled={saving}
+              className={cn(settingsGhostButtonClass, 'font-normal')}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              type="button"
+              onClick={save}
+              disabled={saving || docLoading}
+              className={cn(settingsPrimaryButtonClass, 'gap-2 font-normal')}
+            >
+              {saving && <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />}
+              {t('saveDoc')}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent className="w-[min(420px,calc(100%-32px))] gap-0 rounded-[14px] border border-border bg-card p-6 text-foreground shadow-lg ring-0 data-[size=default]:max-w-none data-[size=default]:sm:max-w-none">
+          <AlertDialogTitle className="text-base leading-[22px] font-medium text-foreground">
+            {t('deleteTitle')}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="mt-1.5 mb-5 text-sm leading-5 text-muted-foreground">
+            {t('deleteDesc', { title: deleteTarget?.title ?? '' })}
+          </AlertDialogDescription>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setDeleteOpen(false)}
+              className={cn(settingsGhostButtonClass, 'font-normal')}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={confirmRemove}
+              className="h-9 rounded-[8px] border border-destructive/35 bg-transparent px-3 font-normal text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15"
+            >
+              {t('deleteDoc')}
+            </Button>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
