@@ -144,13 +144,17 @@ function DashboardPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4">
+    // Full-bleed sections on a border-coloured backing: the 1px gaps
+    // between them read as thin divider lines, with no rounded frames.
+    <div className="dashboard-flush flex flex-col gap-px">
+      <div className="bg-card px-4 py-4 sm:px-6">
       <OverviewHeader
         data={data}
         now={now}
         range={range}
         onRangeChange={handleRangeChange}
       />
+      </div>
 
       {data && needsSetup(data.setup) ? (
         <SetupChecklist setup={data.setup} onGateway={onGateway} />
@@ -159,12 +163,12 @@ function DashboardPageInner() {
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />
           <KpiRow data={data} currency={defaultCurrency} />
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-px xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <MessageVolumeCard data={data} />
             <ReplyQueueCard data={data} now={now} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px lg:grid-cols-2">
             <PipelineCard data={data} currency={defaultCurrency} />
             <TeamCard data={data} now={now} />
           </div>

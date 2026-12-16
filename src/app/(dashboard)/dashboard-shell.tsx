@@ -18,6 +18,8 @@ const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
 // Pages laid out as fixed panels that fill the screen: the page itself
 // never scrolls, only the panels inside it do.
 const FIT_SCREEN_PATHS = ["/inbox", "/contacts"];
+// Pages that lay out their own full-bleed sections, with no page padding.
+const FLUSH_PATHS = ["/dashboard"];
 function isFitScreen(pathname: string) {
   return FIT_SCREEN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
@@ -31,6 +33,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const fitScreen = isFitScreen(pathname);
+  const flush = FLUSH_PATHS.includes(pathname);
   const t = useTranslations("DashboardShell");
   // One realtime subscription per count, shared by the sidebar, the top
   // bar and the phone bottom bar (Supabase refuses two channels with the
@@ -116,8 +119,10 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
             fitScreen
               ? // Leaves room for the phone bottom bar, which floats over the page.
                 "flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0"
-              : // Extra bottom room on phones for the bottom bar that floats over the page.
-                "flex-1 overflow-y-auto bg-card px-4 pt-4 pb-24 sm:px-6 sm:pt-6 lg:pb-6"
+              : flush
+                ? "flex-1 overflow-y-auto bg-border pb-24 lg:pb-0"
+                : // Extra bottom room on phones for the bottom bar that floats over the page.
+                  "flex-1 overflow-y-auto bg-card px-4 pt-4 pb-24 sm:px-6 sm:pt-6 lg:pb-6"
           }
         >
           {/* Above every page: writes are being rejected and here's why.
