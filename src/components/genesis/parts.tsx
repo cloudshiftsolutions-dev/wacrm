@@ -6,15 +6,23 @@ import { cn } from '@/lib/utils';
 const DOT: Record<Tone, string> = {
   good: 'bg-status-good',
   warning: 'bg-status-warning',
-  critical: 'bg-status-critical',
-  info: 'bg-primary',
+  critical: 'bg-status-serious',
+  info: 'bg-info',
   neutral: 'bg-muted-foreground',
 };
 
-/** A label with a coloured dot: readable in both modes, not by colour alone. */
+const CHIP: Record<Tone, string> = {
+  good: 'bg-good-soft text-status-good',
+  warning: 'bg-warn-soft text-status-warning',
+  critical: 'bg-bad-soft text-status-serious',
+  info: 'bg-info-soft text-info',
+  neutral: 'bg-muted text-muted-foreground',
+};
+
+/** A soft-filled label with a coloured dot: readable in both modes, not by colour alone. */
 export function ToneBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <Badge variant="outline">
+    <Badge variant="secondary" className={cn('h-6 gap-1.5 px-2.5', CHIP[tone])}>
       <span aria-hidden className={cn('size-1.5 rounded-full', DOT[tone])} />
       {children}
     </Badge>
@@ -112,5 +120,5 @@ export function AmountRow({
 
 /** Table surface used by every Genesis list. */
 export function TableFrame({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-border bg-card">{children}</div>;
+  return <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">{children}</div>;
 }

@@ -135,7 +135,7 @@ export function Catalogue() {
       />
 
       {website && (
-        <div className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <div className="mb-4 rounded-2xl border border-border bg-card shadow-card px-4 py-3 text-sm">
           <p className="font-medium">Managed on {hostOf(website.website_admin_url)}</p>
           <p className="mt-0.5 text-muted-foreground">
             Change prices and stock there. Genesis reads them every {website.website_sync.every_minutes}{' '}

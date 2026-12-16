@@ -11,8 +11,8 @@ import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 
 const TONE_CLASS = {
-  good: 'bg-status-good/12 text-status-good',
-  bad: 'bg-status-critical/12 text-status-critical',
+  good: 'bg-good-soft text-status-good',
+  bad: 'bg-bad-soft text-status-serious',
   neutral: 'bg-muted text-muted-foreground',
 } as const
 
@@ -30,7 +30,7 @@ export function DeltaBadge({ change }: { change: Change }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums',
         TONE_CLASS[change.tone],
       )}
     >
@@ -59,8 +59,8 @@ export function KpiTile({
   footer: ReactNode
 }) {
   return (
-    <Card size="sm" className="gap-2 px-4">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+    <Card size="sm" className="gap-2.5 px-5 py-5">
+      <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
         <span className="truncate">{title}</span>
         <Tooltip>
           <TooltipTrigger
@@ -72,7 +72,7 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="text-[28px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>

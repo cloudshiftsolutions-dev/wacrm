@@ -148,7 +148,7 @@ function SignIn() {
 
   if (businesses.length > 0) {
     return (
-      <div className="mx-auto mt-8 w-full max-w-sm space-y-4">
+      <div className="mx-auto mt-8 w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card">
         <div>
           <h2 className="text-lg font-semibold text-foreground">Choose a business</h2>
           <p className="mt-1 text-sm text-muted-foreground">Your account works in more than one.</p>
@@ -175,8 +175,11 @@ function SignIn() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto mt-8 w-full max-w-sm space-y-4">
+    <form onSubmit={onSubmit} className="mx-auto mt-8 w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card">
       <div>
+        <span className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+          <Store className="size-5" aria-hidden />
+        </span>
         <h2 className="text-lg font-semibold text-foreground">Sign in to Genesis</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Use your Genesis staff account. It is separate from your CRM login.

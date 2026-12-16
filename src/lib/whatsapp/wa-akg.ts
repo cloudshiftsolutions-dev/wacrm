@@ -15,7 +15,9 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export const WA_AKG_PREFIX = 'wa-akg:'
+import { waAkgSessionId } from './wa-akg-id'
+
+export { WA_AKG_PREFIX, isWaAkgPhoneNumberId, waAkgSessionId, waAkgPhoneNumberId } from './wa-akg-id'
 
 /** Error the gateway transport throws; the shape matches what send callers read. */
 export class WaAkgError extends Error {
@@ -27,18 +29,6 @@ export class WaAkgError extends Error {
     this.httpStatus = httpStatus
     this.details = details
   }
-}
-
-export function isWaAkgPhoneNumberId(phoneNumberId: string | null | undefined): boolean {
-  return typeof phoneNumberId === 'string' && phoneNumberId.startsWith(WA_AKG_PREFIX)
-}
-
-export function waAkgSessionId(phoneNumberId: string): string {
-  return phoneNumberId.slice(WA_AKG_PREFIX.length).trim()
-}
-
-export function waAkgPhoneNumberId(sessionId: string): string {
-  return `${WA_AKG_PREFIX}${sessionId.trim()}`
 }
 
 export interface WaAkgSettings {

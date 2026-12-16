@@ -42,7 +42,15 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "groupMain": "Main menu",
+    "groupShop": "Shop",
+    "groupGrowth": "Growth",
+    "groupGeneral": "General",
+    "shopOverview": "Shop overview",
+    "orders": "Orders",
+    "catalogue": "Catalogue",
+    "more": "More"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -52,6 +60,10 @@
     "pipelines": "Pipelines",
     "broadcasts": "Broadcasts",
     "automations": "Automations",
+    "flows": "Flows",
+    "aiAgents": "AI Agents",
+    "orders": "Orders",
+    "catalogue": "Catalogue",
     "genesis": "Genesis",
     "settings": "Settings",
     "openMenu": "Open menu",
@@ -2007,7 +2019,13 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "gatewayTitle": "Connected through the WA-AKG gateway",
+      "gatewayDescription": "This account sends and receives WhatsApp messages through the WA-AKG gateway (a linked device), not the Meta Cloud API, so there is nothing to save here.",
+      "gatewaySession": "Gateway session",
+      "gatewayUseMeta": "Switch to Meta Cloud API",
+      "gatewayUseMetaHint": "Saving Meta credentials below replaces the gateway connection for this account.",
+      "gatewayBack": "Back to gateway"
     },
     "sections": {
       "overview": "Overview",
@@ -2096,9 +2114,13 @@
         "dark": "dark"
       },
       "themes": {
+        "forest": {
+          "name": "Fresh green",
+          "tagline": "The default — calm, clean and fresh."
+        },
         "violet": {
           "name": "Violet",
-          "tagline": "The default — confident, slightly playful."
+          "tagline": "A confident, slightly playful purple."
         },
         "emerald": {
           "name": "Emerald",

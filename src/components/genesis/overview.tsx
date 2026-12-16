@@ -1,6 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import {
+  Ban,
+  CircleCheckBig,
+  Clock,
+  IndianRupee,
+  PackageCheck,
+  PackageOpen,
+  ShoppingBag,
+  Truck,
+  type LucideIcon,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGenesisQuery } from '@/hooks/use-genesis';
 import { orderHref } from '@/lib/genesis/client';
@@ -10,11 +21,13 @@ import { ErrorNote, PageHeader, Skeleton, StatusBadge } from './parts';
 
 function Kpi({
   label,
+  icon: Icon,
   value,
   hint,
   status,
 }: {
   label: string;
+  icon: LucideIcon;
   value: string | number;
   hint?: string;
   /** Order statuses to open; "" opens every order. Omit for a plain tile. */
@@ -22,12 +35,19 @@ function Kpi({
 }) {
   const body = (
     <>
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold text-foreground tabular-nums">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+      <div className="flex items-center gap-2.5 text-sm font-medium text-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card-2 text-muted-foreground">
+          <Icon className="size-4" aria-hidden />
+        </span>
+        {label}
+      </div>
+      <div className="mt-4 text-[28px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
+        {value}
+      </div>
+      {hint && <div className="mt-2 text-xs text-muted-foreground">{hint}</div>}
     </>
   );
-  const surface = 'block h-full rounded-xl bg-card p-4 ring-1 ring-foreground/10';
+  const surface = 'block h-full rounded-2xl bg-card p-5 shadow-card ring-1 ring-border';
   return status === undefined ? (
     <div className={surface}>{body}</div>
   ) : (
@@ -59,19 +79,20 @@ export function Overview() {
     <>
       <PageHeader title="Overview" subtitle="Orders from every channel" />
       {error && <ErrorNote message={error} onRetry={reload} />}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Sales, all time" value={k.sales.display} hint="Paid and in fulfilment" />
-        <Kpi label="Orders today" value={k.orders_today} hint={`${k.total_orders} in total`} status="" />
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <Kpi label="Sales, all time" icon={IndianRupee} value={k.sales.display} hint="Paid and in fulfilment" />
+        <Kpi label="Orders today" icon={ShoppingBag} value={k.orders_today} hint={`${k.total_orders} in total`} status="" />
         <Kpi
           label="Awaiting payment"
+          icon={Clock}
           value={k.awaiting_payment}
           status="AWAITING_PAYMENT,PAYMENT_VERIFICATION_PENDING"
         />
-        <Kpi label="To process" value={k.to_process} status="PAID,ORDER_CONFIRMED,PROCESSING,PACKED" />
-        <Kpi label="Ready to dispatch" value={k.ready_to_dispatch} status="READY_TO_DISPATCH" />
-        <Kpi label="In shipping" value={k.in_shipping} status="DISPATCHED,IN_TRANSIT,OUT_FOR_DELIVERY" />
-        <Kpi label="Delivered" value={k.delivered} status="DELIVERED" />
-        <Kpi label="Cancelled" value={k.cancelled} hint={`${k.returns} returns`} status="CANCELLED" />
+        <Kpi label="To process" icon={PackageOpen} value={k.to_process} status="PAID,ORDER_CONFIRMED,PROCESSING,PACKED" />
+        <Kpi label="Ready to dispatch" icon={PackageCheck} value={k.ready_to_dispatch} status="READY_TO_DISPATCH" />
+        <Kpi label="In shipping" icon={Truck} value={k.in_shipping} status="DISPATCHED,IN_TRANSIT,OUT_FOR_DELIVERY" />
+        <Kpi label="Delivered" icon={CircleCheckBig} value={k.delivered} status="DELIVERED" />
+        <Kpi label="Cancelled" icon={Ban} value={k.cancelled} hint={`${k.returns} returns`} status="CANCELLED" />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-5">
@@ -89,7 +110,7 @@ export function Overview() {
                     {c.orders} · {c.sales.display}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 rounded-full bg-muted" aria-hidden>
+                <div className="mt-2 h-2.5 rounded-full bg-chart-2" aria-hidden>
                   <div
                     className="h-full rounded-full bg-primary"
                     style={{ width: `${(c.orders / most) * 100}%` }}
@@ -111,7 +132,7 @@ export function Overview() {
                 <li key={`${a.order_id}-${a.at}-${i}`}>
                   <Link
                     href={orderHref(a.order_id)}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 hover:bg-muted/60"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2.5 hover:bg-muted/60"
                   >
                     <span className="font-medium tabular-nums">{a.order_id}</span>
                     <StatusBadge status={a.to_status} />

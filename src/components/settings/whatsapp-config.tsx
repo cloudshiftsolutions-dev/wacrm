@@ -31,6 +31,7 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 import type { WhatsAppConfig as WhatsAppConfigType } from '@/types';
+import { isWaAkgPhoneNumberId, waAkgSessionId } from '@/lib/whatsapp/wa-akg-id';
 
 const MASKED_TOKEN = '••••••••••••••••';
 
@@ -113,6 +114,11 @@ export function WhatsAppConfig() {
   // the row instead — RLS (migration 017) restricts whatsapp_config
   // UPDATE to admins, hence the canEditSettings gate below; without it
   // a viewer's toggle would match zero rows and appear to work.
+  // Accounts on the WA-AKG gateway have no Meta credentials to edit; the
+  // Meta form is only shown once the admin chooses to switch back.
+  const [showMetaForm, setShowMetaForm] = useState(false);
+  const onGateway = isWaAkgPhoneNumberId(config?.phone_number_id);
+
   const [mirrorMedia, setMirrorMedia] = useState(true);
   const [savingMirror, setSavingMirror] = useState(false);
 
@@ -539,6 +545,48 @@ export function WhatsAppConfig() {
     </div>
   );
 
+  if (onGateway && !showMetaForm && config) {
+    return (
+      <section className="animate-in fade-in-50 duration-200">
+        <SettingsPanelHead title={t('title')} description={t('description')} />
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-foreground">
+              <CheckCircle2 className="size-5 text-primary" />
+              {t('gatewayTitle')}
+            </CardTitle>
+            <CardDescription className="text-muted-foreground">
+              {t('gatewayDescription')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1">
+              <Label className="text-muted-foreground">{t('gatewaySession')}</Label>
+              <p className="font-mono text-sm text-foreground">
+                {waAkgSessionId(config.phone_number_id)}
+              </p>
+            </div>
+            {canEditSettings && (
+              <div className="space-y-2 border-t border-border pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setPhoneNumberId('');
+                    setWabaId('');
+                    setShowMetaForm(true);
+                  }}
+                >
+                  {t('gatewayUseMeta')}
+                </Button>
+                <p className="text-xs text-muted-foreground">{t('gatewayUseMetaHint')}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+    );
+  }
+
   return (
     <section className="animate-in fade-in-50 duration-200">
       <SettingsPanelHead
@@ -548,6 +596,22 @@ export function WhatsAppConfig() {
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       {/* Main config form */}
       <div className="space-y-6">
+        {onGateway && (
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm text-muted-foreground">
+            <span>{t('gatewayUseMetaHint')}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (config) setPhoneNumberId(config.phone_number_id);
+                setWabaId(config?.waba_id ?? '');
+                setShowMetaForm(false);
+              }}
+            >
+              {t('gatewayBack')}
+            </Button>
+          </div>
+        )}
         {/* Corrupted-token reset banner */}
         {showResetBanner && (
           <Alert className="bg-amber-950/40 border-amber-600/40">
