@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MessageSquare } from 'lucide-react';
+import { BrandMark } from '@/components/brand-mark';
 
 import { AgentChat } from './agent-chat';
 import { BroadcastScreen, InboxScreen, PipelineScreen } from './product-screens';
@@ -45,9 +45,7 @@ const QUESTIONS = [
 function Brand() {
   return (
     <Link href="/" className="lp-brand" aria-label={`${BRAND} home`}>
-      <span className="lp-brand-mark" aria-hidden="true">
-        <MessageSquare size={16} />
-      </span>
+      <BrandMark size={32} />
       {BRAND}
     </Link>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -247,9 +248,7 @@ export function Sidebar({
           )}
         >
           <Link href="/dashboard" className={cn("flex min-w-0 items-center gap-2", hideOnRail)}>
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <MessageSquare className="h-4 w-4" />
-            </div>
+            <BrandMark size={28} className="shrink-0" />
             <span className="truncate text-[15px] font-semibold text-foreground">
               {t("title")}
             </span>
