@@ -291,7 +291,7 @@ export function Step2SelectAudience({
       </div>
 
       {audience.type === 'tags' && (
-        <div className="rounded-xl border border-border bg-card/50 p-4">
+        <div className="rounded-2xl border border-border bg-card shadow-card p-4">
           <p className="mb-3 text-sm font-medium text-foreground">{t('selectAudience.selectTags')}</p>
           {loadingTags ? (
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -327,7 +327,7 @@ export function Step2SelectAudience({
       )}
 
       {audience.type === 'custom_field' && (
-        <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+        <div className="space-y-3 rounded-2xl border border-border bg-card shadow-card p-4">
           <p className="text-sm font-medium text-foreground">{t('selectAudience.method.customField')}</p>
           {loadingFields ? (
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -377,7 +377,7 @@ export function Step2SelectAudience({
       )}
 
       {audience.type === 'csv' && (
-        <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+        <div className="space-y-3 rounded-2xl border border-border bg-card shadow-card p-4">
           <div>
             <p className="text-sm font-medium text-foreground">
               {t('selectAudience.uploadCsv')}
@@ -419,7 +419,7 @@ export function Step2SelectAudience({
         </div>
       )}
 
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Globe className="h-4 w-4 text-primary" />
           <p className="text-sm font-medium text-foreground">
@@ -439,7 +439,7 @@ export function Step2SelectAudience({
       </div>
 
       {/* Exclude list — applies regardless of audience type */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4">
         <div className="mb-3 flex items-center gap-2">
           <X className="h-4 w-4 text-red-400" />
           <p className="text-sm font-medium text-foreground">
@@ -475,7 +475,7 @@ export function Step2SelectAudience({
       </div>
 
       {/* Audience Summary */}
-      <div className="rounded-xl border border-border bg-card/50 p-4">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4">
         <p className="mb-2 text-sm font-medium text-foreground">{t('selectAudience.audienceSummary')}</p>
         {loadingCount ? (
           <div className="flex items-center gap-2">

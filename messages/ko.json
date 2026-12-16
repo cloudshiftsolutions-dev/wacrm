@@ -42,7 +42,15 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "groupMain": "메인 메뉴",
+    "groupShop": "상점",
+    "groupGrowth": "성장",
+    "groupGeneral": "일반",
+    "shopOverview": "상점 개요",
+    "orders": "주문",
+    "catalogue": "카탈로그",
+    "more": "더보기"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -52,6 +60,10 @@
     "pipelines": "파이프라인",
     "broadcasts": "브로드캐스트",
     "automations": "자동화",
+    "flows": "플로우",
+    "aiAgents": "AI 에이전트",
+    "orders": "주문",
+    "catalogue": "카탈로그",
     "genesis": "Genesis",
     "settings": "설정",
     "openMenu": "메뉴 열기",
@@ -2096,9 +2108,13 @@
         "dark": "다크"
       },
       "themes": {
+        "forest": {
+          "name": "산뜻한 그린",
+          "tagline": "기본 테마 — 차분하고 깔끔하며 산뜻해요."
+        },
         "violet": {
           "name": "바이올렛",
-          "tagline": "자신감에 경쾌함을 더한 기본 테마입니다."
+          "tagline": "자신감 있고 살짝 장난기 있는 보라색."
         },
         "emerald": {
           "name": "에메랄드",

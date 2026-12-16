@@ -53,7 +53,7 @@ export function Channels() {
       {!data && !error && <Skeleton className="h-40" />}
       <ul className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {data?.channels.map((c) => (
-          <li key={c.code} className="flex flex-col rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10">
+          <li key={c.code} className="flex flex-col rounded-2xl bg-card p-5 text-sm shadow-card ring-1 ring-border">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold">{channelLabel(c.code)}</h3>
               <ChannelState channel={c} />

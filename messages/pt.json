@@ -42,7 +42,15 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "groupMain": "Menu principal",
+    "groupShop": "Loja",
+    "groupGrowth": "Crescimento",
+    "groupGeneral": "Geral",
+    "shopOverview": "Visão geral da loja",
+    "orders": "Pedidos",
+    "catalogue": "Catálogo",
+    "more": "Mais"
   },
   "Header": {
     "dashboard": "Painel",
@@ -52,6 +60,10 @@
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
     "automations": "Automações",
+    "flows": "Fluxos",
+    "aiAgents": "Agentes de IA",
+    "orders": "Pedidos",
+    "catalogue": "Catálogo",
     "genesis": "Genesis",
     "settings": "Configurações",
     "openMenu": "Abrir menu",
@@ -2096,9 +2108,13 @@
         "dark": "escuro"
       },
       "themes": {
+        "forest": {
+          "name": "Verde fresco",
+          "tagline": "O padrão — calmo, limpo e fresco."
+        },
         "violet": {
           "name": "Violeta",
-          "tagline": "O padrão — transmite confiança com um toque descontraído."
+          "tagline": "Um roxo confiante com um toque descontraído."
         },
         "emerald": {
           "name": "Esmeralda",

@@ -87,7 +87,7 @@ export function Chats() {
       {error && <ErrorNote message={error} onRetry={reload} />}
       {loading && chats.length === 0 && <Skeleton className="h-28" />}
       {!loading && !error && chats.length === 0 && (
-        <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
           {tab === 'open'
             ? 'No one is waiting. The agent is handling every chat.'
             : 'No chats have been handled yet.'}
@@ -97,7 +97,7 @@ export function Chats() {
         {chats.map((c) => (
           <li
             key={c.id}
-            className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10"
+            className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-card p-5 text-sm shadow-card ring-1 ring-border"
           >
             <div className="min-w-0 flex-1 basis-72">
               <div className="flex flex-wrap items-center gap-2">
