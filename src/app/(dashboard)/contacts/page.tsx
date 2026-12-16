@@ -430,17 +430,17 @@ export default function ContactsPage() {
   return (
     // Fills the shell's fit-screen <main>: the card stays put and only the
     // table scrolls inside it.
-    <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4 lg:p-6">
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card">
       {/* Title bar */}
-      <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h1 className="text-xl font-medium text-foreground">{t('title')}</h1>
+          <p className="hidden truncate text-sm text-muted-foreground sm:block">
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {canEditSettings && (
             <Button
               variant="outline"
@@ -449,7 +449,7 @@ export default function ContactsPage() {
               className="border-border text-foreground hover:bg-muted"
             >
               <SlidersHorizontal className="size-4" />
-              {t('customFieldsBtn')}
+              <span className="sr-only sm:not-sr-only">{t('customFieldsBtn')}</span>
             </Button>
           )}
           <GatedButton
@@ -460,7 +460,7 @@ export default function ContactsPage() {
             onClick={() => setImportOpen(true)}
             className="border-border text-foreground hover:bg-muted"
           >
-            {t('importBtn')}
+            <span className="sr-only sm:not-sr-only">{t('importBtn')}</span>
             <Upload className="size-4" />
           </GatedButton>
           <GatedButton
@@ -471,7 +471,7 @@ export default function ContactsPage() {
             className="bg-foreground text-background hover:bg-foreground/90"
           >
             <Plus className="size-4" />
-            {t('addContactBtn')}
+            <span className="sr-only sm:not-sr-only">{t('addContactBtn')}</span>
           </GatedButton>
         </div>
       </div>
@@ -682,7 +682,7 @@ export default function ContactsPage() {
               </TableHead>
               <TableHead className="font-medium text-muted-foreground">{t('tableColumns.name')}</TableHead>
               <TableHead className="hidden font-medium text-muted-foreground md:table-cell">{t('tableColumns.email')}</TableHead>
-              <TableHead className="font-medium text-muted-foreground">{t('tableColumns.phone')}</TableHead>
+              <TableHead className="hidden font-medium text-muted-foreground sm:table-cell">{t('tableColumns.phone')}</TableHead>
               <TableHead className="hidden font-medium text-muted-foreground lg:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="hidden font-medium text-muted-foreground md:table-cell">{t('tableColumns.tags')}</TableHead>
               <TableHead className="hidden font-medium text-muted-foreground xl:table-cell">{t('tableColumns.createdAt')}</TableHead>
@@ -742,17 +742,24 @@ export default function ContactsPage() {
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       <InitialAvatar label={contact.name || contact.phone} />
-                      {contact.name ? (
-                        <span className="truncate font-medium text-foreground">{contact.name}</span>
-                      ) : (
-                        <span className="italic text-muted-foreground">{t('unnamed')}</span>
-                      )}
+                      <div className="min-w-0">
+                        {contact.name ? (
+                          <span className="block truncate font-medium text-foreground">{contact.name}</span>
+                        ) : (
+                          <span className="block text-muted-foreground">{t('unnamed')}</span>
+                        )}
+                        {contact.phone ? (
+                          <span className="block truncate text-xs text-muted-foreground tabular-nums sm:hidden">
+                            {contact.phone}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell className="hidden text-sm text-foreground md:table-cell">
                     {contact.email || <span className="text-muted-foreground">--</span>}
                   </TableCell>
-                  <TableCell className="text-sm tabular-nums text-foreground">
+                  <TableCell className="hidden text-sm tabular-nums text-foreground sm:table-cell">
                     {contact.phone || <span className="text-muted-foreground">--</span>}
                   </TableCell>
                   <TableCell className="hidden text-sm text-foreground lg:table-cell">

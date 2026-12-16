@@ -14,7 +14,7 @@ const DOT_CLASS = {
   UNKNOWN: 'bg-muted-foreground/60',
 } as const
 
-export function WhatsAppHealthChip() {
+export function WhatsAppHealthChip({ className }: { className?: string }) {
   const t = useTranslations('Dashboard.overview.health')
   const format = useFormatter()
   const [health, setHealth] = useState<PhoneHealth | null>(null)
@@ -55,7 +55,10 @@ export function WhatsAppHealthChip() {
     <Link
       href="/settings?tab=whatsapp"
       title={t('title')}
-      className="inline-flex h-8 max-w-full items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className={cn(
+        'inline-flex h-8 max-w-full items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        className,
+      )}
     >
       <span className={cn('size-2 shrink-0 rounded-full', dot)} aria-hidden />
       <span className="truncate">{label}</span>
