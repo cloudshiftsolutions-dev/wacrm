@@ -2167,7 +2167,16 @@
       "signOutEverywhere": "모든 곳에서 로그아웃",
       "signOutFailed": "로그아웃 실패: {message}",
       "avatarAlt": "아바타",
-      "fullNamePlaceholder": "김민지"
+      "fullNamePlaceholder": "김민지",
+      "thisDevice": "이 기기",
+      "deviceLabel": "{os}의 {browser}",
+      "thisDeviceDesc": "이 기기에서 로그인되어 있습니다. 메뉴에서 로그아웃하면 이 기기만 로그아웃됩니다.",
+      "otherDevicesTitle": "다른 기기",
+      "otherDevicesDesc": "이 계정에 로그인된 휴대폰, 태블릿, 다른 컴퓨터입니다. 이 기기는 로그인 상태로 유지됩니다.",
+      "signOutOthers": "다른 기기에서 로그아웃",
+      "signOutOthersConfirmTitle": "다른 기기에서 로그아웃할까요?",
+      "signOutOthersConfirmDesc": "다른 모든 휴대폰, 태블릿, 컴퓨터는 다시 로그인해야 합니다. 이 기기는 로그인 상태로 유지됩니다.",
+      "signedOutOthers": "다른 기기에서 로그아웃했습니다."
     },
     "appearance": {
       "title": "화면 설정",

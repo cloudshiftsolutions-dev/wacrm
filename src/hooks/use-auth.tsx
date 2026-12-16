@@ -382,7 +382,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const supabase = createClient();
-    await supabase.auth.signOut();
+    // 'local' ends only this device's session. Supabase's default is
+    // 'global', which signed the user out on every phone and laptop.
+    await supabase.auth.signOut({ scope: 'local' });
     setUser(null);
     setProfile(null);
     setAccount(null);

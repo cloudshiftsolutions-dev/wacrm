@@ -2167,7 +2167,16 @@
       "signOutEverywhere": "Cerrar sesión en todas partes",
       "signOutFailed": "Error al cerrar sesión: {message}",
       "avatarAlt": "Avatar",
-      "fullNamePlaceholder": "María García"
+      "fullNamePlaceholder": "María García",
+      "thisDevice": "Este dispositivo",
+      "deviceLabel": "{browser} en {os}",
+      "thisDeviceDesc": "Has iniciado sesión aquí. Cerrar sesión desde el menú solo cierra este dispositivo.",
+      "otherDevicesTitle": "Otros dispositivos",
+      "otherDevicesDesc": "Teléfonos, tabletas y otros ordenadores con sesión en esta cuenta. Este dispositivo sigue con la sesión iniciada.",
+      "signOutOthers": "Cerrar sesión en otros dispositivos",
+      "signOutOthersConfirmTitle": "¿Cerrar sesión en otros dispositivos?",
+      "signOutOthersConfirmDesc": "Todos los demás teléfonos, tabletas y ordenadores tendrán que iniciar sesión de nuevo. Tú sigues con la sesión iniciada aquí.",
+      "signedOutOthers": "Se cerró la sesión en los otros dispositivos."
     },
     "appearance": {
       "title": "Apariencia",
