@@ -1,3 +1,4 @@
+import { accountUsesWaAkg, GATEWAY_TEMPLATE_ID_PREFIX } from '@/lib/whatsapp/gateway-account'
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
@@ -166,11 +167,17 @@ export async function POST(request: Request) {
     const existingDraftId = existing?.id ?? null
 
     const dryRun = isTemplatesDryRun()
+    // On the WA-AKG gateway a template lives only in the CRM: nothing goes
+    // to Meta, and it can be used straight away.
+    const onGateway = await accountUsesWaAkg(supabase, accountId)
 
     let metaTemplateId: string
     let metaStatus: string
 
-    if (dryRun) {
+    if (onGateway) {
+      metaTemplateId = `${GATEWAY_TEMPLATE_ID_PREFIX}${crypto.randomUUID()}`
+      metaStatus = 'APPROVED'
+    } else if (dryRun) {
       metaTemplateId = `dry-run-${crypto.randomUUID()}`
       metaStatus = 'PENDING'
     } else {
