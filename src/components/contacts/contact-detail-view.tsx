@@ -43,6 +43,7 @@ import {
   LayoutTemplate,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { DocumentsPanel } from '@/components/documents/documents-panel';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
@@ -603,6 +604,12 @@ export function ContactDetailView({
                 >
                   {t('tabs.deals')}
                 </TabsTrigger>
+                <TabsTrigger
+                  value="documents"
+                  className="flex-none px-2 pb-3 pt-1 text-sm text-muted-foreground data-active:text-foreground"
+                >
+                  {t('tabs.documents')}
+                </TabsTrigger>
               </TabsList>
               </div>
 
@@ -865,6 +872,17 @@ export function ContactDetailView({
                     ))}
                   </div>
                 )}
+              </TabsContent>
+
+              {/* Documents Tab */}
+              <TabsContent value="documents" className="flex-1 overflow-y-auto px-5 py-4">
+                <DocumentsPanel
+                  target={{
+                    type: 'contact',
+                    id: contact.id,
+                    label: contact.name || contact.phone,
+                  }}
+                />
               </TabsContent>
             </Tabs>
           </div>

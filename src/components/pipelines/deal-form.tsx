@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -512,6 +513,16 @@ export function DealForm({
                     {t("reopenDeal")}
                   </Button>
                 )}
+              </div>
+            )}
+
+            {deal && (
+              <div>
+                <p className="mb-2 text-sm font-medium text-popover-foreground">
+                  {t("documents")}
+                </p>
+                <DocumentsPanel target={{ type: "deal", id: deal.id, label: deal.title }} />
+                <p className="mt-2 text-xs text-muted-foreground">{t("documentsHint")}</p>
               </div>
             )}
 

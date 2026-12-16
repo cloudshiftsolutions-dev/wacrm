@@ -25,6 +25,7 @@ const pageTitles: Record<string, string> = {
   "/notifications": "notifications",
   "/contacts": "contacts",
   "/pipelines": "pipelines",
+  "/documents": "documents",
   "/broadcasts": "broadcasts",
   "/automations": "automations",
   "/flows": "flows",
@@ -62,7 +63,7 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
   // Pages drawn on the card surface get a matching top bar in light mode.
   const whiteTop =
     isSettings ||
-    ["/pipelines", "/agents", "/automations", "/flows", "/broadcasts"].some((p) => pathname.startsWith(p));
+    ["/pipelines", "/documents", "/agents", "/automations", "/flows", "/broadcasts"].some((p) => pathname.startsWith(p));
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
