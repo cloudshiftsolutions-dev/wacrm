@@ -167,7 +167,7 @@ export function NewOrder() {
     <>
       <Link
         href="/genesis/orders"
-        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" /> Orders
       </Link>
@@ -283,7 +283,7 @@ export function NewOrder() {
                         type="button"
                         key={m.sku}
                         onClick={() => add(m.sku)}
-                        className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                        className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                       >
                         <span>
                           <span className="font-medium">{m.product}</span>{' '}

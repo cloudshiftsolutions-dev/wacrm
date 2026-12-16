@@ -117,7 +117,9 @@ html[data-mode="dark"] {
   --secondary-foreground: #f4f4f4;
   --muted: #232325;
   --muted-foreground: #8e8e93;
-  --accent: #2a2a2d;
+  /* Menu / select highlight: a wash of the chosen accent over the
+   * popover surface, so it follows the accent picker. */
+  --accent: color-mix(in oklch, var(--primary) 18%, var(--popover));
   --accent-foreground: #f4f4f4;
   --destructive: #f0705f;
   --border: #262628;
@@ -163,7 +165,7 @@ html[data-mode="light"] {
   --secondary-foreground: #111111;
   --muted: #f2f2f2;
   --muted-foreground: #6b6b6b;
-  --accent: #ececec;
+  --accent: color-mix(in oklch, var(--primary) 10%, var(--popover));
   --accent-foreground: #111111;
   --destructive: #d43c2f;
   --border: #e6e6e6;
@@ -373,6 +375,13 @@ html[data-theme="rose"] {
   }
   html {
     @apply font-sans;
+    /* Native controls (date pickers, range, file inputs) and the text
+     * caret follow the chosen accent too. */
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+  ::selection {
+    background-color: var(--primary-soft-2);
   }
 }
 /* Dashboard: square, frameless sections that fill the width. Their own

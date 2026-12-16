@@ -82,7 +82,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                         {format.number(m.open)}
                         <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-muted sm:inline-block">
                           <span
-                            className="block h-full rounded-full bg-foreground/35"
+                            className="block h-full rounded-full bg-primary"
                             style={{ width: `${(m.open / maxOpen) * 100}%` }}
                           />
                         </span>

@@ -162,7 +162,7 @@ export function QuickRepliesManager() {
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-primary" />
         </div>
       ) : items.length === 0 ? (
         <p className="mt-6 rounded-[12px] border border-dashed border-border px-6 py-12 text-center text-[13px] text-muted-foreground">

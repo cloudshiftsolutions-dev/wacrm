@@ -58,7 +58,7 @@ export function Channels() {
               <h3 className="font-semibold">{channelLabel(c.code)}</h3>
               <ChannelState channel={c} />
             </div>
-            <Link href={`/genesis/orders?channel=${c.code}`} className="mt-3 w-fit hover:underline">
+            <Link href={`/genesis/orders?channel=${c.code}`} className="mt-3 w-fit transition-colors hover:text-primary hover:underline">
               <span className="text-2xl font-semibold tabular-nums">{c.orders}</span>{' '}
               <span className="text-muted-foreground">{c.orders === 1 ? 'order' : 'orders'}</span>
             </Link>

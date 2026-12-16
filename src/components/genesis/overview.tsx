@@ -53,7 +53,7 @@ function Kpi({
   ) : (
     <Link
       href={`/genesis/orders${status ? `?status=${status}` : ''}`}
-      className={`${surface} transition-colors outline-none hover:bg-card-2 focus-visible:ring-2 focus-visible:ring-ring`}
+      className={`${surface} transition-colors outline-none hover:bg-card-2 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring`}
     >
       {body}
     </Link>
@@ -134,7 +134,7 @@ export function Overview() {
                     href={orderHref(a.order_id)}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-2 py-2.5 hover:bg-muted/60"
                   >
-                    <span className="font-medium tabular-nums">{a.order_id}</span>
+                    <span className="font-medium text-primary tabular-nums">{a.order_id}</span>
                     <StatusBadge status={a.to_status} />
                     <span className="text-xs text-muted-foreground">
                       {SOURCE_LABELS[a.source] ?? a.source}
