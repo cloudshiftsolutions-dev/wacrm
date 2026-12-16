@@ -988,10 +988,10 @@
   "Broadcasts": {
     "page": {
       "title": "Broadcasts",
-      "subtitle": "Send bulk messages to your contacts using approved templates.",
-      "newBroadcast": "New Broadcast",
+      "subtitle": "Send one approved template to many contacts at once, and see who got it",
+      "newBroadcast": "New broadcast",
       "noBroadcastsYet": "No broadcasts yet",
-      "createFirst": "Create your first broadcast to reach your contacts at scale.",
+      "createFirst": "Create your first broadcast to reach your contacts at scale",
       "table": {
         "name": "Name",
         "template": "Template",
@@ -999,11 +999,25 @@
         "delivery": "Delivery",
         "read": "Read",
         "status": "Status",
-        "date": "Date"
+        "date": "Date",
+        "delivered": "Delivered"
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
-      "retry": "Retry"
+      "retry": "Retry",
+      "tabs": {
+        "all": "All",
+        "sent": "Sent",
+        "sending": "Sending",
+        "draft": "Draft",
+        "failed": "Failed"
+      },
+      "recipientsCount": "{count, plural, one {# recipient} other {# recipients}}",
+      "notSentYet": "Not sent yet",
+      "viewResults": "View results",
+      "openMenu": "Open menu",
+      "emptyFilterTitle": "No broadcasts here",
+      "emptyFilterHint": "Pick another tab, or create a new broadcast"
     },
     "status": {
       "draft": "Draft",
@@ -1018,7 +1032,7 @@
       "unknown": "Unknown"
     },
     "detail": {
-      "backToBroadcasts": "Back to Broadcasts",
+      "backToBroadcasts": "Back to broadcasts",
       "notFound": "Broadcast not found",
       "template": "Template: {name}",
       "createdAt": "Created {date}",
@@ -1034,8 +1048,8 @@
       "recipientsHeaderAll": "Recipients ({total})",
       "allStatuses": "All statuses",
       "exportCsv": "Export CSV",
-      "noRecipients": "No recipients found.",
-      "noRecipientsFilter": "No recipients match this filter.",
+      "noRecipients": "No recipients found",
+      "noRecipientsFilter": "No recipients match this filter",
       "table": {
         "contact": "Contact",
         "phone": "Phone",
@@ -1046,7 +1060,7 @@
         "error": "Error"
       },
       "stats": {
-        "totalRecipients": "Total Recipients",
+        "totalRecipients": "Total recipients",
         "sent": "Sent",
         "delivered": "Delivered",
         "read": "Read",
@@ -1065,16 +1079,23 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "templateLabel": "Template",
+      "createdLower": "created {date}",
+      "ofTotal": "{percent}% of total",
+      "funnelHint": "Each bar is a share of all {total} recipients",
+      "deleteDescription": "Its recipient results will be removed. This cannot be undone.",
+      "pickAnotherStatus": "Pick another status",
+      "filterLabel": "Filter by status"
     },
     "new": {
-      "title": "New Broadcast",
+      "title": "New broadcast",
       "subtitle": "Create and send a broadcast message to your contacts.",
       "steps": {
         "template": "Template",
         "audience": "Audience",
         "personalize": "Personalize",
-        "send": "Send"
+        "send": "Review and send"
       },
       "toastGiveName": "Give the broadcast a name before saving a draft.",
       "toastNotSignedIn": "Not signed in.",
@@ -1083,49 +1104,78 @@
       "toastDraftSaved": "Draft saved",
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
-      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes."
+      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
+      "backToList": "Back to broadcasts",
+      "stepsLabel": "Steps",
+      "stepChip": "Step {current} of {total} · {name}",
+      "nextHint": "Next: {name}",
+      "saveDraft": "Save draft",
+      "railRecipients": "{count, plural, =1 {# recipient} other {# recipients}}",
+      "railPlaceholders": "{count, plural, =1 {# placeholder} other {# placeholders}}",
+      "railNoTemplate": "Not chosen",
+      "railNotNamed": "Not named",
+      "side": {
+        "preview": "Preview",
+        "sampleHint": "Shown with sample data",
+        "previewFor": "Shown with details from {name}",
+        "summary": "Summary",
+        "template": "Template",
+        "language": "Language",
+        "audience": "Audience",
+        "reach": "Estimated reach",
+        "placeholders": "Placeholders",
+        "filled": "{filled} of {total} filled",
+        "none": "None"
+      }
     },
     "wizard": {
       "next": "Next",
       "back": "Back",
       "cancel": "Cancel",
       "chooseTemplate": {
-        "title": "Choose a Template",
-        "subtitle": "Select an approved message template for your broadcast.",
-        "noTemplates": "No templates available.",
-        "createFirst": "Create a template in Settings first.",
-        "errorLoad": "Failed to load templates"
+        "title": "Choose a template",
+        "subtitle": "Only templates approved by WhatsApp can be broadcast",
+        "noTemplates": "No templates available",
+        "createFirst": "Create a template in Settings first",
+        "errorLoad": "Failed to load templates",
+        "missingHint": "Missing one? Create it in Settings, then wait for approval",
+        "headerChip": {
+          "image": "Image header",
+          "video": "Video header",
+          "document": "Document header"
+        },
+        "buttonCount": "{count, plural, =1 {# button} other {# buttons}}"
       },
       "selectAudience": {
-        "title": "Select Audience",
-        "subtitle": "Choose who will receive this broadcast.",
+        "title": "Select audience",
+        "subtitle": "Choose who receives this broadcast",
         "method": {
-          "all": "All Contacts",
-          "tags": "Filter by Tags",
-          "customField": "Custom Field",
+          "all": "All contacts",
+          "tags": "Filter by tags",
+          "customField": "Custom field",
           "csv": "Upload CSV"
         },
-        "allDesc": "Send to all {count} contacts in your database.",
-        "allDescLoading": "Send to all contacts in your database.",
-        "tagDesc": "Send to contacts matching specific tags.",
-        "customFieldDesc": "Send to contacts matching a custom field rule.",
-        "csvDesc": "Upload a CSV with phone numbers (and optional names).",
+        "allDesc": "Send to all {count} contacts in your database",
+        "allDescLoading": "Send to all contacts in your database",
+        "tagDesc": "Send to contacts matching specific tags",
+        "customFieldDesc": "Send to contacts matching a custom field rule",
+        "csvDesc": "Upload a CSV with phone numbers (and optional names)",
         "selectTags": "Select Tags",
-        "searchTags": "Search tags...",
-        "noTagsFound": "No tags found.",
+        "searchTags": "Search tags",
+        "noTagsFound": "No tags found",
         "excludeTags": "Exclude Tags (Optional)",
         "countryTitle": "Phone country",
         "countryDesc": "Only include contacts whose phone number starts with this calling code. +1 covers the US, Canada and other North American numbers. Contacts without a phone number are left out.",
-        "searchExcludeTags": "Search tags to exclude...",
+        "searchExcludeTags": "Search tags to exclude",
         "field": "Field",
-        "selectField": "Select a field...",
+        "selectField": "Select a field",
         "operator": "Operator",
         "operatorIs": "Is",
         "operatorIsNot": "Is not",
         "operatorContains": "Contains",
         "value": "Value",
         "valuePlaceholder": "Value to match",
-        "uploadCsv": "Upload CSV File",
+        "uploadCsv": "Upload a CSV file",
         "csvFormatDesc": "Must contain a 'phone' column (E.164 format). 'name' column is optional.",
         "csvContactsFound": "{count} valid contact(s) found in CSV.",
         "csvInvalidPhones": "{count} row(s) skipped: phone numbers must start with + and a country code (e.g. +14155550123).",
@@ -1140,33 +1190,42 @@
         "recipientList": "Recipients",
         "noName": "No name",
         "andMore": "and {count} more",
-        "tooManyToList": "Too many people to list here. Check the audience with the filters above."
+        "tooManyToList": "Too many people to list here. Check the audience with the filters above.",
+        "includeTags": "Include tags",
+        "includeTagsDesc": "A contact needs at least one of these",
+        "excludeTagsLabel": "Exclude tags",
+        "excludeTagsDesc": "Contacts with any of these are left out",
+        "optional": "optional",
+        "customFieldRule": "Custom field rule",
+        "customFieldRuleDesc": "Sends to contacts where this is true",
+        "csvDrop": "Drop a file here or choose one",
+        "noTagsMatch": "No tags match your search"
       },
       "personalize": {
-        "title": "Personalize Variables",
-        "subtitle": "Map your template variables to contact fields or provide static values.",
-        "headerImage": "Header Image",
-        "headerImageDesc": "This template requires a header image.",
+        "title": "Personalize",
+        "subtitle": "Fill each placeholder from a contact field, or type one value for everyone",
+        "headerImage": "Header image",
+        "headerImageDesc": "This template requires a header image",
         "imageUrl": "Image URL",
         "imageUrlPlaceholder": "https://example.com/image.jpg",
         "variables": "Variables",
         "varDesc": "Set values for {{name}}",
         "type": "Type",
-        "typeStatic": "Static Value",
-        "typeContact": "Contact Field",
-        "typeCustom": "Custom Field",
+        "typeStatic": "Same value for all",
+        "typeContact": "Contact field",
+        "typeCustom": "Custom field",
         "staticValue": "Static Value",
         "contactField": "Contact Field",
-        "selectContactField": "Select field...",
+        "selectContactField": "Select a field",
         "customField": "Custom Field",
-        "selectCustomField": "Select custom field...",
+        "selectCustomField": "Select a custom field",
         "preview": "Preview",
         "previewSample": "Showing preview with sample data.",
-        "noPreview": "Preview not available.",
+        "noPreview": "Preview not available",
         "headerPreviewAlt": "Header preview",
         "mediaUrlRequired": "A media URL is required to send this template.",
         "mediaUrlInvalid": "Enter a valid http(s) URL.",
-        "enterValue": "Enter value...",
+        "enterValue": "Enter a value",
         "loadingFields": "Loading…",
         "noCustomFields": "No custom fields",
         "unmappedWarning": "Fill in every placeholder before you continue. Still missing: <mono>{keys}</mono>. Anything left empty is sent as a blank.",
@@ -1177,13 +1236,16 @@
           "company": "Company"
         },
         "sampleName": "John Doe",
-        "sampleCompany": "Acme Corp"
+        "sampleCompany": "Acme Corp",
+        "placeholders": "Placeholders",
+        "placeholdersCount": "{count} in this template",
+        "nothingToFill": "This template has nothing to personalize"
       },
       "scheduleSend": {
-        "title": "Review & Send",
-        "subtitle": "Give your broadcast a name and confirm sending.",
-        "broadcastName": "Broadcast Name",
-        "broadcastNamePlaceholder": "e.g., Summer Promo",
+        "title": "Review and send",
+        "subtitle": "Name the broadcast and check the details",
+        "broadcastName": "Broadcast name",
+        "broadcastNamePlaceholder": "Summer promo",
         "summary": "Summary",
         "template": "Template:",
         "audience": "Audience:",
@@ -1194,15 +1256,18 @@
         "variables": "Variables:",
         "variablesMapped": "{count} mapped",
         "saveDraft": "Save as Draft",
-        "sendNow": "Send Broadcast",
-        "sending": "Sending...",
-        "preparing": "Preparing...",
+        "sendNow": "Send broadcast",
+        "sending": "Sending",
+        "preparing": "Preparing",
         "progressDesc": "Processing {current} of {total} recipients...",
         "toastFailedPreview": "Failed to load preview data",
-        "estimatedReach": "Estimated Reach",
+        "estimatedReach": "Estimated reach",
         "language": "Language",
-        "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmTitle": "Send this broadcast?",
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "nameHint": "Only your team sees this",
+        "reachDesc": "Contacts who will get this message",
+        "keepTabOpen": "Keep this tab open until it finishes. If it closes early, open the broadcast and select Resume sending"
       }
     },
     "sending": {
@@ -1223,12 +1288,12 @@
   "Automations": {
     "list": {
       "title": "Automations",
-      "subtitle": "Build workflows that react to WhatsApp® events automatically.",
-      "create": "Create Automation",
+      "subtitle": "Rules that run on their own when something happens on WhatsApp®",
+      "create": "New automation",
       "retry": "Retry",
       "templatesTitle": "Quick-start templates",
       "emptyTitle": "No automations yet",
-      "emptyDesc": "Pick a template above or create one from scratch.",
+      "emptyDesc": "Pick a template above or create one from scratch",
       "runs": "{count} run",
       "runsPlural": "{count} runs",
       "lastRun": "last {time}",
@@ -1236,10 +1301,10 @@
       "deactivate": "Deactivate",
       "edit": "Edit",
       "duplicate": "Duplicate",
-      "viewLogs": "View Logs",
+      "viewLogs": "View logs",
       "delete": "Delete",
       "cancel": "Cancel",
-      "deleteTitle": "Delete automation",
+      "deleteTitle": "Delete automation?",
       "deleteDesc": "This permanently removes {name} and its execution history. This cannot be undone.",
       "activeIndicator": "active",
       "openMenu": "Open menu",
@@ -1252,12 +1317,27 @@
         "duplicateError": "Failed to duplicate",
         "deleteError": "Failed to delete"
       },
-      "loadFailed": "Failed to load automations"
+      "loadFailed": "Failed to load automations",
+      "filteredEmptyTitle": "No automations here",
+      "activeAria": "Active",
+      "templateMeta": "{trigger} · {count, plural, one {# step} other {# steps}}",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "paused": "Paused"
+      },
+      "cols": {
+        "automation": "Automation",
+        "trigger": "Trigger",
+        "runs": "Runs",
+        "lastRun": "Last run",
+        "on": "On"
+      }
     },
     "edit": {
       "loading": "Loading...",
       "loadError": "Failed to load ({status})",
-      "back": "Back to Automations"
+      "back": "Back to automations"
     },
     "logs": {
       "title": "Execution logs",
@@ -1269,12 +1349,18 @@
       "stepPlural": "{count} steps",
       "noSteps": "No steps recorded.",
       "status": {
-        "success": "success",
-        "partial": "partial",
-        "failed": "failed"
+        "success": "Success",
+        "partial": "Partial",
+        "failed": "Failed"
       },
       "back": "Back",
-      "backAria": "Back"
+      "backAria": "Back",
+      "subtitle": "{name} · every time this automation ran, newest first",
+      "filterAll": "All",
+      "filterFailed": "Failed",
+      "filterAria": "Filter runs",
+      "filteredEmptyTitle": "No failed runs",
+      "filteredEmptyDesc": "Every run in this list finished without a failure"
     },
     "relative": {
       "never": "never",
@@ -1285,51 +1371,51 @@
     },
     "builder": {
       "steps": {
-        "send_message": "Send Message",
-        "send_buttons": "Send Buttons",
-        "send_list": "Send List",
-        "send_template": "Send Template",
-        "add_tag": "Add Tag",
-        "remove_tag": "Remove Tag",
-        "assign_conversation": "Assign Conversation",
-        "update_contact_field": "Update Contact Field",
-        "create_deal": "Create Deal",
+        "send_message": "Send message",
+        "send_buttons": "Send buttons",
+        "send_list": "Send list",
+        "send_template": "Send template",
+        "add_tag": "Add tag",
+        "remove_tag": "Remove tag",
+        "assign_conversation": "Assign conversation",
+        "update_contact_field": "Update contact field",
+        "create_deal": "Create deal",
         "wait": "Wait",
-        "condition": "Condition (If/Else)",
-        "send_webhook": "Send Webhook",
-        "close_conversation": "Close Conversation"
+        "condition": "If / else",
+        "send_webhook": "Send webhook",
+        "close_conversation": "Close conversation"
       },
       "triggers": {
         "new_message_received": {
-          "label": "New Message Received",
+          "label": "New message received",
           "hint": "Any incoming message"
         },
         "first_inbound_message": {
-          "label": "First Message from Contact",
+          "label": "First message from contact",
           "hint": "First time this contact ever messages you (works for manually-added contacts too)"
         },
         "keyword_match": {
-          "label": "Keyword Match",
+          "label": "Keyword match",
           "hint": "Message contains specific keyword(s)"
         },
         "interactive_reply": {
-          "label": "Button / List Reply",
+          "label": "Button / list reply",
           "hint": "Runs when a customer taps a button or list item with this id. Use it to link menus across automations."
         },
         "new_contact_created": {
-          "label": "New Contact Created",
+          "label": "New contact created",
           "hint": "When a contact is auto-created from an incoming message"
         },
         "conversation_assigned": {
-          "label": "Conversation Assigned",
+          "label": "Conversation assigned",
           "hint": "When assigned to an agent"
         },
         "tag_added": {
-          "label": "Tag Added",
+          "label": "Tag added",
           "hint": "When a tag is added to a contact"
         },
         "time_based": {
-          "label": "Time-Based",
+          "label": "Time-based",
           "hint": "On a recurring schedule"
         }
       },
@@ -1346,7 +1432,7 @@
       "active": "Active",
       "activeAria": "Active",
       "save": "Save",
-      "saveDraft": "Save Draft",
+      "saveDraft": "Save draft",
       "untitled": "Untitled automation",
       "backToAutomations": "Back to automations",
       "toasts": {
@@ -1393,7 +1479,9 @@
       },
       "branches": {
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "ifYes": "If yes",
+        "ifNo": "If no"
       },
       "addStep": "Add step",
       "moveUp": "Move up",
@@ -1447,7 +1535,8 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
-        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed."
+        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
+        "conditionHint": "Steps under “If yes” run when this matches, otherwise “If no” runs"
       },
       "preview": {
         "noText": "no text yet",
@@ -1461,7 +1550,22 @@
           "days": "days"
         },
         "when": "when {subject}",
-        "noUrl": "no url"
+        "noUrl": "no url",
+        "notSetUp": "Not set up yet",
+        "closeConversation": "Marks the chat as closed"
+      },
+      "logs": "Logs",
+      "paused": "Paused",
+      "nameAria": "Automation name",
+      "stepSettings": "Step settings",
+      "triggerSettings": "What starts this automation",
+      "removeStep": "Remove step",
+      "done": "Done",
+      "addStepHere": "Add a step here",
+      "groups": {
+        "messages": "Messages",
+        "contact": "Contact and chat",
+        "logic": "Logic"
       }
     }
   },
@@ -1469,7 +1573,7 @@
     "list": {
       "title": "Flows",
       "beta": "Beta",
-      "description": "Build branching, button-driven WhatsApp conversations. Useful for menus, FAQs, and triage before a human steps in.",
+      "description": "Button-driven conversations for menus, FAQs and sorting chats before a person steps in",
       "newFlow": "New flow",
       "statusDraft": "Draft",
       "statusActive": "Active",
@@ -1484,9 +1588,9 @@
       "emptyDesc": "Build your first conversation, like a welcome menu, an order lookup or an FAQ. Customers tap buttons and get the right answer, or the right person.",
       "createFirst": "Create your first flow",
       "createTitle": "Create a new flow",
-      "createDesc": "Start from a template or build from scratch.",
+      "createDesc": "Start from a template or build from scratch",
       "startTemplate": "Start from a template",
-      "nodeCount": "{count} {count, plural, =1 {node} other {nodes}}",
+      "nodeCount": "{count} {count, plural, =1 {step} other {steps}}",
       "startBlank": "Or start blank",
       "placeholderName": "e.g. Welcome menu",
       "cancel": "Cancel",
@@ -1498,7 +1602,19 @@
       "triggerKeyword": "Triggers on: {keywords}",
       "triggerFirstInbound": "Triggers on a contact's first-ever inbound message",
       "triggerManual": "Manual trigger",
-      "cloneFailedStatus": "Clone failed: {status}"
+      "cloneFailedStatus": "Clone failed: {status}",
+      "tabAll": "All",
+      "colFlow": "Flow",
+      "colStatus": "Status",
+      "colStartsOn": "Starts on",
+      "colSteps": "Steps",
+      "colRuns": "Runs",
+      "openMenu": "Open menu",
+      "viewRuns": "View runs",
+      "deleteTitle": "Delete flow?",
+      "flowName": "Flow name",
+      "emptyFilterTitle": "No flows here",
+      "emptyFilterDesc": "Build a welcome menu, an order lookup or an FAQ"
     },
     "edit": {
       "notFound": "Flow not found.",
@@ -1523,7 +1639,13 @@
       "statusTimedOut": "Timed out",
       "statusPaused": "Paused by agent",
       "statusCancelled": "Cancelled",
-      "statusFailed": "Failed"
+      "statusFailed": "Failed",
+      "subline": "{name} · the 50 most recent times this flow ran",
+      "back": "Back to flow",
+      "summaryCompleted": "{count} completed",
+      "summaryHandedOff": "{count} handed off",
+      "summaryTimedOut": "{count} timed out",
+      "summaryActive": "{count} active"
     },
     "builder": {
       "triggerTitle": "Trigger",
@@ -1537,7 +1659,7 @@
       "entryNodePlaceholder": "Pick the first node…",
       "nodesTitle": "Nodes ({count})",
       "nodesEmpty": "Start with a <strong>Start</strong> step, add a <strong>Send buttons</strong> step, then finish with a <strong>Handoff</strong>. That makes a simple welcome menu.",
-      "addNode": "Add node",
+      "addNode": "Add step",
       "setAsEntry": "Set as entry",
       "removeNode": "Remove node",
       "showAdvanced": "Show advanced",
@@ -1545,12 +1667,12 @@
       "nodeKeyLabel": "Step key (used internally; keep it the same so reports stay accurate)",
       "replyIdsHint": "Reply IDs for each option are shown inline above. They're returned by WhatsApp when a customer taps; you usually don't need to touch them.",
       "badgeEntry": "Entry",
-      "noNodesYet": "No nodes yet.",
+      "noNodesYet": "No steps yet",
       "deleteNode": "Delete node",
       "canvasView": "Canvas",
       "listView": "List",
-      "noNodeSelected": "No node selected",
-      "noNodeDesc": "Select a node on the canvas to edit its configuration.",
+      "noNodeSelected": "No step selected",
+      "noNodeDesc": "Select a step to edit its settings",
       "editorView": "Editor view",
       "form": {
         "advancesTo": "Advances to",
@@ -1561,12 +1683,12 @@
         "varKeyHelp": "Interpolate in downstream prompts and handoff notes with",
         "advanceAfterCapture": "After capturing, advance to",
         "internalNote": "Internal note (for the agent picking up)",
-        "endNodeHelp": "Terminal node. When the runner reaches this node the run is marked complete. No config needed.",
+        "endNodeHelp": "When a run reaches this step it is marked complete. Nothing to set up",
         "bodyText": "Body text",
         "footerText": "Footer (optional, 60 chars)",
         "buttonsHelp": "Buttons (1 to 3). Each one can lead to a different next step",
         "optionTitlePlaceholder": "Visible title (≤20 chars)",
-        "nextNodePlaceholder": "Next node…",
+        "nextNodePlaceholder": "Next step…",
         "addButton": "Add button",
         "buttonLabel": "Tap-to-expand button label (≤20 chars)",
         "rowsHelp": "Rows (1–10 total across all sections)",
@@ -1608,14 +1730,15 @@
         "filenameLabel": "Filename shown to the customer (documents only)",
         "filenamePlaceholder": "invoice.pdf",
         "advanceAfterSending": "After sending, advance to",
-        "pickNextNode": "Pick a next node…",
+        "pickNextNode": "Pick a next step…",
         "none": "None",
         "removeSection": "Remove section",
         "fileUploaded": "File uploaded.",
         "uploadFailed": "Upload failed.",
         "fileTooLarge": "This file is {size} MB. The limit is 16 MB.",
         "defaultOptionTitle": "Option",
-        "optionN": "Option {n}"
+        "optionN": "Option {n}",
+        "removeOption": "Remove option"
       },
       "categories": {
         "messaging": "Messaging",
@@ -1663,16 +1786,32 @@
           "label": "End",
           "blurb": "Ends the flow"
         }
-      }
+      },
+      "startsKeyword": "Starts when a message contains",
+      "startsFirstInbound": "Starts on a customer's first message",
+      "startsManual": "Starts manually only",
+      "noKeywords": "No keywords yet",
+      "changeTrigger": "Change",
+      "triggerDialogTitle": "When does this flow start?",
+      "triggerDialogDesc": "Pick one",
+      "entryStepLabel": "First step",
+      "cancel": "Cancel",
+      "saveTrigger": "Save",
+      "done": "Done",
+      "remove": "Remove",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitView": "Fit to screen"
     },
     "validation": {
       "noIssues": "No issues. Ready to activate.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errors}}, {warningCount} {warningCount, plural, =1 {warning} other {warnings}}",
-      "jumpToNode": "Jump to node {key}"
+      "jumpToNode": "Jump to step {key}",
+      "issuesButton": "{count} {count, plural, =1 {issue} other {issues}}: {message}"
     },
     "editorState": {
       "saved": "Saved.",
-      "fixIssues": "Fix the issues below before activating.",
+      "fixIssues": "Fix the issues before activating.",
       "statusActivated": "Flow activated.",
       "statusArchived": "Archived.",
       "statusDraft": "Saved as draft.",
@@ -1713,10 +1852,13 @@
       "delete": "Delete",
       "pause": "Pause",
       "activate": "Activate",
-      "fixIssues": "Fix the issues below before activating",
+      "fixIssues": "Fix the issues before activating",
       "save": "Save",
       "descriptionPlaceholder": "Add a short description (only your team sees this)",
-      "descriptionLabel": "Flow description"
+      "descriptionLabel": "Flow description",
+      "more": "More",
+      "description": "Description",
+      "done": "Done"
     }
   },
   "Settings": {

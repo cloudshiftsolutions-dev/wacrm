@@ -38,6 +38,23 @@ export async function GET() {
   }
   const { supabase } = guard
 
+  // Each flow carries its step count for the list. The count comes from
+  // the embedded `flow_nodes` relation; if that embed is unavailable the
+  // list still loads, just without counts.
+  const withCounts = await supabase
+    .from('flows')
+    .select('*, flow_nodes(count)')
+    .order('created_at', { ascending: false })
+  if (!withCounts.error) {
+    const flows = (withCounts.data ?? []).map((row) => {
+      const { flow_nodes: counts, ...flow } = row as Record<string, unknown> & {
+        flow_nodes?: { count: number }[] | null
+      }
+      return { ...flow, node_count: counts?.[0]?.count ?? 0 }
+    })
+    return NextResponse.json({ flows })
+  }
+
   const { data, error } = await supabase
     .from('flows')
     .select('*')

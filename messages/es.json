@@ -988,10 +988,10 @@
   "Broadcasts": {
     "page": {
       "title": "Difusiones",
-      "subtitle": "Envía mensajes masivos a tus contactos usando plantillas aprobadas.",
+      "subtitle": "Envía una plantilla aprobada a muchos contactos a la vez y mira quién la recibió",
       "newBroadcast": "Nueva difusión",
       "noBroadcastsYet": "Aún no hay difusiones",
-      "createFirst": "Crea tu primera difusión para llegar a tus contactos a gran escala.",
+      "createFirst": "Crea tu primera difusión para llegar a tus contactos a gran escala",
       "table": {
         "name": "Nombre",
         "template": "Plantilla",
@@ -999,11 +999,25 @@
         "delivery": "Entrega",
         "read": "Leídos",
         "status": "Estado",
-        "date": "Fecha"
+        "date": "Fecha",
+        "delivered": "Entregados"
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "tabs": {
+        "all": "Todas",
+        "sent": "Enviadas",
+        "sending": "Enviando",
+        "draft": "Borrador",
+        "failed": "Fallidas"
+      },
+      "recipientsCount": "{count, plural, one {# destinatario} other {# destinatarios}}",
+      "notSentYet": "Aún no enviada",
+      "viewResults": "Ver resultados",
+      "openMenu": "Abrir menú",
+      "emptyFilterTitle": "No hay difusiones aquí",
+      "emptyFilterHint": "Elige otra pestaña o crea una nueva difusión"
     },
     "status": {
       "draft": "Borrador",
@@ -1065,7 +1079,14 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "templateLabel": "Plantilla",
+      "createdLower": "creada el {date}",
+      "ofTotal": "{percent}% del total",
+      "funnelHint": "Cada barra es una parte de los {total} destinatarios",
+      "deleteDescription": "Se eliminarán sus resultados por destinatario. Esta acción no se puede deshacer.",
+      "pickAnotherStatus": "Elige otro estado",
+      "filterLabel": "Filtrar por estado"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1083,7 +1104,29 @@
       "toastDraftSaved": "Borrador guardado",
       "broadcastFailed": "Falló la difusión",
       "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
-      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos."
+      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos.",
+      "backToList": "Volver a difusiones",
+      "stepsLabel": "Pasos",
+      "stepChip": "Paso {current} de {total} · {name}",
+      "nextHint": "Siguiente: {name}",
+      "saveDraft": "Guardar borrador",
+      "railRecipients": "{count, plural, =1 {# destinatario} other {# destinatarios}}",
+      "railPlaceholders": "{count, plural, =1 {# variable} other {# variables}}",
+      "railNoTemplate": "Sin elegir",
+      "railNotNamed": "Sin nombre",
+      "side": {
+        "preview": "Vista previa",
+        "sampleHint": "Se muestra con datos de ejemplo",
+        "previewFor": "Se muestra con los datos de {name}",
+        "summary": "Resumen",
+        "template": "Plantilla",
+        "language": "Idioma",
+        "audience": "Audiencia",
+        "reach": "Alcance estimado",
+        "placeholders": "Variables",
+        "filled": "{filled} de {total} completadas",
+        "none": "Ninguna"
+      }
     },
     "wizard": {
       "next": "Siguiente",
@@ -1091,34 +1134,41 @@
       "cancel": "Cancelar",
       "chooseTemplate": {
         "title": "Elige una plantilla",
-        "subtitle": "Selecciona una plantilla de mensaje aprobada para tu difusión.",
-        "noTemplates": "No hay plantillas disponibles.",
-        "createFirst": "Primero crea una plantilla en Configuración.",
-        "errorLoad": "Error al cargar las plantillas"
+        "subtitle": "Selecciona una plantilla de mensaje aprobada para tu difusión",
+        "noTemplates": "No hay plantillas disponibles",
+        "createFirst": "Primero crea una plantilla en Configuración",
+        "errorLoad": "Error al cargar las plantillas",
+        "missingHint": "¿Falta alguna? Créala en Configuración y espera la aprobación",
+        "headerChip": {
+          "image": "Encabezado con imagen",
+          "video": "Encabezado con video",
+          "document": "Encabezado con documento"
+        },
+        "buttonCount": "{count, plural, =1 {# botón} other {# botones}}"
       },
       "selectAudience": {
         "title": "Seleccionar audiencia",
-        "subtitle": "Elige quién recibirá esta difusión.",
+        "subtitle": "Elige quién recibirá esta difusión",
         "method": {
           "all": "Todos los contactos",
           "tags": "Filtrar por etiquetas",
           "customField": "Campo personalizado",
           "csv": "Subir CSV"
         },
-        "allDesc": "Enviar a los {count} contactos de tu base de datos.",
-        "allDescLoading": "Enviar a todos los contactos de tu base de datos.",
-        "tagDesc": "Enviar a contactos con etiquetas específicas.",
-        "customFieldDesc": "Enviar a contactos que cumplan una regla de campo personalizado.",
-        "csvDesc": "Sube un CSV con números de teléfono (y nombres opcionales).",
+        "allDesc": "Enviar a los {count} contactos de tu base de datos",
+        "allDescLoading": "Enviar a todos los contactos de tu base de datos",
+        "tagDesc": "Enviar a contactos con etiquetas específicas",
+        "customFieldDesc": "Enviar a contactos que cumplan una regla de campo personalizado",
+        "csvDesc": "Sube un CSV con números de teléfono (y nombres opcionales)",
         "selectTags": "Seleccionar etiquetas",
-        "searchTags": "Buscar etiquetas...",
-        "noTagsFound": "No se encontraron etiquetas.",
+        "searchTags": "Buscar etiquetas",
+        "noTagsFound": "No se encontraron etiquetas",
         "excludeTags": "Excluir etiquetas (opcional)",
         "countryTitle": "País del teléfono",
         "countryDesc": "Incluye solo los contactos cuyo número de teléfono empieza por este prefijo internacional. +1 abarca Estados Unidos, Canadá y otros números de Norteamérica. Los contactos sin número de teléfono quedan fuera.",
-        "searchExcludeTags": "Buscar etiquetas para excluir...",
+        "searchExcludeTags": "Buscar etiquetas para excluir",
         "field": "Campo",
-        "selectField": "Selecciona un campo...",
+        "selectField": "Selecciona un campo",
         "operator": "Operador",
         "operatorIs": "Es",
         "operatorIsNot": "No es",
@@ -1140,13 +1190,22 @@
         "recipientList": "Destinatarios",
         "noName": "Sin nombre",
         "andMore": "y {count} más",
-        "tooManyToList": "Hay demasiadas personas para mostrarlas aquí. Revisa la audiencia con los filtros de arriba."
+        "tooManyToList": "Hay demasiadas personas para mostrarlas aquí. Revisa la audiencia con los filtros de arriba.",
+        "includeTags": "Incluir etiquetas",
+        "includeTagsDesc": "El contacto debe tener al menos una de estas",
+        "excludeTagsLabel": "Excluir etiquetas",
+        "excludeTagsDesc": "Los contactos con alguna de estas quedan fuera",
+        "optional": "opcional",
+        "customFieldRule": "Regla de campo personalizado",
+        "customFieldRuleDesc": "Se envía a los contactos que cumplen esta condición",
+        "csvDrop": "Suelta un archivo aquí o elige uno",
+        "noTagsMatch": "Ninguna etiqueta coincide con tu búsqueda"
       },
       "personalize": {
         "title": "Personalizar variables",
-        "subtitle": "Asigna las variables de la plantilla a campos del contacto o ingresa valores fijos.",
+        "subtitle": "Asigna las variables de la plantilla a campos del contacto o ingresa valores fijos",
         "headerImage": "Imagen del encabezado",
-        "headerImageDesc": "Esta plantilla requiere una imagen de encabezado.",
+        "headerImageDesc": "Esta plantilla requiere una imagen de encabezado",
         "imageUrl": "URL de la imagen",
         "imageUrlPlaceholder": "https://example.com/image.jpg",
         "variables": "Variables",
@@ -1157,16 +1216,16 @@
         "typeCustom": "Campo personalizado",
         "staticValue": "Valor fijo",
         "contactField": "Campo del contacto",
-        "selectContactField": "Selecciona el campo...",
+        "selectContactField": "Selecciona el campo",
         "customField": "Campo personalizado",
-        "selectCustomField": "Selecciona el campo personalizado...",
+        "selectCustomField": "Selecciona el campo personalizado",
         "preview": "Vista previa",
         "previewSample": "Mostrando vista previa con datos de ejemplo.",
-        "noPreview": "Vista previa no disponible.",
+        "noPreview": "Vista previa no disponible",
         "headerPreviewAlt": "Vista previa del encabezado",
         "mediaUrlRequired": "Se necesita una URL de archivo para enviar esta plantilla.",
         "mediaUrlInvalid": "Ingresa una URL http(s) válida.",
-        "enterValue": "Ingresa un valor...",
+        "enterValue": "Ingresa un valor",
         "loadingFields": "Cargando…",
         "noCustomFields": "Sin campos personalizados",
         "unmappedWarning": "Asigna todas las variables antes de continuar; aún faltan <mono>{keys}</mono>. De lo contrario, esas variables se enviarán a Meta como cadenas vacías.",
@@ -1177,11 +1236,14 @@
           "company": "Empresa"
         },
         "sampleName": "Juan Pérez",
-        "sampleCompany": "Empresa Ejemplo S.A."
+        "sampleCompany": "Empresa Ejemplo S.A.",
+        "placeholders": "Variables",
+        "placeholdersCount": "{count} en esta plantilla",
+        "nothingToFill": "Esta plantilla no tiene nada que personalizar"
       },
       "scheduleSend": {
         "title": "Revisar y enviar",
-        "subtitle": "Ponle un nombre a tu difusión y confirma el envío.",
+        "subtitle": "Ponle un nombre a tu difusión y confirma el envío",
         "broadcastName": "Nombre de la difusión",
         "broadcastNamePlaceholder": "p. ej. Promo de verano",
         "summary": "Resumen",
@@ -1195,14 +1257,17 @@
         "variablesMapped": "{count} asignadas",
         "saveDraft": "Guardar como borrador",
         "sendNow": "Enviar difusión",
-        "sending": "Enviando...",
-        "preparing": "Preparando...",
+        "sending": "Enviando",
+        "preparing": "Preparando",
         "progressDesc": "Procesando {current} de {total} destinatarios...",
         "toastFailedPreview": "Error al cargar los datos de la vista previa",
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
-        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
+        "nameHint": "Solo lo ve tu equipo",
+        "reachDesc": "Contactos que recibirán este mensaje",
+        "keepTabOpen": "Mantén esta pestaña abierta hasta que termine. Si se cierra antes, abre la difusión y selecciona Reanudar envío"
       }
     },
     "sending": {
@@ -1223,12 +1288,12 @@
   "Automations": {
     "list": {
       "title": "Automatizaciones",
-      "subtitle": "Crea flujos de trabajo que reaccionan automáticamente a eventos de WhatsApp®.",
-      "create": "Crear automatización",
+      "subtitle": "Reglas que se ejecutan solas cuando pasa algo en WhatsApp®",
+      "create": "Nueva automatización",
       "retry": "Reintentar",
       "templatesTitle": "Plantillas de inicio rápido",
       "emptyTitle": "Aún no hay automatizaciones",
-      "emptyDesc": "Elige una plantilla de arriba o crea una desde cero.",
+      "emptyDesc": "Elige una plantilla de arriba o crea una desde cero",
       "runs": "{count} ejecución",
       "runsPlural": "{count} ejecuciones",
       "lastRun": "última {time}",
@@ -1239,7 +1304,7 @@
       "viewLogs": "Ver registros",
       "delete": "Eliminar",
       "cancel": "Cancelar",
-      "deleteTitle": "Eliminar automatización",
+      "deleteTitle": "¿Eliminar automatización?",
       "deleteDesc": "Esto elimina permanentemente {name} y su historial de ejecuciones. No se puede deshacer.",
       "activeIndicator": "activa",
       "openMenu": "Abrir menú",
@@ -1252,7 +1317,22 @@
         "duplicateError": "Error al duplicar",
         "deleteError": "Error al eliminar"
       },
-      "loadFailed": "No se pudieron cargar las automatizaciones"
+      "loadFailed": "No se pudieron cargar las automatizaciones",
+      "filteredEmptyTitle": "No hay automatizaciones aquí",
+      "activeAria": "Activa",
+      "templateMeta": "{trigger} · {count, plural, one {# paso} other {# pasos}}",
+      "tabs": {
+        "all": "Todas",
+        "active": "Activas",
+        "paused": "En pausa"
+      },
+      "cols": {
+        "automation": "Automatización",
+        "trigger": "Disparador",
+        "runs": "Ejecuciones",
+        "lastRun": "Última ejecución",
+        "on": "Activa"
+      }
     },
     "edit": {
       "loading": "Cargando...",
@@ -1269,12 +1349,18 @@
       "stepPlural": "{count} pasos",
       "noSteps": "No se registraron pasos.",
       "status": {
-        "success": "éxito",
-        "partial": "parcial",
-        "failed": "fallida"
+        "success": "Éxito",
+        "partial": "Parcial",
+        "failed": "Fallida"
       },
       "back": "Atrás",
-      "backAria": "Atrás"
+      "backAria": "Atrás",
+      "subtitle": "{name} · cada vez que se ejecutó esta automatización, de la más reciente a la más antigua",
+      "filterAll": "Todas",
+      "filterFailed": "Fallidas",
+      "filterAria": "Filtrar ejecuciones",
+      "filteredEmptyTitle": "No hay ejecuciones fallidas",
+      "filteredEmptyDesc": "Todas las ejecuciones de esta lista terminaron sin fallos"
     },
     "relative": {
       "never": "nunca",
@@ -1393,7 +1479,9 @@
       },
       "branches": {
         "yes": "Sí",
-        "no": "No"
+        "no": "No",
+        "ifYes": "Si sí",
+        "ifNo": "Si no"
       },
       "addStep": "Agregar paso",
       "moveUp": "Subir",
@@ -1447,7 +1535,8 @@
         "matchExact": "Exacta",
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
-        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración."
+        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
+        "conditionHint": "Los pasos de “Si sí” se ejecutan cuando esto coincide; si no, se ejecutan los de “Si no”"
       },
       "preview": {
         "noText": "sin texto aún",
@@ -1461,7 +1550,22 @@
           "days": "días"
         },
         "when": "cuando {subject}",
-        "noUrl": "sin URL"
+        "noUrl": "sin URL",
+        "notSetUp": "Sin configurar",
+        "closeConversation": "Marca el chat como cerrado"
+      },
+      "logs": "Registros",
+      "paused": "En pausa",
+      "nameAria": "Nombre de la automatización",
+      "stepSettings": "Ajustes del paso",
+      "triggerSettings": "Qué inicia esta automatización",
+      "removeStep": "Quitar paso",
+      "done": "Listo",
+      "addStepHere": "Agregar un paso aquí",
+      "groups": {
+        "messages": "Mensajes",
+        "contact": "Contacto y chat",
+        "logic": "Lógica"
       }
     }
   },
@@ -1469,7 +1573,7 @@
     "list": {
       "title": "Flujos",
       "beta": "Beta",
-      "description": "Crea conversaciones de WhatsApp con ramificaciones y botones. Útil para menús, preguntas frecuentes y triaje antes de que intervenga una persona.",
+      "description": "Conversaciones con botones para menús, preguntas frecuentes y clasificar chats antes de que intervenga una persona",
       "newFlow": "Nuevo flujo",
       "statusDraft": "Borrador",
       "statusActive": "Activo",
@@ -1484,9 +1588,9 @@
       "emptyDesc": "Crea tu primera conversación: un menú de bienvenida, una consulta de pedido, un bot de preguntas frecuentes. Los clientes tocan botones; el bot los lleva a la respuesta correcta (o al agente correcto).",
       "createFirst": "Crea tu primer flujo",
       "createTitle": "Crear un nuevo flujo",
-      "createDesc": "Empieza desde una plantilla o desde cero.",
+      "createDesc": "Empieza desde una plantilla o desde cero",
       "startTemplate": "Empezar desde una plantilla",
-      "nodeCount": "{count} {count, plural, =1 {nodo} other {nodos}}",
+      "nodeCount": "{count} {count, plural, =1 {paso} other {pasos}}",
       "startBlank": "O empieza en blanco",
       "placeholderName": "p. ej. Menú de bienvenida",
       "cancel": "Cancelar",
@@ -1498,7 +1602,19 @@
       "triggerKeyword": "Se activa con: {keywords}",
       "triggerFirstInbound": "Se activa con el primer mensaje entrante de un contacto",
       "triggerManual": "Activación manual",
-      "cloneFailedStatus": "Error al clonar: {status}"
+      "cloneFailedStatus": "Error al clonar: {status}",
+      "tabAll": "Todos",
+      "colFlow": "Flujo",
+      "colStatus": "Estado",
+      "colStartsOn": "Se inicia con",
+      "colSteps": "Pasos",
+      "colRuns": "Ejecuciones",
+      "openMenu": "Abrir menú",
+      "viewRuns": "Ver ejecuciones",
+      "deleteTitle": "¿Eliminar el flujo?",
+      "flowName": "Nombre del flujo",
+      "emptyFilterTitle": "No hay flujos aquí",
+      "emptyFilterDesc": "Crea un menú de bienvenida, una consulta de pedidos o unas preguntas frecuentes"
     },
     "edit": {
       "notFound": "Flujo no encontrado.",
@@ -1523,7 +1639,13 @@
       "statusTimedOut": "Tiempo agotado",
       "statusPaused": "Pausada por el agente",
       "statusCancelled": "Cancelada",
-      "statusFailed": "Fallida"
+      "statusFailed": "Fallida",
+      "subline": "{name} · las 50 ejecuciones más recientes de este flujo",
+      "back": "Volver al flujo",
+      "summaryCompleted": "{count} completadas",
+      "summaryHandedOff": "{count} transferidas",
+      "summaryTimedOut": "{count} con tiempo agotado",
+      "summaryActive": "{count} activas"
     },
     "builder": {
       "triggerTitle": "Disparador",
@@ -1537,7 +1659,7 @@
       "entryNodePlaceholder": "Elige el primer nodo…",
       "nodesTitle": "Nodos ({count})",
       "nodesEmpty": "Agrega un nodo <strong>Inicio</strong>, luego un nodo <strong>Enviar botones</strong> y después una <strong>Transferencia</strong>: esa es la forma del menú de bienvenida del brief.",
-      "addNode": "Agregar nodo",
+      "addNode": "Agregar paso",
       "setAsEntry": "Definir como entrada",
       "removeNode": "Quitar nodo",
       "showAdvanced": "Mostrar avanzado",
@@ -1545,12 +1667,12 @@
       "nodeKeyLabel": "Clave del nodo (identificador interno; mantenla estable para las analíticas)",
       "replyIdsHint": "Los IDs de respuesta de cada opción se muestran arriba. WhatsApp los devuelve cuando un cliente toca; normalmente no necesitas tocarlos.",
       "badgeEntry": "Entrada",
-      "noNodesYet": "Aún no hay nodos.",
+      "noNodesYet": "Aún no hay pasos",
       "deleteNode": "Eliminar nodo",
       "canvasView": "Lienzo",
       "listView": "Lista",
-      "noNodeSelected": "Ningún nodo seleccionado",
-      "noNodeDesc": "Selecciona un nodo en el lienzo para editar su configuración.",
+      "noNodeSelected": "Ningún paso seleccionado",
+      "noNodeDesc": "Selecciona un paso para editar su configuración",
       "editorView": "Vista del editor",
       "form": {
         "advancesTo": "Avanza a",
@@ -1561,12 +1683,12 @@
         "varKeyHelp": "Interpólala en preguntas posteriores y notas de transferencia con",
         "advanceAfterCapture": "Después de capturar, avanzar a",
         "internalNote": "Nota interna (para el agente que la tome)",
-        "endNodeHelp": "Nodo terminal. Cuando el ejecutor llega a este nodo, la ejecución se marca como completada. No requiere configuración.",
+        "endNodeHelp": "Cuando una ejecución llega a este paso se marca como completada. No hay nada que configurar",
         "bodyText": "Texto del cuerpo",
         "footerText": "Pie (opcional, 60 caracteres)",
         "buttonsHelp": "Botones (1–3): cada uno lleva a un nodo siguiente distinto",
         "optionTitlePlaceholder": "Título visible (≤20 caracteres)",
-        "nextNodePlaceholder": "Siguiente nodo…",
+        "nextNodePlaceholder": "Siguiente paso…",
         "addButton": "Agregar botón",
         "buttonLabel": "Texto del botón para expandir (≤20 caracteres)",
         "rowsHelp": "Filas (1–10 en total entre todas las secciones)",
@@ -1608,14 +1730,15 @@
         "filenameLabel": "Nombre de archivo que ve el cliente (solo documentos)",
         "filenamePlaceholder": "factura.pdf",
         "advanceAfterSending": "Después de enviar, avanzar a",
-        "pickNextNode": "Elige el siguiente nodo…",
+        "pickNextNode": "Elige el siguiente paso…",
         "none": "— Ninguno —",
         "removeSection": "Quitar sección",
         "fileUploaded": "Archivo subido.",
         "uploadFailed": "Error al subir.",
         "fileTooLarge": "El archivo pesa {size} MB; el límite es 16 MB.",
         "defaultOptionTitle": "Opción",
-        "optionN": "Opción {n}"
+        "optionN": "Opción {n}",
+        "removeOption": "Quitar opción"
       },
       "categories": {
         "messaging": "Mensajería",
@@ -1663,16 +1786,32 @@
           "label": "Fin",
           "blurb": "Termina el flujo"
         }
-      }
+      },
+      "startsKeyword": "Empieza cuando un mensaje contiene",
+      "startsFirstInbound": "Empieza con el primer mensaje de un cliente",
+      "startsManual": "Solo se inicia manualmente",
+      "noKeywords": "Aún sin palabras clave",
+      "changeTrigger": "Cambiar",
+      "triggerDialogTitle": "¿Cuándo empieza este flujo?",
+      "triggerDialogDesc": "Elige una opción",
+      "entryStepLabel": "Primer paso",
+      "cancel": "Cancelar",
+      "saveTrigger": "Guardar",
+      "done": "Listo",
+      "remove": "Quitar",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fitView": "Ajustar a la pantalla"
     },
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errores}}, {warningCount} {warningCount, plural, =1 {advertencia} other {advertencias}}",
-      "jumpToNode": "Ir al nodo {key}"
+      "jumpToNode": "Ir al paso {key}",
+      "issuesButton": "{count} {count, plural, =1 {problema} other {problemas}}: {message}"
     },
     "editorState": {
       "saved": "Guardado.",
-      "fixIssues": "Corrige los problemas de abajo antes de activar.",
+      "fixIssues": "Corrige los problemas antes de activar.",
       "statusActivated": "Flujo activado.",
       "statusArchived": "Archivado.",
       "statusDraft": "Guardado como borrador.",
@@ -1713,10 +1852,13 @@
       "delete": "Eliminar",
       "pause": "Pausar",
       "activate": "Activar",
-      "fixIssues": "Corrige los problemas de abajo antes de activar",
+      "fixIssues": "Corrige los problemas antes de activar",
       "save": "Guardar",
       "descriptionPlaceholder": "Agrega una breve descripción (interna; los clientes no la ven)",
-      "descriptionLabel": "Descripción del flujo"
+      "descriptionLabel": "Descripción del flujo",
+      "more": "Más",
+      "description": "Descripción",
+      "done": "Listo"
     }
   },
   "Settings": {

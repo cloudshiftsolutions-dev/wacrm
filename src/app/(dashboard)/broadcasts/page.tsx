@@ -6,17 +6,20 @@ import { createClient } from '@/lib/supabase/client';
 import { Broadcast } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Radio, Plus, Loader2 } from 'lucide-react';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { BarChart3, Loader2, MoreHorizontal, Plus, Send } from 'lucide-react';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
+import {
+  settingsGhostButtonClass,
+  settingsPrimaryButtonClass,
+} from '@/components/settings/settings-layout';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
 /**
@@ -31,31 +34,29 @@ function percent(numerator: number, denominator: number): number {
   return Math.round((numerator / denominator) * 100);
 }
 
-function RateCell({
-  value,
-  total,
-  color,
-}: {
-  value: number;
-  total: number;
-  /** Tailwind bg class for the fill, e.g. "bg-primary" */
-  color: string;
-}) {
-  const pct = percent(value, total);
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-        {pct}%
-      </span>
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-        <div
-          className={`h-1.5 rounded-full ${color}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
+/** Tabs are a client-side filter over the loaded list. */
+const TABS = ['all', 'sent', 'sending', 'draft', 'failed'] as const;
+type TabKey = (typeof TABS)[number];
+
+/** 6px dot colour per broadcast status (label key from broadcast-status). */
+const STATUS_DOT: Record<string, string> = {
+  sent: 'bg-status-good',
+  sending: 'bg-current text-primary',
+  draft: 'bg-muted-foreground',
+  failed: 'bg-destructive',
+  scheduled: 'bg-status-warning',
+};
+
+const ROOT = 'flex min-h-0 flex-1 flex-col bg-card dark:bg-background';
+const GUTTER = 'px-4 sm:px-6 lg:px-8';
+/* Columns: name / template / recipients / delivered / read / status /
+ * date / menu. Phone keeps name + status + menu; tablet adds delivered. */
+const GRID =
+  'grid items-center gap-4 px-4 grid-cols-[minmax(0,1fr)_auto_36px] md:grid-cols-[minmax(0,1fr)_120px_110px_36px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_90px_130px_70px_110px_90px_36px]';
+const CELL = 'truncate text-[13px] text-muted-foreground';
+const MONO = 'font-mono tabular-nums';
+const EMPTY =
+  'rounded-[12px] border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground';
 
 export default function BroadcastsPage() {
   const router = useRouter();
@@ -66,6 +67,7 @@ export default function BroadcastsPage() {
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabKey>('all');
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -132,27 +134,67 @@ export default function BroadcastsPage() {
     };
   }, [anySending]);
 
+  const counts = useMemo(() => {
+    const c: Record<TabKey, number> = {
+      all: broadcasts.length,
+      sent: 0,
+      sending: 0,
+      draft: 0,
+      failed: 0,
+    };
+    for (const b of broadcasts) {
+      // "scheduled" rows have no tab of their own; they show under All.
+      if (b.status !== 'scheduled' && b.status in c) c[b.status] += 1;
+    }
+    return c;
+  }, [broadcasts]);
+
+  const visible = useMemo(
+    () =>
+      tab === 'all' ? broadcasts : broadcasts.filter((b) => b.status === tab),
+    [broadcasts, tab],
+  );
+
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className={cn(ROOT, 'items-center justify-center')}>
+        <Loader2
+          className="size-5 animate-spin text-muted-foreground"
+          strokeWidth={1.5}
+        />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-2">
-        <p className="text-sm text-red-400">{error}</p>
-        <Button variant="outline" onClick={() => window.location.reload()}>
+      <div className={cn(ROOT, 'items-center justify-center gap-3 px-4')}>
+        <p className="text-sm text-destructive">{error}</p>
+        <Button
+          variant="outline"
+          onClick={() => window.location.reload()}
+          className={settingsGhostButtonClass}
+        >
           {t('retry')}
         </Button>
       </div>
     );
   }
 
+  const newButton = (
+    <GatedButton
+      canAct={canCreate}
+      gateReason={tGate('reasons.createBroadcasts')}
+      onClick={() => router.push('/broadcasts/new')}
+      className={cn(settingsPrimaryButtonClass, 'gap-2 font-medium')}
+    >
+      <Plus className="size-4" strokeWidth={1.5} />
+      {t('newBroadcast')}
+    </GatedButton>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className={ROOT}>
       {/* Top indeterminate progress bar: only visible while a broadcast
           is mid-send. Pure CSS animation so no extra deps. */}
       {anySending && (
@@ -181,112 +223,215 @@ export default function BroadcastsPage() {
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('subtitle')}
-          </p>
+      {/* Head */}
+      <div className={cn('shrink-0 pt-4 sm:pt-5 lg:pt-6', GUTTER)}>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="text-[20px] leading-7 font-medium tracking-[-0.01em] text-foreground md:text-[22px]">
+              {t('title')}
+            </h1>
+            <p className="mt-1 max-w-[640px] text-sm text-muted-foreground">
+              {t('subtitle')}
+            </p>
+          </div>
+          {newButton}
         </div>
-        <GatedButton
-          canAct={canCreate}
-          gateReason={tGate('reasons.createBroadcasts')}
-          onClick={() => router.push('/broadcasts/new')}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+
+        <div
+          role="tablist"
+          className="mt-2 flex h-[52px] gap-[22px] overflow-x-auto border-b border-border [scrollbar-width:none] md:mt-3 md:gap-7 [&::-webkit-scrollbar]:hidden"
         >
-          <Plus className="h-4 w-4" />
-          {t('newBroadcast')}
-        </GatedButton>
+          {TABS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={cn(
+                '-mb-px flex items-center gap-2 border-b-2 text-sm whitespace-nowrap transition-colors',
+                tab === key
+                  ? 'border-foreground text-foreground'
+                  : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {t(`tabs.${key}`)}
+              <span className="font-mono text-[11px] leading-none text-muted-foreground tabular-nums">
+                {counts[key]}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {broadcasts.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-border bg-card shadow-card">
-          <Radio className="mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="text-sm font-medium text-foreground">{t('noBroadcastsYet')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('createFirst')}
-          </p>
-          <GatedButton
-            canAct={canCreate}
-            gateReason={tGate('reasons.createBroadcasts')}
-            onClick={() => router.push('/broadcasts/new')}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-4 w-4" />
-            {t('newBroadcast')}
-          </GatedButton>
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground">{t('table.name')}</TableHead>
-                <TableHead className="hidden text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-right text-muted-foreground sm:table-cell">
-                  {t('table.recipients')}
-                </TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
-                <TableHead className="text-muted-foreground">{t('table.status')}</TableHead>
-                <TableHead className="hidden text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {broadcasts.map((broadcast) => {
+      {/* List */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={cn('pt-4 pb-8 sm:pt-5 sm:pb-10 lg:pt-6', GUTTER)}>
+          {broadcasts.length === 0 ? (
+            <div className={EMPTY}>
+              <p className="mb-1 font-medium text-foreground">
+                {t('noBroadcastsYet')}
+              </p>
+              <p>{t('createFirst')}</p>
+              <div className="mt-4 flex justify-center">{newButton}</div>
+            </div>
+          ) : visible.length === 0 ? (
+            <div className={EMPTY}>
+              <p className="mb-1 font-medium text-foreground">
+                {t('emptyFilterTitle')}
+              </p>
+              <p>{t('emptyFilterHint')}</p>
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-[12px] border border-border">
+              <div
+                className={cn(
+                  GRID,
+                  'hidden h-10 bg-card-2 text-xs text-muted-foreground md:grid',
+                )}
+              >
+                <span>{t('table.name')}</span>
+                <span className="hidden lg:block">{t('table.template')}</span>
+                <span className="hidden lg:block">{t('table.recipients')}</span>
+                <span>{t('table.delivered')}</span>
+                <span className="hidden lg:block">{t('table.read')}</span>
+                <span>{t('table.status')}</span>
+                <span className="hidden lg:block">{t('table.date')}</span>
+                <span />
+              </div>
+
+              {visible.map((broadcast) => {
                 const status = getBroadcastStatus(broadcast.status);
+                const live = broadcast.status === 'sending';
+                const total = broadcast.total_recipients;
+                const deliveredPct = percent(broadcast.delivered_count, total);
+                const readPct = percent(broadcast.read_count, total);
+                const open = () => router.push(`/broadcasts/${broadcast.id}`);
                 return (
-                  <TableRow
+                  <div
                     key={broadcast.id}
-                    className="cursor-pointer border-border hover:bg-muted/50"
-                    onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
+                    role="button"
+                    tabIndex={0}
+                    onClick={open}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        open();
+                      }
+                    }}
+                    className={cn(
+                      GRID,
+                      // The (hidden on phone) header is the first child, so
+                      // the first row is child 2: no top rule on phone.
+                      'min-h-[60px] cursor-pointer border-t border-border py-2.5 text-sm outline-none hover:bg-card-2 focus-visible:bg-card-2 max-md:[&:nth-child(2)]:border-t-0',
+                    )}
                   >
-                    <TableCell className="font-medium text-foreground">
-                      {broadcast.name}
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-muted text-muted-foreground">
+                        <Send className="size-4" strokeWidth={1.5} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-foreground">
+                          {broadcast.name}
+                        </p>
+                        <p className="truncate text-[13px] text-muted-foreground">
+                          {live
+                            ? t('broadcastInProgress')
+                            : broadcast.status === 'draft'
+                              ? t('notSentYet')
+                              : t('recipientsCount', { count: total })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className={cn(CELL, MONO, 'hidden lg:block')}>
                       {broadcast.template_name}
-                    </TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
-                      {broadcast.total_recipients}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.delivered_count}
-                        total={broadcast.total_recipients}
-                        color="bg-primary"
-                      />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.read_count}
-                        total={broadcast.total_recipients}
-                        color="bg-blue-500"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}
-                      >
-                        {status.pulse && (
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-yellow-400" />
+                    </span>
+                    <span className={cn(CELL, MONO, 'hidden lg:block')}>
+                      {total ? total.toLocaleString() : '—'}
+                    </span>
+
+                    <div className="hidden items-center gap-2 text-[13px] md:flex">
+                      {total ? (
+                        <>
+                          <span className="block h-1 flex-1 overflow-hidden rounded-[2px] bg-muted">
+                            <span
+                              className={cn(
+                                'block h-full rounded-[2px] bg-current',
+                                live ? 'text-primary' : 'text-muted-foreground',
+                              )}
+                              style={{ width: `${deliveredPct}%` }}
+                            />
                           </span>
-                        )}
+                          <span className={cn(MONO, 'text-foreground')}>
+                            {deliveredPct}%
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </div>
+
+                    <span className={cn(CELL, MONO, 'hidden lg:block')}>
+                      {total ? `${readPct}%` : '—'}
+                    </span>
+
+                    <span>
+                      <span className="inline-flex h-6 items-center gap-1.5 rounded-[6px] border border-border px-2 text-xs whitespace-nowrap text-muted-foreground">
+                        <span
+                          className={cn(
+                            'size-1.5 shrink-0 rounded-full',
+                            STATUS_DOT[status.label] ?? 'bg-muted-foreground',
+                            status.pulse && 'animate-pulse',
+                          )}
+                        />
                         {tStatus(status.label)}
                       </span>
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    </span>
+
+                    <span className={cn(CELL, 'hidden lg:block')}>
                       {new Date(broadcast.created_at).toLocaleDateString()}
-                    </TableCell>
-                  </TableRow>
+                    </span>
+
+                    {/* Menu: clicks and keys must not reach the row. */}
+                    <span
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <button
+                              type="button"
+                              aria-label={t('openMenu')}
+                              className="grid size-9 place-items-center rounded-[8px] text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-expanded:bg-muted aria-expanded:text-foreground"
+                            />
+                          }
+                        >
+                          <MoreHorizontal className="size-4" strokeWidth={1.5} />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-auto min-w-[180px] rounded-[10px] border border-border bg-card p-1"
+                        >
+                          <DropdownMenuItem
+                            onClick={open}
+                            className="h-[34px] gap-2.5 rounded-[6px] px-2.5 text-sm text-foreground"
+                          >
+                            <BarChart3 className="size-4" strokeWidth={1.5} />
+                            {t('viewResults')}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </span>
+                  </div>
                 );
               })}
-            </TableBody>
-          </Table>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
