@@ -52,7 +52,8 @@
     "shopOverview": "Shop overview",
     "orders": "Orders",
     "catalogue": "Catalogue",
-    "more": "More"
+    "more": "More",
+    "documents": "Documents"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -74,7 +75,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "documents": "Documents"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -510,7 +512,10 @@
       "reactWith": "React with {emoji}",
       "nothingToCopy": "Nothing to copy",
       "copied": "Copied",
-      "copyFailed": "Copy failed"
+      "copyFailed": "Copy failed",
+      "saveToDocuments": "Save to documents",
+      "savedToDocuments": "Saved to documents",
+      "saveToDocumentsFailed": "Could not save to documents"
     },
     "replyQuote": {
       "photo": "[Photo]",
@@ -583,7 +588,8 @@
       "contactSince": "Contact since",
       "call": "Call",
       "openContact": "Open contact",
-      "copy": "Copy"
+      "copy": "Copy",
+      "documents": "Documents"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -703,7 +709,8 @@
         "tags": "Tags",
         "noTags": "No tags",
         "noDeals": "No deals",
-        "addNotePlaceholder": "Add a note..."
+        "addNotePlaceholder": "Add a note...",
+        "documents": "Documents"
       },
       "actions": {
         "edit": "Edit",
@@ -937,7 +944,9 @@
       "toastReopened": "Deal reopened",
       "toastFailedDelete": "Failed to delete deal",
       "toastDeleted": "Deal deleted",
-      "optional": "optional"
+      "optional": "optional",
+      "documents": "Documents",
+      "documentsHint": "Files added here also show on the deal's contact."
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -2877,7 +2886,8 @@
       "createFlows": "create flows",
       "createPipelines": "create pipelines",
       "createDeals": "create deals",
-      "sendMessages": "send messages"
+      "sendMessages": "send messages",
+      "uploadDocuments": "upload documents"
     }
   },
   "Presence": {
@@ -3425,6 +3435,157 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "documents": {
+      "notFound": "Document not found",
+      "invalidRequest": "Invalid request",
+      "invalidName": "Give the file a valid name",
+      "emptyFile": "This file is empty",
+      "tooLarge": "Files can be up to 100 MB",
+      "invalidTarget": "That contact, deal or folder was not found",
+      "folderNotFound": "Folder not found",
+      "folderNameRequired": "Folder name must be 1 to 80 characters",
+      "folderExists": "A folder with this name already exists",
+      "notUploaded": "The file has not finished uploading",
+      "sizeMismatch": "The uploaded file did not match and was removed. Upload it again.",
+      "linkTargetRequired": "Choose a contact or a deal",
+      "messageHasNoMedia": "This message has no attachment to save",
+      "storageFailed": "File storage did not respond. Try again.",
+      "storageNotConfigured": "File storage is not set up on this server"
+    }
+  },
+  "Documents": {
+    "page": {
+      "title": "Documents",
+      "subtitle": "Every file your team keeps on a contact, a deal or a chat, in one place",
+      "search": "Search files",
+      "upload": "Upload",
+      "retry": "Try again",
+      "errorLoad": "Could not load documents",
+      "folders": "Folders",
+      "noFolder": "No folder",
+      "newFolder": "New folder",
+      "folderName": "Folder name",
+      "folderFailed": "Could not create the folder",
+      "fileCount": "{count, plural, one {# file} other {# files}}",
+      "files": "Files",
+      "filters": {
+        "all": "All",
+        "contacts": "Contacts",
+        "deals": "Deals",
+        "inbox": "From chats",
+        "unlinked": "Not linked"
+      },
+      "emptyTitle": "No documents yet",
+      "emptyHint": "Upload a file, or drop one anywhere on this page.",
+      "emptyFilterTitle": "Nothing matches",
+      "emptyFilterHint": "Try another filter, folder or search.",
+      "table": {
+        "name": "Name",
+        "linkedTo": "Linked to",
+        "addedBy": "Added by",
+        "added": "Added",
+        "size": "Size"
+      },
+      "notLinked": "Not linked",
+      "loading": "Loading…",
+      "loadMore": "Show {count} more",
+      "storage": "Storage",
+      "storageByType": "Storage used by file type",
+      "storagePrivate": "Private storage. Links expire after 15 minutes.",
+      "glance": "At a glance",
+      "glanceRows": {
+        "contacts": "On contacts",
+        "deals": "On deals",
+        "inbox": "Saved from chats",
+        "unlinked": "Not linked to anything"
+      }
+    },
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Image",
+      "spreadsheet": "Spreadsheet",
+      "document": "Document",
+      "audio": "Audio",
+      "video": "Video",
+      "other": "Other"
+    },
+    "sources": {
+      "library": "Library",
+      "contact": "Contact",
+      "deal": "Deal",
+      "inbox": "Chat"
+    },
+    "picker": {
+      "search": "Search contacts and deals",
+      "noResults": "Nothing found",
+      "contact": "Contact",
+      "deal": "Deal"
+    },
+    "upload": {
+      "title": "Upload files",
+      "drop": "Drop files here or browse",
+      "limits": "PDF, images, Office files, audio and video. Up to 100 MB each.",
+      "emptyFile": "This file is empty",
+      "tooLarge": "Larger than 100 MB",
+      "failed": "Upload failed",
+      "uploaded": "{count, plural, one {# file uploaded} other {# files uploaded}}",
+      "done": "Done",
+      "notUploaded": "Not uploaded",
+      "remove": "Remove {name}",
+      "linkTo": "Link to",
+      "removeLink": "Remove link to {name}",
+      "addAnother": "Add another",
+      "contactOrDeal": "Contact or deal",
+      "linkHint": "Optional. Files with no link stay in the library, for things like catalogues.",
+      "folder": "Folder",
+      "noFolder": "No folder",
+      "cancel": "Cancel",
+      "uploading": "Uploading…",
+      "uploadCount": "{count, plural, =0 {Upload} one {Upload # file} other {Upload # files}}"
+    },
+    "menu": {
+      "more": "More actions for {name}",
+      "open": "Open",
+      "download": "Download",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied. It works for 15 minutes.",
+      "linkFailed": "Could not create a link",
+      "delete": "Delete",
+      "deleteTitle": "Delete this file?",
+      "deleteBody": "{name} will be removed from every contact and deal it is linked to. This cannot be undone.",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "deleteConfirm": "Delete file",
+      "deleted": "File deleted",
+      "deleteFailed": "Could not delete the file"
+    },
+    "drawer": {
+      "title": "File details",
+      "loadFailed": "Could not load this file",
+      "saveFailed": "Could not save the change",
+      "type": "Type",
+      "size": "Size",
+      "addedBy": "Added by",
+      "added": "Added",
+      "cameFrom": "Came from",
+      "folder": "Folder",
+      "noFolder": "No folder",
+      "moved": "Folder updated",
+      "linkedTo": "Linked to",
+      "unlink": "Remove link to {name}",
+      "unlinked": "Link removed",
+      "addLink": "Link to a contact or deal",
+      "linked": "Linked to {name}",
+      "linkNote": "One file can sit on several records. Removing a link never deletes the file.",
+      "storage": "Storage",
+      "storageNote": "Private. Download and share links are signed and stop working after 15 minutes."
+    },
+    "panel": {
+      "loadFailed": "Could not load documents",
+      "drop": "Drop files here or browse to attach them to {name}",
+      "empty": "No documents yet",
+      "more": "{count} more in Documents"
     }
   }
 }

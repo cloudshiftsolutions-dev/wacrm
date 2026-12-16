@@ -52,7 +52,8 @@
     "shopOverview": "상점 개요",
     "orders": "주문",
     "catalogue": "카탈로그",
-    "more": "더보기"
+    "more": "더보기",
+    "documents": "문서"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -74,7 +75,8 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "documents": "문서"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -510,7 +512,10 @@
       "reactWith": "{emoji}(으)로 반응하기",
       "nothingToCopy": "복사할 내용이 없습니다",
       "copied": "복사됨",
-      "copyFailed": "복사 실패"
+      "copyFailed": "복사 실패",
+      "saveToDocuments": "문서에 저장",
+      "savedToDocuments": "문서에 저장했습니다",
+      "saveToDocumentsFailed": "문서에 저장하지 못했습니다"
     },
     "replyQuote": {
       "photo": "[사진]",
@@ -583,7 +588,8 @@
       "contactSince": "등록일",
       "call": "전화하기",
       "openContact": "연락처 열기",
-      "copy": "복사"
+      "copy": "복사",
+      "documents": "문서"
     },
     "aiBanner": {
       "pausedTitle": "이 대화에서 AI 어시스턴트가 일시 중지됨",
@@ -703,7 +709,8 @@
         "tags": "태그",
         "noTags": "태그 없음",
         "noDeals": "딜 없음",
-        "addNotePlaceholder": "메모 추가..."
+        "addNotePlaceholder": "메모 추가...",
+        "documents": "문서"
       },
       "actions": {
         "edit": "수정",
@@ -937,7 +944,9 @@
       "toastReopened": "딜이 재개되었습니다",
       "toastFailedDelete": "딜을 삭제하지 못했습니다",
       "toastDeleted": "딜이 삭제되었습니다",
-      "optional": "선택"
+      "optional": "선택",
+      "documents": "문서",
+      "documentsHint": "여기에 추가한 파일은 거래의 연락처에도 표시됩니다."
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -2877,7 +2886,8 @@
       "createFlows": "플로우를 만들",
       "createPipelines": "파이프라인을 만들",
       "createDeals": "거래를 만들",
-      "sendMessages": "메시지를 보낼"
+      "sendMessages": "메시지를 보낼",
+      "uploadDocuments": "문서 업로드"
     }
   },
   "Presence": {
@@ -3425,6 +3435,157 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "documents": {
+      "notFound": "문서를 찾을 수 없습니다",
+      "invalidRequest": "잘못된 요청입니다",
+      "invalidName": "올바른 파일 이름을 입력하세요",
+      "emptyFile": "빈 파일입니다",
+      "tooLarge": "파일은 최대 100MB까지 가능합니다",
+      "invalidTarget": "해당 연락처, 거래 또는 폴더를 찾을 수 없습니다",
+      "folderNotFound": "폴더를 찾을 수 없습니다",
+      "folderNameRequired": "폴더 이름은 1~80자여야 합니다",
+      "folderExists": "같은 이름의 폴더가 이미 있습니다",
+      "notUploaded": "파일 업로드가 아직 끝나지 않았습니다",
+      "sizeMismatch": "업로드된 파일이 일치하지 않아 삭제했습니다. 다시 업로드하세요.",
+      "linkTargetRequired": "연락처 또는 거래를 선택하세요",
+      "messageHasNoMedia": "이 메시지에는 저장할 첨부 파일이 없습니다",
+      "storageFailed": "파일 저장소가 응답하지 않았습니다. 다시 시도하세요.",
+      "storageNotConfigured": "이 서버에 파일 저장소가 설정되지 않았습니다"
+    }
+  },
+  "Documents": {
+    "page": {
+      "title": "문서",
+      "subtitle": "팀이 연락처, 거래, 채팅에 보관하는 모든 파일을 한곳에서 확인하세요",
+      "search": "파일 검색",
+      "upload": "업로드",
+      "retry": "다시 시도",
+      "errorLoad": "문서를 불러오지 못했습니다",
+      "folders": "폴더",
+      "noFolder": "폴더 없음",
+      "newFolder": "새 폴더",
+      "folderName": "폴더 이름",
+      "folderFailed": "폴더를 만들지 못했습니다",
+      "fileCount": "{count, plural, other {파일 #개}}",
+      "files": "파일",
+      "filters": {
+        "all": "전체",
+        "contacts": "연락처",
+        "deals": "거래",
+        "inbox": "채팅에서",
+        "unlinked": "연결 안 됨"
+      },
+      "emptyTitle": "아직 문서가 없습니다",
+      "emptyHint": "파일을 업로드하거나 이 페이지 아무 곳에나 끌어다 놓으세요.",
+      "emptyFilterTitle": "일치하는 항목이 없습니다",
+      "emptyFilterHint": "다른 필터, 폴더 또는 검색어를 사용해 보세요.",
+      "table": {
+        "name": "이름",
+        "linkedTo": "연결 대상",
+        "addedBy": "추가한 사람",
+        "added": "추가일",
+        "size": "크기"
+      },
+      "notLinked": "연결 안 됨",
+      "loading": "불러오는 중…",
+      "loadMore": "{count}개 더 보기",
+      "storage": "저장 공간",
+      "storageByType": "파일 유형별 사용 공간",
+      "storagePrivate": "비공개 저장소입니다. 링크는 15분 후 만료됩니다.",
+      "glance": "한눈에 보기",
+      "glanceRows": {
+        "contacts": "연락처에 연결됨",
+        "deals": "거래에 연결됨",
+        "inbox": "채팅에서 저장됨",
+        "unlinked": "어디에도 연결 안 됨"
+      }
+    },
+    "kinds": {
+      "pdf": "PDF",
+      "image": "이미지",
+      "spreadsheet": "스프레드시트",
+      "document": "문서",
+      "audio": "오디오",
+      "video": "동영상",
+      "other": "기타"
+    },
+    "sources": {
+      "library": "보관함",
+      "contact": "연락처",
+      "deal": "거래",
+      "inbox": "채팅"
+    },
+    "picker": {
+      "search": "연락처 및 거래 검색",
+      "noResults": "결과가 없습니다",
+      "contact": "연락처",
+      "deal": "거래"
+    },
+    "upload": {
+      "title": "파일 업로드",
+      "drop": "파일을 여기에 놓거나 찾아보기",
+      "limits": "PDF, 이미지, Office 파일, 오디오, 동영상. 파일당 최대 100MB.",
+      "emptyFile": "빈 파일입니다",
+      "tooLarge": "100MB를 초과합니다",
+      "failed": "업로드 실패",
+      "uploaded": "{count, plural, other {파일 #개 업로드됨}}",
+      "done": "완료",
+      "notUploaded": "업로드 안 됨",
+      "remove": "{name} 제거",
+      "linkTo": "연결 대상",
+      "removeLink": "{name} 연결 제거",
+      "addAnother": "추가",
+      "contactOrDeal": "연락처 또는 거래",
+      "linkHint": "선택 사항입니다. 연결하지 않은 파일은 카탈로그처럼 보관함에 남습니다.",
+      "folder": "폴더",
+      "noFolder": "폴더 없음",
+      "cancel": "취소",
+      "uploading": "업로드 중…",
+      "uploadCount": "{count, plural, =0 {업로드} other {파일 #개 업로드}}"
+    },
+    "menu": {
+      "more": "{name} 추가 작업",
+      "open": "열기",
+      "download": "다운로드",
+      "copyLink": "링크 복사",
+      "linkCopied": "링크를 복사했습니다. 15분 동안 사용할 수 있습니다.",
+      "linkFailed": "링크를 만들지 못했습니다",
+      "delete": "삭제",
+      "deleteTitle": "이 파일을 삭제할까요?",
+      "deleteBody": "{name} 파일이 연결된 모든 연락처와 거래에서 제거됩니다. 되돌릴 수 없습니다.",
+      "cancel": "취소",
+      "deleting": "삭제 중…",
+      "deleteConfirm": "파일 삭제",
+      "deleted": "파일을 삭제했습니다",
+      "deleteFailed": "파일을 삭제하지 못했습니다"
+    },
+    "drawer": {
+      "title": "파일 정보",
+      "loadFailed": "이 파일을 불러오지 못했습니다",
+      "saveFailed": "변경 사항을 저장하지 못했습니다",
+      "type": "유형",
+      "size": "크기",
+      "addedBy": "추가한 사람",
+      "added": "추가일",
+      "cameFrom": "출처",
+      "folder": "폴더",
+      "noFolder": "폴더 없음",
+      "moved": "폴더를 변경했습니다",
+      "linkedTo": "연결 대상",
+      "unlink": "{name} 연결 제거",
+      "unlinked": "연결을 제거했습니다",
+      "addLink": "연락처 또는 거래에 연결",
+      "linked": "{name}에 연결했습니다",
+      "linkNote": "파일 하나를 여러 항목에 연결할 수 있습니다. 연결을 제거해도 파일은 삭제되지 않습니다.",
+      "storage": "저장 위치",
+      "storageNote": "비공개입니다. 다운로드 및 공유 링크는 서명되어 있으며 15분 후 사용할 수 없습니다."
+    },
+    "panel": {
+      "loadFailed": "문서를 불러오지 못했습니다",
+      "drop": "파일을 여기에 놓거나 찾아보기로 {name}에 첨부",
+      "empty": "아직 문서가 없습니다",
+      "more": "문서에 {count}개 더 있음"
     }
   }
 }

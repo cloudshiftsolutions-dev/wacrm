@@ -14,6 +14,7 @@ import {
   GitBranch,
   LayoutDashboard,
   LogOut,
+  FolderOpen,
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
@@ -109,6 +110,7 @@ const navGroups: NavGroup[] = [
       { href: "/notifications", labelKey: "notifications", icon: Bell },
       { href: "/contacts", labelKey: "contacts", icon: Users },
       { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
+      { href: "/documents", labelKey: "documents", icon: FolderOpen },
     ],
   },
   {

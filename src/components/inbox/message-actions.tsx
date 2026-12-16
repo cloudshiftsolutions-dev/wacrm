@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { CornerUpLeft, Copy, SmilePlus } from "lucide-react";
+import { CornerUpLeft, Copy, FolderPlus, Loader2, SmilePlus } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { shouldOpenTouchToolbar } from "@/lib/inbox/context-menu";
@@ -12,6 +12,11 @@ import {
 } from "@/components/ui/popover";
 import type { Message } from "@/types";
 import { useTranslations } from "next-intl";
+import { useCan } from "@/hooks/use-can";
+import { documentsApi, notifyDocumentsChanged } from "@/lib/documents/client";
+
+/** Message kinds whose attachment can be kept in Documents. */
+const SAVABLE = new Set(["image", "document", "audio", "video"]);
 
 // WhatsApp's own quick-reaction bar starts with these six. Picking the same
 // set keeps the affordance familiar without pulling in a 300KB emoji library.
@@ -72,6 +77,25 @@ export function MessageActions({
       toast.error(t("copyFailed"));
     }
     setTouchOpen(false);
+  };
+
+  const canSave = useCan("send-messages");
+  const [saving, setSaving] = useState(false);
+  const savable = canSave && !!message.media_url && SAVABLE.has(message.content_type);
+
+  const handleSaveToDocuments = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await documentsApi.saveFromMessage(message.id);
+      notifyDocumentsChanged();
+      toast.success(t("savedToDocuments"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("saveToDocumentsFailed"));
+    } finally {
+      setSaving(false);
+      setTouchOpen(false);
+    }
   };
 
   const handlePickEmoji = (emoji: string) => {
@@ -156,6 +180,22 @@ export function MessageActions({
         >
           <Copy className="h-3.5 w-3.5" />
         </button>
+        {savable && (
+          <button
+            type="button"
+            onClick={handleSaveToDocuments}
+            disabled={saving}
+            className="flex h-5 w-5 items-center justify-center rounded-full text-popover-foreground hover:bg-muted hover:text-foreground"
+            aria-label={t("saveToDocuments")}
+            title={t("saveToDocuments")}
+          >
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FolderPlus className="h-3.5 w-3.5" />
+            )}
+          </button>
+        )}
       </div>
       </div>
     </div>

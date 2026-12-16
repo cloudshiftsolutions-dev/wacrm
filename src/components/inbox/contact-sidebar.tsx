@@ -19,7 +19,9 @@ import {
   Plus,
   X,
   ChevronUp,
+  FolderOpen,
 } from "lucide-react";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
 import { WhatsAppBadge } from "./whatsapp-badge";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -451,6 +453,16 @@ export function ContactSidebar({ contact, onClose }: ContactSidebarProps) {
             ))
           )}
         </div>
+        </PanelSection>
+
+        <PanelSection
+          title={tSidebar("documents")}
+          icon={<FolderOpen className="h-4 w-4 text-muted-foreground" />}
+        >
+          <DocumentsPanel
+            target={{ type: "contact", id: contact.id, label: displayName }}
+            limit={5}
+          />
         </PanelSection>
 
         <PanelSection

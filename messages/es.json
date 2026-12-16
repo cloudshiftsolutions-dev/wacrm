@@ -52,7 +52,8 @@
     "shopOverview": "Resumen de la tienda",
     "orders": "Pedidos",
     "catalogue": "Catálogo",
-    "more": "Más"
+    "more": "Más",
+    "documents": "Documentos"
   },
   "Header": {
     "dashboard": "Panel",
@@ -74,7 +75,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
-    "menuSignOut": "Cerrar sesión"
+    "menuSignOut": "Cerrar sesión",
+    "documents": "Documentos"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -510,7 +512,10 @@
       "reactWith": "Reaccionar con {emoji}",
       "nothingToCopy": "Nada que copiar",
       "copied": "Copiado",
-      "copyFailed": "Error al copiar"
+      "copyFailed": "Error al copiar",
+      "saveToDocuments": "Guardar en documentos",
+      "savedToDocuments": "Guardado en documentos",
+      "saveToDocumentsFailed": "No se pudo guardar en documentos"
     },
     "replyQuote": {
       "photo": "[Foto]",
@@ -583,7 +588,8 @@
       "contactSince": "Contacto desde",
       "call": "Llamar",
       "openContact": "Abrir contacto",
-      "copy": "Copiar"
+      "copy": "Copiar",
+      "documents": "Documentos"
     },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",
@@ -703,7 +709,8 @@
         "tags": "Etiquetas",
         "noTags": "Sin etiquetas",
         "noDeals": "Sin negocios",
-        "addNotePlaceholder": "Agregar una nota..."
+        "addNotePlaceholder": "Agregar una nota...",
+        "documents": "Documentos"
       },
       "actions": {
         "edit": "Editar",
@@ -937,7 +944,9 @@
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
       "toastDeleted": "Negocio eliminado",
-      "optional": "opcional"
+      "optional": "opcional",
+      "documents": "Documentos",
+      "documentsHint": "Los archivos añadidos aquí también aparecen en el contacto del negocio."
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -2877,7 +2886,8 @@
       "createFlows": "crear flujos",
       "createPipelines": "crear pipelines",
       "createDeals": "crear negocios",
-      "sendMessages": "enviar mensajes"
+      "sendMessages": "enviar mensajes",
+      "uploadDocuments": "subir documentos"
     }
   },
   "Presence": {
@@ -3425,6 +3435,157 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "documents": {
+      "notFound": "Documento no encontrado",
+      "invalidRequest": "Solicitud no válida",
+      "invalidName": "Ponle un nombre válido al archivo",
+      "emptyFile": "Este archivo está vacío",
+      "tooLarge": "Los archivos pueden pesar hasta 100 MB",
+      "invalidTarget": "No se encontró ese contacto, negocio o carpeta",
+      "folderNotFound": "Carpeta no encontrada",
+      "folderNameRequired": "El nombre de la carpeta debe tener entre 1 y 80 caracteres",
+      "folderExists": "Ya existe una carpeta con este nombre",
+      "notUploaded": "El archivo aún no terminó de subirse",
+      "sizeMismatch": "El archivo subido no coincidía y se eliminó. Súbelo de nuevo.",
+      "linkTargetRequired": "Elige un contacto o un negocio",
+      "messageHasNoMedia": "Este mensaje no tiene un adjunto para guardar",
+      "storageFailed": "El almacenamiento de archivos no respondió. Inténtalo de nuevo.",
+      "storageNotConfigured": "El almacenamiento de archivos no está configurado en este servidor"
+    }
+  },
+  "Documents": {
+    "page": {
+      "title": "Documentos",
+      "subtitle": "Todos los archivos que tu equipo guarda en un contacto, un negocio o un chat, en un solo lugar",
+      "search": "Buscar archivos",
+      "upload": "Subir",
+      "retry": "Reintentar",
+      "errorLoad": "No se pudieron cargar los documentos",
+      "folders": "Carpetas",
+      "noFolder": "Sin carpeta",
+      "newFolder": "Nueva carpeta",
+      "folderName": "Nombre de la carpeta",
+      "folderFailed": "No se pudo crear la carpeta",
+      "fileCount": "{count, plural, one {# archivo} other {# archivos}}",
+      "files": "Archivos",
+      "filters": {
+        "all": "Todos",
+        "contacts": "Contactos",
+        "deals": "Negocios",
+        "inbox": "De chats",
+        "unlinked": "Sin vincular"
+      },
+      "emptyTitle": "Aún no hay documentos",
+      "emptyHint": "Sube un archivo o suéltalo en cualquier parte de esta página.",
+      "emptyFilterTitle": "Nada coincide",
+      "emptyFilterHint": "Prueba con otro filtro, carpeta o búsqueda.",
+      "table": {
+        "name": "Nombre",
+        "linkedTo": "Vinculado a",
+        "addedBy": "Añadido por",
+        "added": "Añadido",
+        "size": "Tamaño"
+      },
+      "notLinked": "Sin vincular",
+      "loading": "Cargando…",
+      "loadMore": "Mostrar {count} más",
+      "storage": "Almacenamiento",
+      "storageByType": "Almacenamiento usado por tipo de archivo",
+      "storagePrivate": "Almacenamiento privado. Los enlaces caducan a los 15 minutos.",
+      "glance": "De un vistazo",
+      "glanceRows": {
+        "contacts": "En contactos",
+        "deals": "En negocios",
+        "inbox": "Guardados de chats",
+        "unlinked": "Sin vincular a nada"
+      }
+    },
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Imagen",
+      "spreadsheet": "Hoja de cálculo",
+      "document": "Documento",
+      "audio": "Audio",
+      "video": "Video",
+      "other": "Otro"
+    },
+    "sources": {
+      "library": "Biblioteca",
+      "contact": "Contacto",
+      "deal": "Negocio",
+      "inbox": "Chat"
+    },
+    "picker": {
+      "search": "Buscar contactos y negocios",
+      "noResults": "No se encontró nada",
+      "contact": "Contacto",
+      "deal": "Negocio"
+    },
+    "upload": {
+      "title": "Subir archivos",
+      "drop": "Suelta archivos aquí o búscalos",
+      "limits": "PDF, imágenes, archivos de Office, audio y video. Hasta 100 MB cada uno.",
+      "emptyFile": "Este archivo está vacío",
+      "tooLarge": "Pesa más de 100 MB",
+      "failed": "Error al subir",
+      "uploaded": "{count, plural, one {# archivo subido} other {# archivos subidos}}",
+      "done": "Listo",
+      "notUploaded": "No subido",
+      "remove": "Quitar {name}",
+      "linkTo": "Vincular a",
+      "removeLink": "Quitar vínculo con {name}",
+      "addAnother": "Añadir otro",
+      "contactOrDeal": "Contacto o negocio",
+      "linkHint": "Opcional. Los archivos sin vínculo quedan en la biblioteca, por ejemplo catálogos.",
+      "folder": "Carpeta",
+      "noFolder": "Sin carpeta",
+      "cancel": "Cancelar",
+      "uploading": "Subiendo…",
+      "uploadCount": "{count, plural, =0 {Subir} one {Subir # archivo} other {Subir # archivos}}"
+    },
+    "menu": {
+      "more": "Más acciones para {name}",
+      "open": "Abrir",
+      "download": "Descargar",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado. Funciona durante 15 minutos.",
+      "linkFailed": "No se pudo crear el enlace",
+      "delete": "Eliminar",
+      "deleteTitle": "¿Eliminar este archivo?",
+      "deleteBody": "{name} se quitará de todos los contactos y negocios a los que está vinculado. Esto no se puede deshacer.",
+      "cancel": "Cancelar",
+      "deleting": "Eliminando…",
+      "deleteConfirm": "Eliminar archivo",
+      "deleted": "Archivo eliminado",
+      "deleteFailed": "No se pudo eliminar el archivo"
+    },
+    "drawer": {
+      "title": "Detalles del archivo",
+      "loadFailed": "No se pudo cargar este archivo",
+      "saveFailed": "No se pudo guardar el cambio",
+      "type": "Tipo",
+      "size": "Tamaño",
+      "addedBy": "Añadido por",
+      "added": "Añadido",
+      "cameFrom": "Origen",
+      "folder": "Carpeta",
+      "noFolder": "Sin carpeta",
+      "moved": "Carpeta actualizada",
+      "linkedTo": "Vinculado a",
+      "unlink": "Quitar vínculo con {name}",
+      "unlinked": "Vínculo quitado",
+      "addLink": "Vincular a un contacto o negocio",
+      "linked": "Vinculado a {name}",
+      "linkNote": "Un archivo puede estar en varios registros. Quitar un vínculo nunca elimina el archivo.",
+      "storage": "Almacenamiento",
+      "storageNote": "Privado. Los enlaces de descarga y para compartir están firmados y dejan de funcionar a los 15 minutos."
+    },
+    "panel": {
+      "loadFailed": "No se pudieron cargar los documentos",
+      "drop": "Suelta archivos aquí o búscalos para adjuntarlos a {name}",
+      "empty": "Aún no hay documentos",
+      "more": "{count} más en Documentos"
     }
   }
 }
