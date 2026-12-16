@@ -1136,7 +1136,11 @@
         "audienceSummary": "Audience Summary",
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
-        "selectTypeForEstimate": "Select an audience type to see the estimate."
+        "selectTypeForEstimate": "Select an audience type to see the estimate.",
+        "recipientList": "Recipients",
+        "noName": "No name",
+        "andMore": "and {count} more",
+        "tooManyToList": "Too many people to list here. Check the audience with the filters above."
       },
       "personalize": {
         "title": "Personalize Variables",

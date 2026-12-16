@@ -1136,7 +1136,11 @@
         "audienceSummary": "Resumo do público",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
-        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa."
+        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
+        "recipientList": "Destinatários",
+        "noName": "Sem nome",
+        "andMore": "e mais {count}",
+        "tooManyToList": "Pessoas demais para listar aqui. Confira o público com os filtros acima."
       },
       "personalize": {
         "title": "Personalizar variáveis",

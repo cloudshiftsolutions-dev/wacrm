@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import {
   countAudience,
+  previewAudience,
+  type AudiencePreviewPerson,
   type AudienceConfig,
   type AudienceType,
   type CustomFieldFilter,
@@ -27,6 +29,11 @@ import {
   Globe,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+/** Names are listed for audiences up to this size; past it, only the count. */
+const PREVIEW_MAX_AUDIENCE = 2000;
+/** Rows shown in the list; the rest are summed up as "and N more". */
+const PREVIEW_SHOWN = 100;
 
 interface Step2Props {
   audience: AudienceConfig;
@@ -86,6 +93,8 @@ export function Step2SelectAudience({
   const [loadingFields, setLoadingFields] = useState(false);
   const [estimatedCount, setEstimatedCount] = useState<number | null>(null);
   const [loadingCount, setLoadingCount] = useState(false);
+  // Names of the people the broadcast will reach, loaded with the count.
+  const [people, setPeople] = useState<AudiencePreviewPerson[] | null>(null);
   // The picked file's name, shown back to the user. The parsed rows
   // themselves live on `audience.csvContacts` (owned by the wizard) so
   // they survive stepping forward and back.
@@ -137,20 +146,28 @@ export function Step2SelectAudience({
     const seq = ++estimateSeq.current;
     setLoadingCount(true);
     let count: number | null;
+    let names: AudiencePreviewPerson[] | null = null;
+    const config: AudienceConfig = {
+      type: audience.type,
+      tagIds: audience.tagIds,
+      customField: audience.customField,
+      csvContacts: audience.csvContacts,
+      excludeTagIds: audience.excludeTagIds,
+      countryCode: audience.countryCode,
+    };
     try {
-      count = await countAudience(createClient(), {
-        type: audience.type,
-        tagIds: audience.tagIds,
-        customField: audience.customField,
-        csvContacts: audience.csvContacts,
-        excludeTagIds: audience.excludeTagIds,
-        countryCode: audience.countryCode,
-      });
+      const db = createClient();
+      count = await countAudience(db, config);
+      // Only list names when there is an audience; a large one is capped below.
+      if (count !== null && count > 0 && count <= PREVIEW_MAX_AUDIENCE) {
+        names = await previewAudience(db, config).catch(() => null);
+      }
     } catch {
       count = null;
     }
     if (seq !== estimateSeq.current) return;
     setEstimatedCount(count);
+    setPeople(names);
     setLoadingCount(false);
   }, [
     audience.type,
@@ -483,13 +500,37 @@ export function Step2SelectAudience({
             <span className="text-xs text-muted-foreground">{t('selectAudience.calculating')}</span>
           </div>
         ) : estimatedCount !== null ? (
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" />
-            <span className="text-sm text-foreground">
-              {estimatedCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-muted-foreground">{t('selectAudience.estimatedRecipients')}</span>
-          </div>
+          <>
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" />
+              <span className="text-sm text-foreground">
+                {estimatedCount.toLocaleString()}
+              </span>
+              <span className="text-xs text-muted-foreground">{t('selectAudience.estimatedRecipients')}</span>
+            </div>
+            {people && people.length > 0 ? (
+              <ul
+                aria-label={t('selectAudience.recipientList')}
+                className="mt-3 max-h-56 divide-y divide-border overflow-y-auto rounded-xl border border-border"
+              >
+                {people.slice(0, PREVIEW_SHOWN).map((person, i) => (
+                  <li key={`${person.phone}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                    <span className="min-w-0 truncate text-foreground">
+                      {person.name ?? t('selectAudience.noName')}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{person.phone}</span>
+                  </li>
+                ))}
+                {people.length > PREVIEW_SHOWN && (
+                  <li className="px-3 py-2 text-xs text-muted-foreground">
+                    {t('selectAudience.andMore', { count: people.length - PREVIEW_SHOWN })}
+                  </li>
+                )}
+              </ul>
+            ) : estimatedCount > PREVIEW_MAX_AUDIENCE ? (
+              <p className="mt-2 text-xs text-muted-foreground">{t('selectAudience.tooManyToList')}</p>
+            ) : null}
+          </>
         ) : (
           <p className="text-xs text-muted-foreground">
             {t('selectAudience.selectTypeForEstimate')}
