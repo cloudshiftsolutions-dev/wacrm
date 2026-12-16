@@ -641,16 +641,15 @@ function InboxPageInner() {
         </div>
       )}
 
-      {/* On desktop each column is its own rounded panel on a light
-          canvas; on phones a single pane fills the screen edge to edge. */}
-      <div className="flex flex-1 overflow-hidden lg:gap-3 lg:p-3">
+      {/* Columns fill the screen edge to edge, split by thin lines. */}
+      <div className="flex flex-1 overflow-hidden bg-card">
 
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
             thread can occupy the full width. Always visible on lg+. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 lg:flex-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border",
+            "flex h-full min-w-0 flex-1 lg:flex-none lg:overflow-hidden lg:border-r lg:border-border",
             hasActiveConv ? "hidden lg:flex" : "flex",
           )}
         >
@@ -678,7 +677,7 @@ function InboxPageInner() {
             on the right. Issue #165. */}
         <div
           className={cn(
-            "flex h-full min-w-0 flex-1 lg:flex lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border",
+            "flex h-full min-w-0 flex-1 lg:flex lg:overflow-hidden",
             hasActiveConv ? "flex" : "hidden lg:flex",
           )}
         >
@@ -706,7 +705,7 @@ function InboxPageInner() {
             Below `lg` it isn't rendered at all (`panelFits`), so the
             toggle — which is itself desktop-only — never affects it. */}
         {contactPanelOpen && panelFits && (
-          <div className="hidden overflow-hidden rounded-2xl border border-border lg:block">
+          <div className="hidden overflow-hidden border-l border-border lg:block">
             <ContactSidebar
               contact={activeContact}
               onClose={handleToggleContactPanel}

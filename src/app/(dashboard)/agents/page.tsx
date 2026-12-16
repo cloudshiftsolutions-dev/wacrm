@@ -39,7 +39,7 @@ export default function AgentsPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="w-full">
       {decided ? (
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
           <div className="flex flex-wrap items-start justify-between gap-4">

@@ -430,8 +430,8 @@ export default function ContactsPage() {
   return (
     // Fills the shell's fit-screen <main>: the card stays put and only the
     // table scrolls inside it.
-    <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4 lg:p-6">
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card">
       {/* Title bar */}
       <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex items-baseline gap-3">
