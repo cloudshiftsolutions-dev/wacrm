@@ -93,6 +93,34 @@ export function matchReplyId(
 }
 
 /**
+ * A typed answer to a button or list message: the option's number as shown
+ * in the text version of the menu ("2", "2.", "2)") or its title, any case.
+ * Numbers follow the button order, or list rows in section order, which is
+ * how the WA-AKG gateway (no real buttons) numbers them. Null when nothing
+ * matches.
+ */
+export function matchTypedReply(
+  node: { node_type: string; config: Record<string, unknown> },
+  text: string,
+): string | null {
+  const options: { title: string; next_node_key: string }[] =
+    node.node_type === "send_buttons"
+      ? ((node.config as unknown as SendButtonsNodeConfig).buttons ?? [])
+      : node.node_type === "send_list"
+        ? ((node.config as unknown as SendListNodeConfig).sections ?? []).flatMap(
+            (section) => section.rows ?? [],
+          )
+        : [];
+  if (options.length === 0) return null;
+  const typed = text.trim().replace(/\s+/g, " ");
+  const number = /^(\d{1,2})\s*[.)]?$/.exec(typed);
+  if (number) return options[Number(number[1]) - 1]?.next_node_key ?? null;
+  const wanted = typed.toLowerCase();
+  const hit = options.find((o) => o.title.trim().replace(/\s+/g, " ").toLowerCase() === wanted);
+  return hit?.next_node_key ?? null;
+}
+
+/**
  * Case-insensitive contains/exact match against a list of keywords.
  * Used by the trigger evaluator. Stable enough that the v3 builder
  * UI can preview matches by passing canned strings.
@@ -1100,6 +1128,14 @@ async function handleReplyForActiveRun(
       currentNode.node_type === "send_list")
   ) {
     matched = matchReplyId(currentNode, message.reply_id);
+  } else if (
+    message.kind === "text" &&
+    (currentNode.node_type === "send_buttons" ||
+      currentNode.node_type === "send_list")
+  ) {
+    // Typed instead of tapped: the WA-AKG gateway sends menus as numbered
+    // text, and people type on Meta too.
+    matched = matchTypedReply(currentNode, message.text);
   } else if (
     message.kind === "text" &&
     currentNode.node_type === "collect_input"
