@@ -833,9 +833,9 @@
       "title": "Campos personalizados",
       "desc": "Define campos adicionales para los contactos (p. ej. código postal, origen del lead). Aparecen en todos los contactos y en la acción de automatización “Actualizar campo del contacto”.",
       "addField": "Agregar",
-      "fieldName": "Nombre del nuevo campo…",
+      "fieldName": "Nombre del nuevo campo",
       "loading": "Cargando…",
-      "empty": "Aún no hay campos personalizados.",
+      "empty": "Aún no hay campos personalizados",
       "renameAria": "Renombrar {name}",
       "deleteTitle": "Eliminar campo",
       "deleteConfirm": "¿Eliminar \"{name}\"? Esto también elimina su valor guardado en todos los contactos. No se puede deshacer.",
@@ -845,7 +845,12 @@
       "toastCreated": "\"{name}\" creado.",
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
-      "toastDeleted": "\"{name}\" eliminado."
+      "toastDeleted": "\"{name}\" eliminado.",
+      "colField": "Campo",
+      "colType": "Tipo",
+      "colCreated": "Creado",
+      "newField": "Nuevo campo",
+      "typeText": "Texto"
     }
   },
   "Pipelines": {

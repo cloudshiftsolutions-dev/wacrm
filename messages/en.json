@@ -833,9 +833,9 @@
       "title": "Custom fields",
       "desc": "Define extra contact fields (e.g. ZIP code, lead source). They appear on every contact and in the “Update Contact Field” automation action.",
       "addField": "Add",
-      "fieldName": "New field name…",
+      "fieldName": "New field name",
       "loading": "Loading…",
-      "empty": "No custom fields yet.",
+      "empty": "No custom fields yet",
       "renameAria": "Rename {name}",
       "deleteTitle": "Delete field",
       "deleteConfirm": "Delete \"{name}\"? This also removes its stored value on every contact. This cannot be undone.",
@@ -845,7 +845,12 @@
       "toastCreated": "Created \"{name}\".",
       "toastRenameFailed": "Could not rename field.",
       "toastDeleteFailed": "Could not delete field.",
-      "toastDeleted": "Deleted \"{name}\"."
+      "toastDeleted": "Deleted \"{name}\".",
+      "colField": "Field",
+      "colType": "Type",
+      "colCreated": "Created",
+      "newField": "New field",
+      "typeText": "Text"
     }
   },
   "Pipelines": {

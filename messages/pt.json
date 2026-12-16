@@ -833,9 +833,9 @@
       "title": "Campos personalizados",
       "desc": "Defina campos extras para os contatos (ex.: CEP, origem do lead). Eles aparecem em todos os contatos e na ação de automação “Atualizar campo do contato”.",
       "addField": "Adicionar",
-      "fieldName": "Nome do novo campo…",
+      "fieldName": "Nome do novo campo",
       "loading": "Carregando…",
-      "empty": "Nenhum campo personalizado ainda.",
+      "empty": "Nenhum campo personalizado ainda",
       "renameAria": "Renomear {name}",
       "deleteTitle": "Excluir campo",
       "deleteConfirm": "Excluir \"{name}\"? Isso também remove o valor armazenado em todos os contatos. Não é possível desfazer.",
@@ -845,7 +845,12 @@
       "toastCreated": "\"{name}\" criado.",
       "toastRenameFailed": "Não foi possível renomear o campo.",
       "toastDeleteFailed": "Não foi possível excluir o campo.",
-      "toastDeleted": "\"{name}\" excluído."
+      "toastDeleted": "\"{name}\" excluído.",
+      "colField": "Campo",
+      "colType": "Tipo",
+      "colCreated": "Criado",
+      "newField": "Novo campo",
+      "typeText": "Texto"
     }
   },
   "Pipelines": {
