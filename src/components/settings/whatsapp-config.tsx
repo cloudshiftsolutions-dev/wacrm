@@ -1,29 +1,46 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
   Eye,
   EyeOff,
   Copy,
-  CheckCircle2,
+  Check,
   XCircle,
   Loader2,
   ExternalLink,
   Zap,
   AlertTriangle,
   RotateCcw,
+  Phone,
+  KeyRound,
+  Link2,
+  FileText,
+  Pencil,
+  RefreshCw,
+  type LucideIcon,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
+import {
+  SettingsPanel,
+  SettingsTabs,
+  SettingsBlock,
+  SettingsField,
+  SettingsSaveBar,
+  useSettingsView,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+  settingsGhostButtonClass,
+} from './settings-layout';
+import { SettingsChip } from './settings-chip';
 import {
   Accordion,
   AccordionItem,
@@ -61,8 +78,107 @@ type WabaSubscription = {
   error?: string;
 };
 
+const WA_VIEWS = ['connection', 'api', 'webhook', 'media'] as const;
+type WaView = (typeof WA_VIEWS)[number];
+
+type Tone = 'good' | 'warn' | 'bad' | 'muted';
+const TONE_DOT: Record<Tone, string> = {
+  good: 'bg-status-good',
+  warn: 'bg-status-warning',
+  bad: 'bg-status-critical',
+  muted: 'bg-muted-foreground',
+};
+
+function Dot({ tone }: { tone: Tone }) {
+  return (
+    <span aria-hidden className={cn('inline-block size-1.5 shrink-0 rounded-full', TONE_DOT[tone])} />
+  );
+}
+
+function formatSince(iso?: string | null) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function sentenceStart(s: string) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
+/** Copy icon that sits inside a mono input, flips to a tick briefly. */
+function CopyIconButton({
+  value,
+  label,
+  onCopy,
+}: {
+  value: string;
+  label: string;
+  /** Replaces the default clipboard write (e.g. to add a toast). */
+  onCopy?: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={!value}
+      onClick={() => {
+        if (!value) return;
+        if (onCopy) onCopy();
+        else navigator.clipboard.writeText(value);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      }}
+      className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+    >
+      {copied ? (
+        <Check className="size-4 text-status-good" strokeWidth={1.5} />
+      ) : (
+        <Copy className="size-4" strokeWidth={1.5} />
+      )}
+    </button>
+  );
+}
+
+/** Bordered status card: icon tile, title + sub line, chip, actions. */
+function StatusCard({
+  icon: Icon,
+  title,
+  sub,
+  chip,
+  actions,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  sub?: ReactNode;
+  chip?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-[12px] border border-border bg-card p-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-muted text-muted-foreground">
+        <Icon className="size-4" strokeWidth={1.5} />
+      </span>
+      <div className="min-w-0 flex-1 sm:flex-none">
+        <div className="truncate font-medium text-foreground">{title}</div>
+        {sub ? <div className="truncate text-[13px] text-muted-foreground">{sub}</div> : null}
+      </div>
+      {chip}
+      {actions ? <div className="flex items-center gap-2 sm:ml-auto">{actions}</div> : null}
+    </div>
+  );
+}
+
+const monoInputClass = cn(settingsInputClass, 'font-mono text-[13px]');
+const cardGhostButtonClass = cn(settingsGhostButtonClass, 'h-8 gap-1.5');
+
 export function WhatsAppConfig() {
   const t = useTranslations('Settings.whatsapp');
+  const ts = useTranslations('Settings');
+  const [view, setView] = useSettingsView(WA_VIEWS);
+  const tokenInputRef = useRef<HTMLInputElement>(null);
   const supabase = createClient();
   // After multi-user, whatsapp_config is one-row-per-account, not
   // one-row-per-user. We pull `accountId` straight off the auth
@@ -498,15 +614,12 @@ export function WhatsAppConfig() {
 
   if (loading) {
     return (
-      <section className="animate-in fade-in-50 duration-200">
-        <SettingsPanelHead
-          title={t("title")}
-          description={t("description")}
-        />
+      <SettingsPanel className="animate-in fade-in-50 duration-200">
+        <SettingsPanelHead title={t('title')} description={t('description')} />
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-6 animate-spin text-primary" />
+          <Loader2 className="size-5 animate-spin text-muted-foreground" strokeWidth={1.5} />
         </div>
-      </section>
+      </SettingsPanel>
     );
   }
 
@@ -518,12 +631,12 @@ export function WhatsAppConfig() {
   const renderMetaDetails = (meta: MetaErrorMeta) => (
     <div className="mt-2 space-y-0.5 text-[11px] leading-relaxed text-muted-foreground break-all">
       <p>
-        {t('metaErrorStep')}: <code>{meta.step}</code>
+        {t('metaErrorStep')}: <code className="font-mono">{meta.step}</code>
         {meta.code !== null && meta.code !== undefined && (
           <>
             {' · '}
             {t('metaErrorCode')}:{' '}
-            <code>
+            <code className="font-mono">
               {meta.code}
               {meta.subcode !== null && meta.subcode !== undefined ? `/${meta.subcode}` : ''}
             </code>
@@ -532,7 +645,7 @@ export function WhatsAppConfig() {
         {meta.fbtrace_id && (
           <>
             {' · '}
-            {t('metaErrorTrace')}: <code>{meta.fbtrace_id}</code>
+            {t('metaErrorTrace')}: <code className="font-mono">{meta.fbtrace_id}</code>
           </>
         )}
       </p>
@@ -547,591 +660,693 @@ export function WhatsAppConfig() {
 
   if (onGateway && !showMetaForm && config) {
     return (
-      <section className="animate-in fade-in-50 duration-200">
+      <SettingsPanel className="animate-in fade-in-50 duration-200">
         <SettingsPanelHead title={t('title')} description={t('description')} />
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <CheckCircle2 className="size-5 text-primary" />
-              {t('gatewayTitle')}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t('gatewayDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <Label className="text-muted-foreground">{t('gatewaySession')}</Label>
-              <p className="font-mono text-sm text-foreground">
-                {waAkgSessionId(config.phone_number_id)}
-              </p>
-            </div>
-            {canEditSettings && (
-              <div className="space-y-2 border-t border-border pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setPhoneNumberId('');
-                    setWabaId('');
-                    setShowMetaForm(true);
-                  }}
-                >
-                  {t('gatewayUseMeta')}
-                </Button>
+        <div className="pt-2">
+          <SettingsBlock title={t('gatewayTitle')} description={t('gatewayDescription')}>
+            <div className="flex flex-col gap-5">
+              <StatusCard
+                icon={Link2}
+                title={
+                  <span className="font-mono text-[13px]">
+                    {waAkgSessionId(config.phone_number_id)}
+                  </span>
+                }
+                sub={t('gatewaySession')}
+                chip={
+                  <SettingsChip variant="ok">
+                    <Dot tone="good" />
+                    {ts('overview.connected')}
+                  </SettingsChip>
+                }
+                actions={
+                  canEditSettings ? (
+                    <Button
+                      variant="ghost"
+                      className={cardGhostButtonClass}
+                      onClick={() => {
+                        setPhoneNumberId('');
+                        setWabaId('');
+                        setShowMetaForm(true);
+                      }}
+                    >
+                      {t('gatewayUseMeta')}
+                    </Button>
+                  ) : null
+                }
+              />
+              {canEditSettings && (
                 <p className="text-xs text-muted-foreground">{t('gatewayUseMetaHint')}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
+              )}
+            </div>
+          </SettingsBlock>
+        </div>
+      </SettingsPanel>
     );
   }
 
-  return (
-    <section className="animate-in fade-in-50 duration-200">
-      <SettingsPanelHead
-        title={t("title")}
-        description={t("description")}
-      />
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      {/* Main config form */}
-      <div className="space-y-6">
-        {onGateway && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm text-muted-foreground">
-            <span>{t('gatewayUseMetaHint')}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (config) setPhoneNumberId(config.phone_number_id);
-                setWabaId(config?.waba_id ?? '');
-                setShowMetaForm(false);
-              }}
-            >
-              {t('gatewayBack')}
-            </Button>
-          </div>
+  const connected = connectionStatus === 'connected';
+  const mediaNeedsAttention = Boolean(config) && !mirrorMedia;
+
+  const resetButton = config ? (
+    <Button
+      variant="ghost"
+      onClick={handleReset}
+      disabled={resetting}
+      className={cn(
+        settingsGhostButtonClass,
+        'gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30',
+      )}
+    >
+      {resetting ? (
+        <>
+          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+          {t('resetting')}
+        </>
+      ) : (
+        <>
+          <RotateCcw className="size-4" strokeWidth={1.5} />
+          {t('resetConfig')}
+        </>
+      )}
+    </Button>
+  ) : null;
+
+  const saveBar = (
+    <SettingsSaveBar
+      note={config && !tokenEdited ? t('tokenHidden') : undefined}
+    >
+      {resetButton}
+      <Button
+        onClick={handleSave}
+        disabled={saving}
+        className={cn(settingsPrimaryButtonClass, 'gap-1.5')}
+      >
+        {saving ? (
+          <>
+            <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+            {t('saving')}
+          </>
+        ) : (
+          t('saveConfig')
         )}
-        {/* Corrupted-token reset banner */}
-        {showResetBanner && (
-          <Alert className="bg-warn-soft border-status-warning/25">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="size-5 text-status-warning mt-0.5 shrink-0" />
-              <div className="flex-1">
-                <AlertTitle className="text-foreground mb-1">
-                  {t('tokenCorrupted')}
-                </AlertTitle>
-                <AlertDescription className="text-foreground/80 text-sm">
-                  {statusMessage}
-                </AlertDescription>
+      </Button>
+    </SettingsSaveBar>
+  );
+
+  // Rows of the Health table. Each pairs an existing signal from the
+  // config row / health check with the date it last changed.
+  const healthRows: { key: string; label: string; tone: Tone; status: ReactNode; since: string }[] = [
+    {
+      key: 'credentials',
+      label: ts('views.apiCredentials'),
+      tone: connected ? 'good' : 'bad',
+      status: connected ? t('credentialsValid') : t('notConnected'),
+      since: connected ? formatSince(config?.connected_at) : '—',
+    },
+    {
+      key: 'registration',
+      label: ts('views.connection'),
+      tone: isRegistered ? 'good' : 'warn',
+      status: sentenceStart(isRegistered ? t('live') : t('notLive')),
+      since: formatSince(config?.registered_at),
+    },
+    ...(connected && wabaSubscription?.checked
+      ? [
+          {
+            key: 'webhook',
+            label: ts('views.webhook'),
+            tone: (wabaSubscription.subscribed === true
+              ? 'good'
+              : wabaSubscription.subscribed === false
+                ? 'warn'
+                : 'muted') as Tone,
+            status:
+              wabaSubscription.subscribed === true
+                ? sentenceStart(t('live'))
+                : wabaSubscription.subscribed === false
+                  ? sentenceStart(t('notLive'))
+                  : wabaSubscription.error || '—',
+            since: formatSince(config?.subscribed_apps_at),
+          },
+        ]
+      : []),
+    {
+      key: 'media',
+      label: ts('views.media'),
+      tone: mirrorMedia ? 'good' : 'warn',
+      status: t('mirrorInbound'),
+      since: '—',
+    },
+  ];
+
+  const stepItem = (n: number, title: string, body: ReactNode) => (
+    <AccordionItem className="border-border">
+      <AccordionTrigger className="text-sm text-muted-foreground hover:text-foreground hover:no-underline">
+        <span className="flex items-center gap-2.5">
+          <span className="grid size-5 place-items-center rounded-full bg-muted font-mono text-[11px] text-muted-foreground">
+            {n}
+          </span>
+          {title}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="text-muted-foreground">
+        <ol className="list-decimal list-inside space-y-1 text-[13px]">{body}</ol>
+      </AccordionContent>
+    </AccordionItem>
+  );
+
+  return (
+    <SettingsPanel className="animate-in fade-in-50 duration-200">
+      <SettingsPanelHead title={t('title')} description={t('description')} />
+      <SettingsTabs<WaView>
+        active={view}
+        onChange={setView}
+        tabs={[
+          { id: 'connection', label: ts('views.connection'), icon: Phone },
+          { id: 'api', label: ts('views.apiCredentials'), icon: KeyRound },
+          { id: 'webhook', label: ts('views.webhook'), icon: Link2 },
+          {
+            id: 'media',
+            label: ts('views.media'),
+            icon: FileText,
+            count: mediaNeedsAttention ? 1 : null,
+            attention: mediaNeedsAttention,
+          },
+        ]}
+      />
+
+      {/* Banners that matter on every tab */}
+      {(onGateway || showResetBanner) && (
+        <div className="space-y-3 pt-6">
+          {onGateway && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border px-4 py-3 text-[13px] text-muted-foreground">
+              <span>{t('gatewayUseMetaHint')}</span>
+              <Button
+                variant="ghost"
+                className={cardGhostButtonClass}
+                onClick={() => {
+                  if (config) setPhoneNumberId(config.phone_number_id);
+                  setWabaId(config?.waba_id ?? '');
+                  setShowMetaForm(false);
+                }}
+              >
+                {t('gatewayBack')}
+              </Button>
+            </div>
+          )}
+
+          {/* Corrupted-token reset banner */}
+          {showResetBanner && (
+            <div className="flex items-start gap-3 rounded-[12px] border border-status-warning/25 bg-warn-soft p-4">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-status-warning" strokeWidth={1.5} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-foreground">{t('tokenCorrupted')}</p>
+                {statusMessage && (
+                  <p className="mt-1 text-[13px] text-muted-foreground">{statusMessage}</p>
+                )}
                 <Button
                   onClick={handleReset}
                   disabled={resetting}
-                  size="sm"
-                  className="mt-3 bg-foreground text-background hover:bg-foreground/90"
+                  className={cn(settingsPrimaryButtonClass, 'mt-3 h-8 gap-1.5')}
                 >
                   {resetting ? (
                     <>
-                      <Loader2 className="size-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                       {t('resetting')}
                     </>
                   ) : (
                     <>
-                      <RotateCcw className="size-4" />
+                      <RotateCcw className="size-4" strokeWidth={1.5} />
                       {t('resetConfig')}
                     </>
                   )}
                 </Button>
               </div>
             </div>
-          </Alert>
-        )}
-
-        {/* Last save failed — why, which field, and what to quote to Meta */}
-        {saveFailure && (
-          <Alert className="bg-red-950/30 border-red-700/50">
-            <div className="flex items-start gap-3">
-              <XCircle className="size-5 text-red-400 mt-0.5 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <AlertTitle className="text-red-200 mb-1">{t('lastSaveFailed')}</AlertTitle>
-                <AlertDescription className="text-red-100/80 text-sm">
-                  {saveFailure.message}
-                </AlertDescription>
-                {saveFailure.meta && renderMetaDetails(saveFailure.meta)}
-              </div>
-            </div>
-          </Alert>
-        )}
-
-        {/* Connection Status */}
-        <Alert className="bg-card border-border">
-          <div className="flex items-center gap-2">
-            {connectionStatus === 'connected' ? (
-              <CheckCircle2 className="size-4 text-primary" />
-            ) : (
-              <XCircle className="size-4 text-red-500" />
-            )}
-            <AlertTitle className="text-foreground mb-0">
-              {connectionStatus === 'connected' ? t('credentialsValid') : t('notConnected')}
-            </AlertTitle>
-          </div>
-          <AlertDescription className="text-muted-foreground">
-            {connectionStatus === 'connected'
-              ? t('connectedDesc')
-              : statusMessage ||
-                t('notConnectedDesc')}
-          </AlertDescription>
-          {connectionStatus === 'connected' && wabaSubscription?.checked && (
-            <p
-              className={
-                'mt-1 text-xs ' +
-                (wabaSubscription.subscribed === false
-                  ? 'text-status-warning'
-                  : 'text-muted-foreground')
-              }
-            >
-              {wabaSubscription.subscribed === false
-                ? t('wabaNotSubscribed')
-                : wabaSubscription.subscribed === true
-                  ? t('wabaSubscribed')
-                  : wabaSubscription.error}
-            </p>
-          )}
-          {connectionStatus !== 'connected' && statusMeta && renderMetaDetails(statusMeta)}
-        </Alert>
-
-        {/* Registration Status — the "is it actually live?" check.
-            Credentials being valid is necessary but not sufficient;
-            without a successful /register call the number won't
-            receive inbound events. Surface this dimension separately
-            so users don't trust a misleading green banner. */}
-        {config && (
-          <Alert
-            className={
-              isRegistered
-                ? 'bg-good-soft border-status-good/25'
-                : 'bg-warn-soft border-status-warning/25'
-            }
-          >
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                {isRegistered ? (
-                  <CheckCircle2 className="size-4 text-status-good" />
-                ) : (
-                  <AlertTriangle className="size-4 text-status-warning" />
-                )}
-                <AlertTitle
-                  className={
-                    'mb-0 ' + (isRegistered ? 'text-foreground' : 'text-foreground')
-                  }
-                >
-                  {isRegistered
-                    ? t('registered')
-                    : t('notRegistered')}
-                </AlertTitle>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleVerifyRegistration}
-                disabled={verifyingRegistration}
-                className="border-border bg-transparent text-foreground hover:bg-muted h-7"
-              >
-                {verifyingRegistration ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Zap className="size-3.5" />
-                )}
-                {t('verifyWithMeta')}
-              </Button>
-            </div>
-            <AlertDescription className="text-muted-foreground mt-2 text-xs leading-relaxed">
-              {isRegistered ? (
-                <span
-                  dangerouslySetInnerHTML={{
-                    __html: t('subscribedSince', {
-                      date: config.registered_at
-                        ? new Date(config.registered_at).toLocaleString()
-                        : t('unknownDate'),
-                    }),
-                  }}
-                />
-              ) : lastRegistrationError ? (
-                <>
-                  {t('lastAttemptFailed')}
-                  <span className="text-red-300">
-                    &quot;{lastRegistrationError}&quot;
-                  </span>
-                  . {t('retryHint')}
-                </>
-              ) : (
-                <>{t('noRegistrationHint')}</>
-              )}
-            </AlertDescription>
-
-            {registrationProbe && (
-              <div className="mt-3 rounded border border-border bg-card/60 px-3 py-2 space-y-1.5 text-[11px]">
-                <p className="font-medium text-foreground">
-                  {t('diagnosticLastRun')}
-                  <span className={registrationProbe.live ? 'text-status-good' : 'text-status-warning'}>
-                    {registrationProbe.live ? t('live') : t('notLive')}
-                  </span>
-                </p>
-                <ul className="space-y-0.5 text-muted-foreground">
-                  {Object.entries(registrationProbe.checks).map(([k, v]) => (
-                    <li key={k} className="flex items-center gap-1.5">
-                      {v === true ? (
-                        <CheckCircle2 className="size-3 text-status-good shrink-0" />
-                      ) : v === false ? (
-                        <XCircle className="size-3 text-red-400 shrink-0" />
-                      ) : (
-                        <span className="size-3 rounded-full border border-border shrink-0" />
-                      )}
-                      <code className="text-muted-foreground">{k}</code>
-                    </li>
-                  ))}
-                </ul>
-                {(registrationProbe.errors ?? []).length > 0 && (
-                  <ul className="pt-1 space-y-0.5 text-red-300">
-                    {registrationProbe.errors?.map((e, i) => (
-                      <li key={i}>• {e}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </Alert>
-        )}
-
-        {/* API Credentials */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-foreground">{t('apiCredentialsTitle')}</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t('apiCredentialsDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('phoneNumberId')}</Label>
-              <Input
-                placeholder={t('phoneNumberIdPlaceholder')}
-                value={phoneNumberId}
-                onChange={(e) => setPhoneNumberId(e.target.value)}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('wabaId')}</Label>
-              <Input
-                placeholder={t('wabaIdPlaceholder')}
-                value={wabaId}
-                onChange={(e) => setWabaId(e.target.value)}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('accessToken')}</Label>
-              <div className="relative">
-                <Input
-                  type={showToken ? 'text' : 'password'}
-                  placeholder={t('accessTokenPlaceholder')}
-                  value={accessToken}
-                  onChange={(e) => {
-                    setAccessToken(e.target.value);
-                    setTokenEdited(true);
-                  }}
-                  onFocus={() => {
-                    if (accessToken === MASKED_TOKEN) {
-                      setAccessToken('');
-                      setTokenEdited(true);
-                    }
-                  }}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowToken(!showToken)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-              {config && !tokenEdited && (
-                <p className="text-xs text-muted-foreground">
-                  {t('tokenHidden')}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('webhookVerifyToken')}</Label>
-              <Input
-                placeholder={t('webhookVerifyTokenPlaceholder')}
-                value={verifyToken}
-                onChange={(e) => {
-                  setVerifyToken(e.target.value);
-                  setVerifyEdited(true);
-                }}
-                onFocus={() => {
-                  if (verifyToken === MASKED_TOKEN) {
-                    setVerifyToken('');
-                    setVerifyEdited(true);
-                  }
-                }}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
-              />
-              <p className="text-xs text-muted-foreground">
-                {config?.verify_token && !verifyEdited
-                  ? t('webhookVerifyTokenSaved')
-                  : t('webhookVerifyTokenHint')}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">
-                {t('twoStepPin')}
-                <span className="ml-1 text-muted-foreground">{t('optional')}</span>
-              </Label>
-              <Input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder={t('pinPlaceholder')}
-                value={pin}
-                onChange={(e) =>
-                  setPin(e.target.value.replace(/\D/g, '').slice(0, 6))
-                }
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground tracking-widest"
-              />
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                <span dangerouslySetInnerHTML={{ __html: t('pinHint') }} />
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Webhook URL */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-foreground">{t('webhookTitle')}</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t('webhookDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('webhookUrl')}</Label>
-              <div className="flex gap-2">
-                <Input
-                  readOnly
-                  value={webhookUrl}
-                  className="bg-muted border-border text-muted-foreground font-mono text-sm"
-                />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleCopyWebhookUrl}
-                  className="shrink-0 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
-                >
-                  <Copy className="size-4" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Attachment retention. Only meaningful once a number is
-            connected, since it governs what the webhook does with
-            inbound media. */}
-        {config && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-foreground">{t('mediaTitle')}</CardTitle>
-              <CardDescription className="text-muted-foreground">
-                {t('mediaDesc')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {t('mirrorInbound')}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('mirrorInboundDesc')}
-                  </p>
-                  {!mirrorMedia && (
-                    <p className="mt-1 text-xs text-status-warning">
-                      {t('mirrorInboundOffWarning')}
-                    </p>
-                  )}
-                </div>
-                <Switch
-                  checked={mirrorMedia}
-                  onCheckedChange={handleToggleMirrorMedia}
-                  disabled={savingMirror || !canEditSettings}
-                  aria-label={t('mirrorInbound')}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3">
-          <Button
-            onClick={handleSave}
-            disabled={saving}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
-          >
-            {saving ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {t('saving')}
-              </>
-            ) : (
-              t('saveConfig')
-            )}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleTestConnection}
-            disabled={testing || !config}
-            className="border-border text-muted-foreground hover:text-foreground hover:bg-muted"
-          >
-            {testing ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {t('testing')}
-              </>
-            ) : (
-              <>
-                <Zap className="size-4" />
-                {t('testConnection')}
-              </>
-            )}
-          </Button>
-          {config && (
-            <Button
-              variant="outline"
-              onClick={handleReset}
-              disabled={resetting}
-              className="border-red-900 text-red-400 hover:text-red-300 hover:bg-red-950/40"
-            >
-              {resetting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('resetting')}
-                </>
-              ) : (
-                <>
-                  <RotateCcw className="size-4" />
-                  {t('resetConfig')}
-                </>
-              )}
-            </Button>
           )}
         </div>
-      </div>
+      )}
 
-      {/* Setup Instructions Sidebar */}
-      <div>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-foreground text-base">{t('setupInstructions')}</CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t('setupInstructionsDesc')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Accordion>
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">1</span>
-                    {t('step1')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
+      {/* ── Connection ─────────────────────────────────────────── */}
+      {view === 'connection' && (
+        <div>
+          <SettingsBlock
+            title={t('phoneNumberId')}
+            description={connected ? t('connectedDesc') : statusMessage || t('notConnectedDesc')}
+          >
+            <StatusCard
+              icon={Phone}
+              title={
+                <span className="font-mono text-[13px] tabular-nums">
+                  {config?.phone_number_id || '—'}
+                </span>
+              }
+              sub={
+                config?.waba_id ? (
+                  <>
+                    {t('wabaId')} · <span className="font-mono text-xs">{config.waba_id}</span>
+                  </>
+                ) : undefined
+              }
+              chip={
+                connected ? (
+                  <SettingsChip variant="ok">
+                    <Dot tone="good" />
+                    {ts('overview.connected')}
+                  </SettingsChip>
+                ) : (
+                  <SettingsChip variant="muted">
+                    <Dot tone="bad" />
+                    {t('notConnected')}
+                  </SettingsChip>
+                )
+              }
+              actions={
+                <>
+                  <Button
+                    variant="ghost"
+                    onClick={handleTestConnection}
+                    disabled={testing || !config}
+                    className={cardGhostButtonClass}
+                  >
+                    {testing ? (
+                      <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+                    ) : (
+                      <Zap className="size-4" strokeWidth={1.5} />
+                    )}
+                    {testing ? t('testing') : t('testConnection')}
+                  </Button>
+                  {config && (
+                    <Button
+                      variant="ghost"
+                      onClick={handleVerifyRegistration}
+                      disabled={verifyingRegistration}
+                      className={cardGhostButtonClass}
+                    >
+                      {verifyingRegistration ? (
+                        <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+                      ) : (
+                        <RefreshCw className="size-4" strokeWidth={1.5} />
+                      )}
+                      {t('verifyWithMeta')}
+                    </Button>
+                  )}
+                </>
+              }
+            />
+            {connected && wabaSubscription?.checked && (
+              <p
+                className={cn(
+                  'mt-2 text-xs',
+                  wabaSubscription.subscribed === false
+                    ? 'text-status-warning'
+                    : 'text-muted-foreground',
+                )}
+              >
+                {wabaSubscription.subscribed === false
+                  ? t('wabaNotSubscribed')
+                  : wabaSubscription.subscribed === true
+                    ? t('wabaSubscribed')
+                    : wabaSubscription.error}
+              </p>
+            )}
+            {!connected && statusMeta && renderMetaDetails(statusMeta)}
+          </SettingsBlock>
+
+          {/* Health — "is it actually live?". Credentials being valid
+              is necessary but not sufficient; without a successful
+              /register call the number won't receive inbound events. */}
+          {config && (
+            <SettingsBlock
+              title={sentenceStart(t('diagnosticLastRun').replace(/[:\s]+$/, ''))}
+              description={isRegistered ? t('registered') : t('notRegistered')}
+            >
+              <div className="max-w-[640px] overflow-hidden rounded-[12px] border border-border">
+                <table className="w-full border-separate border-spacing-0 text-sm">
+                  <tbody>
+                    {healthRows.map((row) => (
+                      <tr key={row.key} className="[&:last-child>td]:border-b-0">
+                        <td className="border-b border-border/70 px-4 py-3 text-foreground">
+                          {row.label}
+                        </td>
+                        <td className="border-b border-border/70 px-4 py-3">
+                          <span className="inline-flex items-center gap-1.5 text-foreground">
+                            <Dot tone={row.tone} />
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="border-b border-border/70 px-4 py-3 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                          {row.since}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="mt-2 max-w-[640px] text-xs leading-relaxed text-muted-foreground">
+                {isRegistered ? (
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: t('subscribedSince', {
+                        date: config.registered_at
+                          ? new Date(config.registered_at).toLocaleString()
+                          : t('unknownDate'),
+                      }),
+                    }}
+                  />
+                ) : lastRegistrationError ? (
+                  <>
+                    {t('lastAttemptFailed')}
+                    <span className="text-destructive">&quot;{lastRegistrationError}&quot;</span>.{' '}
+                    {t('retryHint')}
+                  </>
+                ) : (
+                  <>{t('noRegistrationHint')}</>
+                )}
+              </p>
+
+              {registrationProbe && (
+                <div className="mt-4 max-w-[640px] overflow-hidden rounded-[12px] border border-border">
+                  <div className="border-b border-border bg-muted/40 px-4 py-2.5 text-[13px] text-muted-foreground">
+                    {t('diagnosticLastRun')}
+                    <span
+                      className={
+                        registrationProbe.live ? 'text-status-good' : 'text-status-warning'
+                      }
+                    >
+                      {registrationProbe.live ? t('live') : t('notLive')}
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-border/70">
+                    {Object.entries(registrationProbe.checks).map(([k, v]) => (
+                      <li key={k} className="flex items-center gap-2 px-4 py-2.5">
+                        <Dot tone={v === true ? 'good' : v === false ? 'bad' : 'muted'} />
+                        <code className="font-mono text-xs text-muted-foreground">{k}</code>
+                      </li>
+                    ))}
+                  </ul>
+                  {(registrationProbe.errors ?? []).length > 0 && (
+                    <ul className="space-y-0.5 border-t border-border px-4 py-2.5 text-xs text-destructive">
+                      {registrationProbe.errors?.map((e, i) => (
+                        <li key={i}>{e}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </SettingsBlock>
+          )}
+
+          {/* Setup steps */}
+          <SettingsBlock title={t('setupInstructions')} description={t('setupInstructionsDesc')}>
+            <div className="max-w-[640px]">
+              <Accordion>
+                {stepItem(
+                  1,
+                  t('step1'),
+                  <>
                     <li dangerouslySetInnerHTML={{ __html: t('step1_1') }} />
                     <li>{t('step1_2')}</li>
                     <li>{t('step1_3')}</li>
                     <li>{t('step1_4')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">2</span>
-                    {t('step2')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
+                  </>,
+                )}
+                {stepItem(
+                  2,
+                  t('step2'),
+                  <>
                     <li>{t('step2_1')}</li>
                     <li>{t('step2_2')}</li>
                     <li>{t('step2_3')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">3</span>
-                    {t('step3')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
+                  </>,
+                )}
+                {stepItem(
+                  3,
+                  t('step3'),
+                  <>
                     <li>{t('step3_1')}</li>
                     <li dangerouslySetInnerHTML={{ __html: t.raw('step3_2') }} />
                     <li dangerouslySetInnerHTML={{ __html: t.raw('step3_3') }} />
                     <li dangerouslySetInnerHTML={{ __html: t.raw('step3_4') }} />
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem className="border-border">
-                <AccordionTrigger className="text-muted-foreground hover:text-foreground hover:no-underline">
-                  <span className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">4</span>
-                    {t('step4')}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  <ol className="list-decimal list-inside space-y-1 text-sm">
+                  </>,
+                )}
+                {stepItem(
+                  4,
+                  t('step4'),
+                  <>
                     <li>{t('step4_1')}</li>
                     <li>{t('step4_2')}</li>
                     <li dangerouslySetInnerHTML={{ __html: t.raw('step4_3') }} />
                     <li dangerouslySetInnerHTML={{ __html: t.raw('step4_4') }} />
                     <li>{t('step4_5')}</li>
-                  </ol>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-
-            <div className="mt-4 pt-4 border-t border-border">
+                  </>,
+                )}
+              </Accordion>
               <a
                 href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-primary transition-colors hover:text-primary/80"
               >
-                <ExternalLink className="size-3.5" />
+                <ExternalLink className="size-4" strokeWidth={1.5} />
                 {t('metaDocs')}
               </a>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-    </section>
+          </SettingsBlock>
+        </div>
+      )}
+
+      {/* ── API credentials ────────────────────────────────────── */}
+      {view === 'api' && (
+        <div>
+          {/* Last save failed — why, which field, and what to quote to Meta */}
+          {saveFailure && (
+            <div className="mt-6 flex items-start gap-3 rounded-[12px] border border-destructive/30 bg-destructive/5 p-4">
+              <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" strokeWidth={1.5} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-foreground">{t('lastSaveFailed')}</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">{saveFailure.message}</p>
+                {saveFailure.meta && renderMetaDetails(saveFailure.meta)}
+              </div>
+            </div>
+          )}
+
+          <SettingsBlock title={t('apiCredentialsTitle')} description={t('apiCredentialsDesc')}>
+            <div className="flex flex-col gap-5">
+              <SettingsField label={t('phoneNumberId')} htmlFor="wa-phone-number-id">
+                <div className="relative">
+                  <Input
+                    id="wa-phone-number-id"
+                    placeholder={t('phoneNumberIdPlaceholder')}
+                    value={phoneNumberId}
+                    onChange={(e) => setPhoneNumberId(e.target.value)}
+                    className={cn(monoInputClass, 'pr-10')}
+                  />
+                  <CopyIconButton value={phoneNumberId} label={ts('apiKeys.copy')} />
+                </div>
+              </SettingsField>
+
+              <SettingsField label={t('wabaId')} htmlFor="wa-waba-id">
+                <div className="relative">
+                  <Input
+                    id="wa-waba-id"
+                    placeholder={t('wabaIdPlaceholder')}
+                    value={wabaId}
+                    onChange={(e) => setWabaId(e.target.value)}
+                    className={cn(monoInputClass, 'pr-10')}
+                  />
+                  <CopyIconButton value={wabaId} label={ts('apiKeys.copy')} />
+                </div>
+              </SettingsField>
+
+              <SettingsField
+                label={t('accessToken')}
+                htmlFor="wa-access-token"
+                hint={config && !tokenEdited ? t('tokenHidden') : undefined}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="relative min-w-0 flex-1">
+                    <Input
+                      ref={tokenInputRef}
+                      id="wa-access-token"
+                      type={showToken ? 'text' : 'password'}
+                      placeholder={t('accessTokenPlaceholder')}
+                      value={accessToken}
+                      onChange={(e) => {
+                        setAccessToken(e.target.value);
+                        setTokenEdited(true);
+                      }}
+                      onFocus={() => {
+                        if (accessToken === MASKED_TOKEN) {
+                          setAccessToken('');
+                          setTokenEdited(true);
+                        }
+                      }}
+                      className={cn(
+                        monoInputClass,
+                        'pr-10',
+                        config && !tokenEdited && 'text-muted-foreground',
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowToken(!showToken)}
+                      className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {showToken ? (
+                        <EyeOff className="size-4" strokeWidth={1.5} />
+                      ) : (
+                        <Eye className="size-4" strokeWidth={1.5} />
+                      )}
+                    </button>
+                  </div>
+                  {config && (
+                    <button
+                      type="button"
+                      aria-label={ts('templates.edit')}
+                      title={ts('templates.edit')}
+                      onClick={() => tokenInputRef.current?.focus()}
+                      className="grid size-9 shrink-0 place-items-center rounded-[8px] border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil className="size-4" strokeWidth={1.5} />
+                    </button>
+                  )}
+                </div>
+              </SettingsField>
+
+              <SettingsField
+                label={t('twoStepPin')}
+                optionalLabel={ts('common.optional')}
+                htmlFor="wa-pin"
+                hint={<span dangerouslySetInnerHTML={{ __html: t('pinHint') }} />}
+              >
+                <Input
+                  id="wa-pin"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder={t('pinPlaceholder')}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className={cn(monoInputClass, 'tracking-widest')}
+                />
+              </SettingsField>
+            </div>
+          </SettingsBlock>
+          {saveBar}
+        </div>
+      )}
+
+      {/* ── Webhook ────────────────────────────────────────────── */}
+      {view === 'webhook' && (
+        <div>
+          <SettingsBlock title={t('webhookTitle')} description={t('webhookDesc')}>
+            <div className="flex flex-col gap-5">
+              <SettingsField label={t('webhookUrl')} htmlFor="wa-webhook-url">
+                <div className="relative">
+                  <Input
+                    id="wa-webhook-url"
+                    readOnly
+                    value={webhookUrl}
+                    className={cn(monoInputClass, 'pr-10')}
+                  />
+                  <CopyIconButton
+                    value={webhookUrl}
+                    label={ts('apiKeys.copy')}
+                    onCopy={handleCopyWebhookUrl}
+                  />
+                </div>
+              </SettingsField>
+
+              <SettingsField
+                label={t('webhookVerifyToken')}
+                htmlFor="wa-verify-token"
+                hint={
+                  config?.verify_token && !verifyEdited
+                    ? t('webhookVerifyTokenSaved')
+                    : t('webhookVerifyTokenHint')
+                }
+              >
+                <div className="relative">
+                  <Input
+                    id="wa-verify-token"
+                    placeholder={t('webhookVerifyTokenPlaceholder')}
+                    value={verifyToken}
+                    onChange={(e) => {
+                      setVerifyToken(e.target.value);
+                      setVerifyEdited(true);
+                    }}
+                    onFocus={() => {
+                      if (verifyToken === MASKED_TOKEN) {
+                        setVerifyToken('');
+                        setVerifyEdited(true);
+                      }
+                    }}
+                    className={cn(
+                      monoInputClass,
+                      'pr-10',
+                      verifyToken === MASKED_TOKEN && 'text-muted-foreground',
+                    )}
+                  />
+                  {verifyToken && verifyToken !== MASKED_TOKEN && (
+                    <CopyIconButton value={verifyToken} label={ts('apiKeys.copy')} />
+                  )}
+                </div>
+              </SettingsField>
+            </div>
+          </SettingsBlock>
+          {/* The verify token is saved with the credentials form. */}
+          {verifyEdited && saveBar}
+        </div>
+      )}
+
+      {/* ── Media ──────────────────────────────────────────────── */}
+      {view === 'media' && (
+        <div>
+          <SettingsBlock title={t('mediaTitle')} description={t('mediaDesc')}>
+            {config ? (
+              <div className="flex flex-col gap-2">
+                <StatusCard
+                  icon={FileText}
+                  title={t('mirrorInbound')}
+                  sub={t('mirrorInboundDesc')}
+                  chip={
+                    mirrorMedia ? (
+                      <SettingsChip variant="ok">
+                        <Dot tone="good" />
+                        {sentenceStart(t('live'))}
+                      </SettingsChip>
+                    ) : (
+                      <SettingsChip variant="warn">
+                        <Dot tone="warn" />
+                        {sentenceStart(t('notLive'))}
+                      </SettingsChip>
+                    )
+                  }
+                  actions={
+                    <Switch
+                      checked={mirrorMedia}
+                      onCheckedChange={handleToggleMirrorMedia}
+                      disabled={savingMirror || !canEditSettings}
+                      aria-label={t('mirrorInbound')}
+                    />
+                  }
+                />
+                {!mirrorMedia && (
+                  <p className="text-xs text-status-warning">{t('mirrorInboundOffWarning')}</p>
+                )}
+                {!canEditSettings && (
+                  <p className="text-xs text-muted-foreground">{ts('common.adminOnly')}</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-[13px] text-muted-foreground">{t('notConnectedDesc')}</p>
+            )}
+          </SettingsBlock>
+        </div>
+      )}
+    </SettingsPanel>
   );
 }

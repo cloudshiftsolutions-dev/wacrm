@@ -2,23 +2,33 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Upload, Trash2, Mail, CircleAlert } from 'lucide-react';
+import { Bell, CircleAlert, Loader2, Mail, Upload, User } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { mediaProxyUrl } from '@/lib/storage/media-ref';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@/components/ui/avatar';
-import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { SettingsPanelHead } from './settings-panel-head';
 import { BrowserNotificationsCard } from './browser-notifications-card';
+import {
+  SettingsBlock,
+  SettingsField,
+  SettingsPanel,
+  SettingsSaveBar,
+  SettingsTabs,
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+  useSettingsView,
+} from './settings-layout';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
@@ -35,6 +45,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ProfileForm() {
   const t = useTranslations('Settings.profile');
+  const tv = useTranslations('Settings.views');
+  const tc = useTranslations('Settings.common');
+  const tS = useTranslations('Settings');
+  const [view, setView] = useSettingsView(['details', 'notifications'] as const);
   const { user, profile, refreshProfile } = useAuth();
   const supabase = createClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -199,33 +213,45 @@ export function ProfileForm() {
 
   const joined = user?.created_at
     ? new Date(user.created_at).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'long',
         day: 'numeric',
+        month: 'short',
+        year: 'numeric',
       })
     : '—';
 
-  return (
-    <section className="max-w-2xl animate-in fade-in-50 duration-200">
-      <SettingsPanelHead
-        title={t('title')}
-        description={t('description')}
-      />
-      <form onSubmit={onSubmit} className="space-y-4">
-        <Card>
-          <CardContent className="space-y-6">
-          {/* Avatar row */}
-          <div className="flex flex-wrap items-center gap-5">
-            <Avatar size="lg" className="size-16">
-              {currentAvatar ? (
-                <AvatarImage src={currentAvatar} alt={fullName || t('avatarAlt')} />
-              ) : null}
-              <AvatarFallback className="bg-primary/10 text-base text-primary">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
+  const resetForm = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPendingAvatar(null);
+    setPreviewUrl(null);
+    setRemoveAvatar(false);
+    setFullName(profile?.full_name ?? '');
+    setEmail(profile?.email ?? '');
+  };
 
-            <div className="flex flex-wrap gap-2">
+  return (
+    <SettingsPanel className="animate-in fade-in-50 duration-200">
+      <SettingsPanelHead title={t('title')} description={t('description')} />
+      <SettingsTabs
+        tabs={[
+          { id: 'details', label: tv('details'), icon: User },
+          { id: 'notifications', label: tv('notifications'), icon: Bell },
+        ]}
+        active={view}
+        onChange={setView}
+      />
+
+      {view === 'details' ? (
+        <form onSubmit={onSubmit}>
+          <SettingsBlock title={tS('blocks.photo')} description={t('photoHint')}>
+            <div className="flex flex-wrap items-center gap-4">
+              <Avatar size="lg" className="size-16">
+                {currentAvatar ? (
+                  <AvatarImage src={currentAvatar} alt={fullName || t('avatarAlt')} />
+                ) : null}
+                <AvatarFallback className="bg-muted text-xl text-muted-foreground">
+                  {initial}
+                </AvatarFallback>
+              </Avatar>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -235,126 +261,125 @@ export function ProfileForm() {
               />
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={saving}
+                className={settingsGhostButtonClass}
               >
-                <Upload className="size-4" />
+                <Upload className="size-4" strokeWidth={1.5} />
                 {currentAvatar ? t('changePhoto') : t('uploadPhoto')}
               </Button>
               {currentAvatar && (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
                   onClick={onRemoveAvatar}
                   disabled={saving}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
                 >
-                  <Trash2 className="size-4" />
                   {t('remove')}
-                </Button>
+                </button>
               )}
-              <p className="w-full text-xs text-muted-foreground">
-                {t('photoHint')}
-              </p>
             </div>
-          </div>
+          </SettingsBlock>
 
-          {/* Name */}
-          <div className="space-y-2">
-            <Label htmlFor="profile-full-name" className="text-foreground">
-              {t('displayName')}
-            </Label>
-            <Input
-              id="profile-full-name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t('fullNamePlaceholder')}
-              maxLength={120}
-              disabled={saving}
-              required
-            />
-          </div>
+          <SettingsBlock title={tS('blocks.nameAndEmail')} description={tS('blocks.nameAndEmailDesc')}>
+            <div className="flex flex-col gap-5">
+              <SettingsField label={t('displayName')} htmlFor="profile-full-name">
+                <Input
+                  id="profile-full-name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder={t('fullNamePlaceholder')}
+                  maxLength={120}
+                  disabled={saving}
+                  required
+                  className={settingsInputClass}
+                />
+              </SettingsField>
+              <SettingsField label={t('email')} htmlFor="profile-email">
+                <Input
+                  id="profile-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={saving}
+                  required
+                  className={settingsInputClass}
+                />
+                {emailChangePending && (
+                  <p className="mt-2 flex items-start gap-2 rounded-[8px] border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
+                    <Mail className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} />
+                    <span>
+                      {t.rich('emailChangeHint', {
+                        oldEmail: profile?.email || '',
+                        newEmail: email,
+                        bold: (chunks: React.ReactNode) => (
+                          <span className="font-medium">{chunks}</span>
+                        ),
+                      })}
+                    </span>
+                  </p>
+                )}
+              </SettingsField>
+            </div>
+          </SettingsBlock>
 
-          {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="profile-email" className="text-foreground">
-              {t('email')}
-            </Label>
-            <Input
-              id="profile-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={saving}
-              required
-            />
-            {emailChangePending && (
-              <p className="flex items-start gap-2 rounded-md border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
-                <Mail className="mt-0.5 size-3.5 shrink-0" />
-                <span>
-                  {t.rich('emailChangeHint', { 
-                    oldEmail: profile?.email || '', 
-                    newEmail: email,
-                    bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
-                  })}
-                </span>
+          <SettingsBlock title={t('accountDetails')} description={tS('blocks.readOnly')}>
+            {!profile ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CircleAlert className="size-4" strokeWidth={1.5} />
+                {t('loading')}
               </p>
-            )}
-          </div>
-
-          {/* Read-only block */}
-          <div className="rounded-lg border border-border bg-muted p-4">
-            <p className="mb-3 text-xs font-semibold text-muted-foreground">
-              {t('accountDetails')}
-            </p>
-            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              <div>
+            ) : (
+              <dl className="grid max-w-[560px] grid-cols-[160px_minmax(0,1fr)] gap-y-3 text-sm">
                 <dt className="text-muted-foreground">{t('role')}</dt>
-                <dd className="mt-0.5 font-mono text-foreground">
-                  {profile?.role ?? 'user'}
+                <dd>
+                  <span className="inline-flex h-[22px] items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground capitalize">
+                    <span className="size-1.5 rounded-full bg-status-good" />
+                    {profile.role ?? 'user'}
+                  </span>
                 </dd>
-              </div>
-              <div>
                 <dt className="text-muted-foreground">{t('joined')}</dt>
-                <dd className="mt-0.5 text-foreground">{joined}</dd>
-              </div>
-              <div className="sm:col-span-2">
+                <dd className="text-foreground tabular-nums">{joined}</dd>
                 <dt className="text-muted-foreground">{t('userId')}</dt>
-                <dd className="mt-0.5 break-all font-mono text-xs text-muted-foreground">
+                <dd className="font-mono text-xs leading-5 break-all text-muted-foreground">
                   {user?.id ?? '—'}
                 </dd>
-              </div>
-            </dl>
-          </div>
-
-          {!profile && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CircleAlert className="size-4" />
-              {t('loading')}
-            </p>
-          )}
-
-        </CardContent>
-        </Card>
-
-        <div className="flex justify-end">
-          <Button type="submit" disabled={saving || !dirty || !profile}>
-            {saving ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {t('saving')}
-              </>
-            ) : (
-              t('saveChanges')
+              </dl>
             )}
-          </Button>
-        </div>
-      </form>
+          </SettingsBlock>
 
-      {/* Device-scoped, so it lives outside the profile form and its
-          Save button — flipping the switch applies immediately. */}
-      <BrowserNotificationsCard className="mt-6" />
-    </section>
+          <SettingsSaveBar>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={resetForm}
+              disabled={saving || !dirty}
+              className={settingsGhostButtonClass}
+            >
+              {tc('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={saving || !dirty || !profile}
+              className={cn(settingsPrimaryButtonClass, 'shadow-none')}
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {t('saving')}
+                </>
+              ) : (
+                tc('saveChanges')
+              )}
+            </Button>
+          </SettingsSaveBar>
+        </form>
+      ) : (
+        // Device-scoped, so it lives outside the profile form and its
+        // Save button — flipping the switch applies immediately.
+        <BrowserNotificationsCard />
+      )}
+    </SettingsPanel>
   );
 }

@@ -17,7 +17,7 @@ const SIDEBAR_COLLAPSED_KEY = "wacrm.sidebarCollapsed";
 
 // Pages laid out as fixed panels that fill the screen: the page itself
 // never scrolls, only the panels inside it do.
-const FIT_SCREEN_PATHS = ["/inbox", "/contacts", "/pipelines"];
+const FIT_SCREEN_PATHS = ["/inbox", "/contacts", "/pipelines", "/settings"];
 function isFitScreen(pathname: string) {
   return FIT_SCREEN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
@@ -56,7 +56,21 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       // localStorage can throw in private-browsing / sandboxed contexts.
     }
   }, []);
+  // Settings has its own section menu, so the app sidebar shrinks to an
+  // icon rail there. Expanding it on Settings lasts until you leave.
+  const onSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+  const [expandedOnSettings, setExpandedOnSettings] = useState(false);
+  useEffect(() => {
+    // Reset the per-visit override whenever you leave Settings.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!onSettings) setExpandedOnSettings(false);
+  }, [onSettings]);
+  const effectiveCollapsed = onSettings ? !expandedOnSettings : sidebarCollapsed;
   const toggleSidebarCollapsed = useCallback(() => {
+    if (onSettings) {
+      setExpandedOnSettings((prev) => !prev);
+      return;
+    }
     setSidebarCollapsed((prev) => {
       const next = !prev;
       try {
@@ -66,7 +80,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
-  }, []);
+  }, [onSettings]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -98,7 +112,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <Sidebar
         open={sidebarOpen}
         onClose={closeSidebar}
-        collapsed={sidebarCollapsed}
+        collapsed={effectiveCollapsed}
         onToggleCollapsed={toggleSidebarCollapsed}
         totalUnread={totalUnread}
         unreadNotifications={unreadNotifications}

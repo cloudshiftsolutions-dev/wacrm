@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Building2, UserRound } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import {
@@ -46,65 +47,71 @@ export function SettingsRail({
     });
   }, [active]);
 
+  const GROUP_ICON = { account: UserRound, workspace: Building2 } as const;
+
+  const item = (s: SettingsSection, inTree: boolean) => {
+    const meta = SECTION_META[s];
+    const Icon = meta.icon;
+    const isActive = s === active;
+    return (
+      <button
+        key={s}
+        ref={isActive ? activeRef : undefined}
+        type="button"
+        onClick={() => onSelect(s)}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(
+          'relative flex h-9 shrink-0 items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm whitespace-nowrap transition-colors lg:w-full',
+          isActive
+            ? 'bg-muted text-foreground'
+            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+          inTree &&
+            isActive &&
+            'lg:before:absolute lg:before:top-2.5 lg:before:bottom-2.5 lg:before:-left-[9px] lg:before:w-0.5 lg:before:rounded-full lg:before:bg-primary',
+        )}
+      >
+        {/* Icons only where there's no tree line to anchor the row. */}
+        <Icon
+          className={cn('size-4 shrink-0', inTree && 'lg:hidden', isActive && 'text-primary lg:text-current')}
+          strokeWidth={1.5}
+        />
+        <span className="flex-1">{t(`sections.${s}`)}</span>
+        {hints?.[s] != null ? (
+          <span className="hidden items-center gap-1.5 text-xs text-muted-foreground tabular-nums lg:inline-flex">
+            {hints[s]}
+          </span>
+        ) : null}
+      </button>
+    );
+  };
+
   return (
     <nav
       aria-label={t('sectionsNav')}
       className={cn(
-        'flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        'border-b border-border',
-        'lg:sticky lg:top-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:pb-0',
+        'flex gap-1 overflow-x-auto border-b border-border px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'lg:flex-col lg:gap-0 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-5',
       )}
     >
-      {RAIL_GROUPS.map(({ label, group }) => {
-        const items = SETTINGS_SECTIONS.filter(
-          (s) => SECTION_META[s].group === group,
-        );
+      {RAIL_GROUPS.map(({ group }) => {
+        const items = SETTINGS_SECTIONS.filter((s) => SECTION_META[s].group === group);
+        if (group === 'top') {
+          return (
+            <div key={group} className="flex shrink-0 gap-1 lg:mb-3 lg:flex-col">
+              {items.map((s) => item(s, false))}
+            </div>
+          );
+        }
+        const GroupIcon = GROUP_ICON[group];
         return (
-          <div
-            key={group}
-            className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5"
-          >
-            {label ? (
-              <div className="hidden px-3 pt-6 pb-2 text-xs text-muted-foreground lg:block">
-                {t(`groups.${group}`)}
-              </div>
-            ) : null}
-            {items.map((s) => {
-              const meta = SECTION_META[s];
-              const Icon = meta.icon;
-              const isActive = s === active;
-              return (
-                <button
-                  key={s}
-                  ref={isActive ? activeRef : undefined}
-                  type="button"
-                  onClick={() => onSelect(s)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-3 text-left text-sm whitespace-nowrap transition-colors',
-                    'lg:w-full',
-                    isActive
-                      ? 'bg-muted font-medium text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
-                      : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                  )}
-                >
-                  <Icon
-                    className={cn('size-4 shrink-0', isActive && 'text-primary')}
-                    strokeWidth={1.75}
-                  />
-                  <span className="flex-1">{t(`sections.${s}`)}</span>
-                  {hints?.[s] != null ? (
-                    <span
-                      className={cn(
-                        'hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground lg:inline-flex',
-                      )}
-                    >
-                      {hints[s]}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
+          <div key={group} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0">
+            <div className="hidden h-9 items-center gap-2.5 px-2 text-sm font-medium text-foreground lg:flex">
+              <GroupIcon className="size-4 text-muted-foreground" strokeWidth={1.5} />
+              {t(`groups.${group}`)}
+            </div>
+            <div className="flex gap-1 lg:mt-1 lg:mb-4 lg:ml-[15px] lg:flex-col lg:gap-0.5 lg:border-l lg:border-border lg:pl-2">
+              {items.map((s) => item(s, true))}
+            </div>
           </div>
         );
       })}

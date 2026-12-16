@@ -2,19 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Plus, Tag as TagIcon, X } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { fetchAccountTags } from '@/lib/settings/account-catalog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +19,12 @@ import {
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import type { Tag } from '@/types';
+import {
+  SettingsList,
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from './settings-layout';
 
 const PRESET_COLORS = [
   { name: 'red', value: '#ef4444' },
@@ -39,11 +38,16 @@ const PRESET_COLORS = [
 ];
 
 /**
- * Tags card — colour-coded contact labels. Creation is an inline row
+ * Tags list: colour-coded contact labels. Creation is an inline row
  * (name + colour swatch + Add); deletion goes through a confirmation
  * dialog since it detaches the tag from every contact.
+ * `onCountChange` reports the loaded tag count (for the tab badge).
  */
-export function TagManager() {
+export function TagManager({
+  onCountChange,
+}: {
+  onCountChange?: (count: number) => void;
+} = {}) {
   const t = useTranslations('Settings.tagsAndFields');
   const supabase = createClient();
   const { user, accountId, loading: authLoading } = useAuth();
@@ -66,6 +70,10 @@ export function TagManager() {
     fetchTags(accountId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user?.id, accountId]);
+
+  useEffect(() => {
+    if (!loading) onCountChange?.(tags.length);
+  }, [loading, tags.length, onCountChange]);
 
   async function fetchTags(acctId: string) {
     try {
@@ -145,111 +153,101 @@ export function TagManager() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <TagIcon className="size-4 text-primary" />
-          {t('tagsTitle')}
-        </CardTitle>
-        <CardDescription className="text-muted-foreground">
-          {t('tagsDesc')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-6 animate-spin text-primary" />
-          </div>
-        ) : (
-          <>
-            {tags.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
+    <div className="max-w-[720px]">
+      {loading ? (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="size-5 animate-spin text-muted-foreground" strokeWidth={1.5} />
+        </div>
+      ) : (
+        <>
+          {tags.length > 0 ? (
+            <SettingsList>
+              {tags.map((tag) => (
+                <div key={tag.id} className="flex items-center gap-3.5 px-4 py-3.5">
                   <span
-                    key={tag.id}
-                    className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors"
-                    style={{
-                      backgroundColor: `${tag.color}20`,
-                      color: tag.color,
-                      border: `1px solid ${tag.color}40`,
-                    }}
-                  >
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: tag.color }}
-                    />
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: tag.color }}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                     {tag.name}
-                    <button
-                      type="button"
-                      onClick={() => confirmDelete(tag)}
-                      aria-label={t('deleteAria', { name: tag.name })}
-                      className="ml-0.5 rounded-full p-0.5 opacity-60 transition-opacity hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10"
-                    >
-                      <X className="size-3" />
-                    </button>
                   </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {t('noTags')}
-              </p>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => confirmDelete(tag)}
+                    aria-label={t('deleteAria', { name: tag.name })}
+                    className="grid size-7 shrink-0 place-items-center rounded-[8px] text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                  >
+                    <Trash2 className="size-4" strokeWidth={1.5} />
+                  </button>
+                </div>
+              ))}
+            </SettingsList>
+          ) : (
+            <div className="rounded-[12px] border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+              {t('noTags')}
+            </div>
+          )}
 
-            {/* Inline create row */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Input
-                placeholder={t('placeholder')}
-                value={newTagName}
-                onChange={(e) => setNewTagName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleCreate();
-                }}
-                disabled={saving}
-                maxLength={40}
-                className="min-w-[180px] flex-1"
-              />
-              <div className="flex gap-1.5">
-                {PRESET_COLORS.map((color) => (
+          {/* Inline create row */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Input
+              placeholder={t('placeholder')}
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreate();
+              }}
+              disabled={saving}
+              maxLength={40}
+              aria-label={t('placeholder')}
+              className={cn(settingsInputClass, 'min-w-[180px] flex-1')}
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PRESET_COLORS.map((color) => {
+                const on = selectedColor === color.value;
+                const label = t(`colors.${color.name}` as Parameters<typeof t>[0]);
+                return (
                   <button
                     key={color.value}
                     type="button"
                     onClick={() => setSelectedColor(color.value)}
-                    aria-label={t('useColor', { color: t(`colors.${color.name}` as Parameters<typeof t>[0]) })}
-                    aria-pressed={selectedColor === color.value}
+                    aria-label={t('useColor', { color: label })}
+                    aria-pressed={on}
+                    title={label}
                     className={cn(
-                      'size-6 rounded-md transition-transform hover:scale-110',
-                      selectedColor === color.value &&
-                        'outline outline-2 outline-offset-2 outline-primary',
+                      'grid size-7 place-items-center rounded-full border-2 transition-colors',
+                      on ? 'border-foreground' : 'border-transparent hover:border-border',
                     )}
-                    style={{ backgroundColor: color.value }}
-                    title={t(`colors.${color.name}` as Parameters<typeof t>[0])}
-                  />
-                ))}
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleCreate}
-                disabled={saving || !newTagName.trim()}
-              >
-                {saving ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Plus className="size-4" />
-                )}
-                {t('addTag')}
-              </Button>
+                  >
+                    <span
+                      className="block size-[18px] rounded-full"
+                      style={{ backgroundColor: color.value }}
+                    />
+                  </button>
+                );
+              })}
             </div>
-          </>
-        )}
-      </CardContent>
+            <Button
+              onClick={handleCreate}
+              disabled={saving || !newTagName.trim()}
+              className={cn(settingsPrimaryButtonClass, 'gap-1.5')}
+            >
+              {saving ? (
+                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+              ) : (
+                <Plus className="size-4" strokeWidth={1.5} />
+              )}
+              {t('addTag')}
+            </Button>
+          </div>
+        </>
+      )}
 
       {/* Delete confirmation */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>{t('deleteTag')}</DialogTitle>
+            <DialogTitle className="font-medium">{t('deleteTag')}</DialogTitle>
             <DialogDescription>
               {tagToDelete ? t('deleteConfirm', { name: tagToDelete.name }) : null}
             </DialogDescription>
@@ -259,6 +257,7 @@ export function TagManager() {
               variant="ghost"
               onClick={() => setDeleteDialogOpen(false)}
               disabled={deleting}
+              className={settingsGhostButtonClass}
             >
               {t('cancel')}
             </Button>
@@ -266,6 +265,7 @@ export function TagManager() {
               variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
+              className="h-9 rounded-[8px] px-3"
             >
               {deleting ? (
                 <>
@@ -279,6 +279,6 @@ export function TagManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </div>
   );
 }

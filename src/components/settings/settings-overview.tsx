@@ -9,12 +9,17 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { CURRENCIES } from '@/lib/currency';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 import { SECTION_META, type SettingsSection } from './settings-sections';
-import { SettingsChip, StatusDot } from './settings-chip';
-import { ROLE_META } from './role-meta';
+import { StatusDot, type StatusDotTone } from './settings-chip';
+import { SettingsPanelHead } from './settings-panel-head';
+import {
+  SettingsIconTile,
+  SettingsList,
+  SettingsPanel,
+  settingsGhostButtonClass,
+} from './settings-layout';
 
 interface OverviewCounts {
   members: number | null;
@@ -30,18 +35,24 @@ interface WhatsAppStatus {
   connected: boolean;
 }
 
+function upperFirst(s: string): string {
+  return s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
+}
+
 export function SettingsOverview({
   onSelect,
 }: {
   onSelect: (section: SettingsSection) => void;
 }) {
-  const { user, profile, accountId, accountRole, defaultCurrency, canManageMembers } =
+  const { user, profile, account, accountId, accountRole, defaultCurrency, canManageMembers } =
     useAuth();
   const { mode, theme } = useTheme();
   const t = useTranslations('Settings.overview');
   const tRoles = useTranslations('Settings.roles');
   const tSections = useTranslations('Settings.sections');
   const tAppearance = useTranslations('Settings.appearance');
+  const tSettings = useTranslations('Settings');
+  const tWhatsapp = useTranslations('Settings.whatsapp');
 
   const [counts, setCounts] = useState<OverviewCounts | null>(null);
   const [countsLoading, setCountsLoading] = useState(true);
@@ -141,152 +152,171 @@ export function SettingsOverview({
   }, [user?.id, accountId, canManageMembers]);
 
   const displayName = profile?.full_name || profile?.email || t('yourAccount');
-  const initial = (profile?.full_name || profile?.email || 'U').charAt(0).toUpperCase();
-  const roleMeta = accountRole ? ROLE_META[accountRole] : null;
-  const RoleIcon = roleMeta?.icon;
+  const initials = (() => {
+    const source = (profile?.full_name || profile?.email || 'U').trim();
+    const parts = source.split(/\s+/).filter(Boolean);
+    const letters =
+      parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : source.charAt(0);
+    return letters.toUpperCase();
+  })();
 
   const currencyLabel =
     CURRENCIES.find((c) => c.code === defaultCurrency)?.label ?? defaultCurrency;
   const themeName = tAppearance(`themes.${theme}.name`);
+  const modeName = tAppearance(`modes.${mode}`);
 
-  // Per-tile loading + subtitle. `null` counts render as a graceful
-  // fallback so a single failed query never blanks a tile.
-  const tiles: {
+  // Account card sub line: "email · Role · Account".
+  const identityLine = [
+    profile?.email,
+    accountRole ? tRoles(accountRole) : null,
+    account?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  // One row per section: a sub line describing it, and on the right
+  // where it stands (dot + short status). `null` counts fall back
+  // gracefully so a single failed query never blanks a row.
+  const rows: {
     section: SettingsSection;
     loading: boolean;
-    subtitle: ReactNode;
+    sub: ReactNode;
+    status: { tone: StatusDotTone; label: ReactNode } | null;
   }[] = [
     {
       section: 'whatsapp',
       loading: whatsappLoading,
-      subtitle: !whatsapp?.configured ? (
-        t('notSetup')
-      ) : whatsapp.connected ? (
-        <>
-          <StatusDot tone="ok" /> {t('connected')}
-        </>
-      ) : (
-        <>
-          <StatusDot tone="muted" /> {t('needsReconnecting')}
-        </>
-      ),
-    },
-    {
-      section: 'members',
-      loading: countsLoading,
-      subtitle:
-        counts?.members == null
-          ? t('viewTeamMembers')
-          : `${t('membersCount', { count: counts.members })}${
-              counts.pendingInvites
-                ? ` · ${t('pendingInvites', { count: counts.pendingInvites })}`
-                : ''
-            }`,
+      sub: tWhatsapp('title'),
+      status: !whatsapp?.configured
+        ? { tone: 'muted', label: t('notSetup') }
+        : whatsapp.connected
+          ? { tone: 'ok', label: t('connected') }
+          : { tone: 'warn', label: t('needsReconnecting') },
     },
     {
       section: 'templates',
       loading: countsLoading,
-      subtitle:
+      sub:
         counts?.templates == null
           ? t('manageTemplates')
-          : `${t('templatesCount', { count: counts.templates })}${
-              counts.templatesPending
-                ? ` · ${t('pendingReview', { count: counts.templatesPending })}`
-                : ''
-            }`,
-    },
-    {
-      section: 'deals',
-      loading: false,
-      subtitle: `${defaultCurrency} — ${currencyLabel}`,
+          : t('templatesCount', { count: counts.templates }),
+      status: counts?.templatesPending
+        ? { tone: 'warn', label: t('pendingReview', { count: counts.templatesPending }) }
+        : null,
     },
     {
       section: 'fields',
       loading: countsLoading,
-      subtitle:
+      sub: t('tagsAndFields'),
+      status:
         counts?.tags == null && counts?.customFields == null
-          ? t('tagsAndFields')
-          : `${t('tagsCount', { count: counts?.tags ?? 0 })} · ${t('fieldsCount', {
-              count: counts?.customFields ?? 0,
-            })}`,
+          ? null
+          : {
+              tone: 'muted',
+              label: `${t('tagsCount', { count: counts?.tags ?? 0 })} · ${t('fieldsCount', {
+                count: counts?.customFields ?? 0,
+              })}`,
+            },
+    },
+    {
+      section: 'deals',
+      loading: false,
+      sub: currencyLabel,
+      status: { tone: 'muted', label: defaultCurrency },
+    },
+    {
+      section: 'members',
+      loading: countsLoading,
+      sub:
+        counts?.members == null
+          ? t('viewTeamMembers')
+          : t('membersCount', { count: counts.members }),
+      status: counts?.pendingInvites
+        ? { tone: 'warn', label: t('pendingInvites', { count: counts.pendingInvites }) }
+        : null,
     },
     {
       section: 'appearance',
       loading: false,
-      subtitle: t('appearance', { mode: tAppearance(`modes.${mode}`), theme: themeName }),
+      sub: upperFirst(t('appearance', { mode: modeName, theme: themeName })),
+      status: {
+        tone: 'muted',
+        label: upperFirst(modeName),
+      },
     },
   ];
 
   return (
-    <section className="space-y-6">
-      {/* Who you are in this workspace */}
-      <div className="flex items-center gap-4 rounded-2xl bg-card px-5 py-4 ring-1 ring-border">
-        <Avatar className="size-10">
-          {profile?.avatar_url ? (
-            <AvatarImage src={profile.avatar_url} alt={displayName} />
-          ) : null}
-          <AvatarFallback className="bg-muted text-sm font-medium text-muted-foreground">
-            {initial}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-medium text-foreground">{displayName}</div>
-          {profile?.email ? (
-            <div className="truncate text-[13px] text-muted-foreground">{profile.email}</div>
-          ) : null}
-        </div>
-        {roleMeta && RoleIcon ? (
-          <SettingsChip variant={roleMeta.variant}>
-            <RoleIcon />
-            {tRoles(accountRole!)}
-          </SettingsChip>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => onSelect('profile')}
-          className="hidden h-8 items-center rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
-        >
-          {tSections('profile')}
-        </button>
-      </div>
+    <SettingsPanel>
+      <SettingsPanelHead title={tSections('overview')} description={tSettings('pageDesc')} />
 
-      {/* Each setting with where it stands, one row each */}
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
-        {tiles.map(({ section, loading, subtitle }) => {
-          const meta = SECTION_META[section];
-          const Icon = meta.icon;
-          return (
-            <li key={section}>
-              <button
-                type="button"
-                onClick={() => onSelect(section)}
-                className={cn(
-                  'group flex h-14 w-full items-center gap-3 px-5 text-left transition-colors',
-                  'hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none',
-                )}
-              >
-                <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                <span className="w-44 shrink-0 truncate text-sm text-foreground">
+      <div className="pt-6">
+        {/* Who you are in this workspace */}
+        <div className="mb-6 flex items-center gap-4 rounded-[12px] border border-border bg-card p-4">
+          <Avatar className="size-12 shrink-0">
+            {profile?.avatar_url ? (
+              <AvatarImage src={profile.avatar_url} alt={displayName} />
+            ) : null}
+            <AvatarFallback className="bg-muted text-base text-muted-foreground">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+            {identityLine ? (
+              <p className="truncate text-[13px] text-muted-foreground">{identityLine}</p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelect('profile')}
+            className={cn(
+              settingsGhostButtonClass,
+              'hidden h-8 shrink-0 items-center text-sm transition-colors sm:inline-flex',
+            )}
+          >
+            {tSections('profile')}
+          </button>
+        </div>
+
+        {/* Each setting with where it stands, one row each */}
+        <SettingsList>
+          {rows.map(({ section, loading, sub, status }) => (
+            <button
+              key={section}
+              type="button"
+              onClick={() => onSelect(section)}
+              className={cn(
+                'group flex w-full items-center gap-3.5 p-4 text-left transition-colors',
+                'hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none',
+              )}
+            >
+              <SettingsIconTile icon={SECTION_META[section].icon} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-foreground">
                   {tSections(section)}
                 </span>
-                <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-[13px] text-muted-foreground">
-                  {loading ? (
-                    <>
-                      <Loader2 className="size-3 animate-spin" /> {t('loading')}
-                    </>
-                  ) : (
-                    subtitle
-                  )}
+                <span className="block truncate text-[13px] text-muted-foreground">{sub}</span>
+              </span>
+              {loading ? (
+                <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+                  <Loader2 className="size-3 animate-spin" />
+                  {t('loading')}
                 </span>
-                <ChevronRight
-                  className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
-                  strokeWidth={1.75}
-                />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+              ) : status ? (
+                <span className="hidden shrink-0 items-center gap-1.5 text-[13px] text-muted-foreground sm:flex">
+                  <StatusDot tone={status.tone} />
+                  {status.label}
+                </span>
+              ) : null}
+              <ChevronRight
+                className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+                strokeWidth={1.5}
+              />
+            </button>
+          ))}
+        </SettingsList>
+      </div>
+    </SettingsPanel>
   );
 }

@@ -17,11 +17,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Copy, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Copy, KeyRound, Loader2, Plus } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
@@ -40,7 +38,16 @@ import {
   SCOPE_DESCRIPTIONS,
   type ApiScope,
 } from '@/lib/api-keys/scopes';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import {
+  SettingsIconTile,
+  SettingsList,
+  SettingsPanel,
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from './settings-layout';
 import { SettingsPanelHead } from './settings-panel-head';
 
 interface ApiKey {
@@ -126,43 +133,40 @@ export function ApiKeysSettings() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="text-primary size-6 animate-spin" />
-      </div>
-    );
-  }
-
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <SettingsPanel>
       <SettingsPanelHead
         title={t('title')}
         description={
           t.rich('description', {
-            apiCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>,
-            headerCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>
+            apiCode: (chunks: React.ReactNode) => <code className="font-mono text-xs">{chunks}</code>,
+            headerCode: (chunks: React.ReactNode) => <code className="font-mono text-xs">{chunks}</code>
           })
         }
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
+            <Button
+              onClick={() => setCreateOpen(true)}
+              className={cn(settingsPrimaryButtonClass, 'gap-1.5')}
+            >
+              <Plus className="size-4" strokeWidth={1.5} />
               {t('newApiKey')}
             </Button>
           </RequireRole>
         }
       />
 
-      {keys.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-            <KeyRound className="text-muted-foreground size-6" />
-            <p className="text-muted-foreground mt-2 text-sm">
-              {t('noApiKeys')}
-            </p>
+      <div className="pt-6">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="size-5 animate-spin text-muted-foreground" strokeWidth={1.5} />
+          </div>
+        ) : keys.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-border px-4 py-10 text-center">
+            <SettingsIconTile icon={KeyRound} />
+            <p className="mt-3 text-sm text-foreground">{t('noApiKeys')}</p>
             {canEditSettings ? (
-              <p className="text-muted-foreground mt-1 text-xs">
+              <p className="mt-1 text-[13px] text-muted-foreground">
                 {t.rich('createOneHint', {
                   bold: (chunks: React.ReactNode) => (
                     <span className="text-foreground">{chunks}</span>
@@ -170,109 +174,97 @@ export function ApiKeysSettings() {
                 })}
               </p>
             ) : (
-              <p className="text-muted-foreground mt-1 text-xs">
+              <p className="mt-1 text-[13px] text-muted-foreground">
                 {t('askAdminHint')}
               </p>
             )}
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="p-0">
-            <ul className="divide-border divide-y">
-              {keys.map((k) => {
-                const status = keyStatus(k);
-                const inactive = status !== 'active';
-                return (
-                  <li
-                    key={k.id}
-                    className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`truncate text-sm font-medium ${
-                            inactive
-                              ? 'text-muted-foreground line-through'
-                              : 'text-foreground'
-                          }`}
-                        >
-                          {k.name}
-                        </span>
-                        {status === 'revoked' && (
-                          <Badge className="border-border bg-muted text-muted-foreground text-[10px]">
-                            {t('revoked')}
-                          </Badge>
-                        )}
-                        {status === 'expired' && (
-                          <Badge className="border-border bg-muted text-muted-foreground text-[10px]">
-                            {t('expired')}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-muted-foreground mt-0.5 font-mono text-xs">
+          </div>
+        ) : (
+          <SettingsList>
+            {keys.map((k) => {
+              const status = keyStatus(k);
+              return (
+                <div
+                  key={k.id}
+                  className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3.5"
+                >
+                  <SettingsIconTile icon={KeyRound} />
+                  <div className="min-w-[200px] flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {k.name}{' '}
+                      <span className="font-mono text-xs font-normal text-muted-foreground">
                         {k.key_prefix}…
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
-                        {k.scopes.length === 0 ? (
-                          <span className="text-muted-foreground text-xs">
-                            {t('noScopes')}
-                          </span>
-                        ) : (
-                          k.scopes.map((s) => (
-                            <Badge
-                              key={s}
-                              className="border-border bg-muted text-muted-foreground text-[10px]"
-                            >
-                              {s}
-                            </Badge>
-                          ))
-                        )}
-                      </div>
-                      <p className="text-muted-foreground mt-1.5 text-xs">
-                        {t('created', { date: fmtDate(k.created_at) })}
-                        {' · '}
-                        {k.last_used_at
-                          ? t('lastUsed', { date: fmtDate(k.last_used_at) })
-                          : t('neverUsed')}
-                        {k.expires_at && status !== 'expired'
-                          ? ` · ${t('expires', { date: fmtDate(k.expires_at) })}`
-                          : ''}
-                      </p>
-                    </div>
+                      </span>
+                    </p>
+                    <p className="truncate text-[13px] text-muted-foreground">
+                      {t('created', { date: fmtDate(k.created_at) })}
+                      {' · '}
+                      {k.last_used_at
+                        ? t('lastUsed', { date: fmtDate(k.last_used_at) })
+                        : t('neverUsed')}
+                      {k.expires_at && status !== 'expired'
+                        ? ` · ${t('expires', { date: fmtDate(k.expires_at) })}`
+                        : ''}
+                    </p>
+                  </div>
 
-                    {status === 'active' && (
-                      <RequireRole min="admin">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleRevoke(k)}
-                          disabled={revoking === k.id}
-                          className="self-start border-red-500/40 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-200 sm:self-auto"
+                  <div className="flex flex-wrap gap-1.5">
+                    {k.scopes.length === 0 ? (
+                      <span className="text-xs text-muted-foreground">{t('noScopes')}</span>
+                    ) : (
+                      k.scopes.map((s) => (
+                        <span
+                          key={s}
+                          className="inline-flex h-[22px] items-center rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground"
                         >
-                          {revoking === k.id ? (
-                            <Loader2 className="size-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-4" />
-                          )}
-                          {t('revoke')}
-                        </Button>
-                      </RequireRole>
+                          {s}
+                        </span>
+                      ))
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+                  </div>
+
+                  {status === 'active' ? (
+                    <RequireRole min="admin">
+                      <Button
+                        variant="ghost"
+                        onClick={() => handleRevoke(k)}
+                        disabled={revoking === k.id}
+                        className={cn(settingsGhostButtonClass, 'h-8 gap-1.5 hover:text-destructive')}
+                      >
+                        {revoking === k.id ? (
+                          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+                        ) : null}
+                        {t('revoke')}
+                      </Button>
+                    </RequireRole>
+                  ) : (
+                    <span className="inline-flex h-[22px] items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground">
+                      <span className="size-1.5 rounded-full bg-muted-foreground" />
+                      {status === 'revoked' ? t('revoked') : t('expired')}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </SettingsList>
+        )}
+        {loading ? null : (
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {t.rich('scopesHint', {
+              code: (chunks: React.ReactNode) => (
+                <code className="font-mono text-[11px]">{chunks}</code>
+              ),
+            })}
+          </p>
+        )}
+      </div>
 
       <CreateKeyDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
         onCreated={load}
       />
-    </section>
+    </SettingsPanel>
   );
 }
 
@@ -359,7 +351,7 @@ function CreateKeyDialog({
         {createdKey ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">
+              <DialogTitle className="font-medium text-popover-foreground">
                 {t('copyTitle')}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
@@ -368,16 +360,21 @@ function CreateKeyDialog({
             </DialogHeader>
 
             <div className="space-y-1.5">
-              <Label className="text-muted-foreground">{t('apiKeyLabel')}</Label>
+              <Label className="text-[13px] font-normal text-muted-foreground">{t('apiKeyLabel')}</Label>
               <div className="flex gap-2">
                 <Input
                   readOnly
                   value={createdKey}
-                  className="font-mono text-xs"
+                  className={cn(settingsInputClass, 'font-mono text-xs')}
                   onFocus={(e) => e.currentTarget.select()}
                 />
-                <Button type="button" variant="outline" onClick={copyKey}>
-                  <Copy className="size-4" />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={copyKey}
+                  className={cn(settingsGhostButtonClass, 'gap-1.5')}
+                >
+                  <Copy className="size-4" strokeWidth={1.5} />
                   {t('copy')}
                 </Button>
               </div>
@@ -389,6 +386,7 @@ function CreateKeyDialog({
                   reset();
                   onOpenChange(false);
                 }}
+                className={settingsPrimaryButtonClass}
               >
                 {t('done')}
               </Button>
@@ -397,7 +395,7 @@ function CreateKeyDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">
+              <DialogTitle className="font-medium text-popover-foreground">
                 {t('newKeyTitle')}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
@@ -407,7 +405,7 @@ function CreateKeyDialog({
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="api-key-name" className="text-muted-foreground">
+                <Label htmlFor="api-key-name" className="text-[13px] font-normal text-muted-foreground">
                   {t('nameLabel')}
                 </Label>
                 <Input
@@ -416,16 +414,17 @@ function CreateKeyDialog({
                   maxLength={80}
                   placeholder={t('namePlaceholder')}
                   onChange={(e) => setName(e.target.value)}
+                  className={settingsInputClass}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('scopesLabel')}</Label>
-                <div className="border-border space-y-2 rounded-md border p-3">
+                <Label className="text-[13px] font-normal text-muted-foreground">{t('scopesLabel')}</Label>
+                <div className="divide-y divide-border/70 overflow-hidden rounded-[12px] border border-border">
                   {API_SCOPES.map((scope) => (
                     <label
                       key={scope}
-                      className="flex cursor-pointer items-start gap-2.5"
+                      className="flex cursor-pointer items-start gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/50"
                     >
                       <Checkbox
                         checked={scopes.includes(scope)}
@@ -448,7 +447,7 @@ function CreateKeyDialog({
                 <p className="text-muted-foreground text-xs">
                   {t.rich('scopesHint', {
                     code: (chunks: React.ReactNode) => (
-                      <code className="text-[11px]">{chunks}</code>
+                      <code className="font-mono text-[11px]">{chunks}</code>
                     ),
                   })}
                 </p>
@@ -457,19 +456,23 @@ function CreateKeyDialog({
 
             <DialogFooter>
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={() => {
                   reset();
                   onOpenChange(false);
                 }}
-                className="border-border text-muted-foreground hover:bg-muted"
+                className={settingsGhostButtonClass}
               >
                 {t('cancel')}
               </Button>
-              <Button onClick={handleCreate} disabled={submitting}>
+              <Button
+                onClick={handleCreate}
+                disabled={submitting}
+                className={cn(settingsPrimaryButtonClass, 'gap-1.5')}
+              >
                 {submitting ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                     {t('creating')}
                   </>
                 ) : (

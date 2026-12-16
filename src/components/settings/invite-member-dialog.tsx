@@ -38,6 +38,12 @@ import {
 } from '@/components/ui/select';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/hooks/use-auth';
+import { cn } from '@/lib/utils';
+import {
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from './settings-layout';
 
 type InviteRole = 'admin' | 'agent' | 'viewer';
 
@@ -184,15 +190,15 @@ export function InviteMemberDialog({
         {result ? (
           <>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-                <Sparkles className="size-4 text-primary" />
+              <DialogTitle className="flex items-center gap-2 font-medium text-popover-foreground">
+                <Sparkles className="size-4 text-primary" strokeWidth={1.5} />
                 {t('inviteCreated')}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
                 {t.rich('inviteCreatedDesc', {
                   role: tRoles(result.role),
                   days: result.expiresInDays,
-                  bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
+                  bold: (chunks: React.ReactNode) => <strong className="font-medium">{chunks}</strong>
                 })}
               </DialogDescription>
             </DialogHeader>
@@ -203,13 +209,13 @@ export function InviteMemberDialog({
                 <Input
                   readOnly
                   value={result.url}
-                  className="bg-muted border-border text-foreground font-mono text-xs"
+                  className={cn(settingsInputClass, 'font-mono text-xs')}
                   onFocus={(e) => e.currentTarget.select()}
                 />
                 <Button
                   type="button"
                   onClick={copyToClipboard}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+                  className={cn(settingsPrimaryButtonClass, 'shrink-0')}
                 >
                   <Copy className="size-4" />
                   {t('copy')}
@@ -221,8 +227,8 @@ export function InviteMemberDialog({
                   text (target ratio 7:1). Border bumped to /50, bg to
                   /15, with a stronger foreground for the
                   intro than for the body. */}
-              <div className="rounded-md border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-foreground">
-                <strong className="font-semibold text-foreground">
+              <div className="rounded-[8px] border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-foreground">
+                <strong className="font-medium text-foreground">
                   {t('saveLinkNow')}
                 </strong>{' '}
                 {t('saveLinkHint')}
@@ -239,8 +245,7 @@ export function InviteMemberDialog({
                 rel="noreferrer noopener"
                 className={buttonVariants({
                   variant: 'outline',
-                  className:
-                    'w-full border-border text-muted-foreground hover:bg-muted',
+                  className: cn(settingsGhostButtonClass, 'w-full'),
                 })}
               >
                 <MessageCircle className="size-4" />
@@ -251,7 +256,7 @@ export function InviteMemberDialog({
             <DialogFooter className="bg-popover border-border">
               <Button
                 onClick={() => onOpenChange(false)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className={settingsPrimaryButtonClass}
               >
                 {t('done')}
               </Button>
@@ -260,7 +265,7 @@ export function InviteMemberDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">{t('dialogTitle')}</DialogTitle>
+              <DialogTitle className="font-medium text-popover-foreground">{t('dialogTitle')}</DialogTitle>
               <DialogDescription className="text-muted-foreground">
                 {t('dialogDesc')}
               </DialogDescription>
@@ -273,7 +278,7 @@ export function InviteMemberDialog({
                   value={role}
                   onValueChange={(v) => v && setRole(v as InviteRole)}
                 >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectTrigger className="h-9 w-full rounded-[8px] border-border bg-card text-foreground dark:bg-card">
                     <SelectValue>{tRoles(role)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -293,7 +298,7 @@ export function InviteMemberDialog({
                   value={expiry}
                   onValueChange={(v) => v && setExpiry(v)}
                 >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectTrigger className="h-9 w-full rounded-[8px] border-border bg-card text-foreground dark:bg-card">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -316,7 +321,7 @@ export function InviteMemberDialog({
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   maxLength={MAX_LABEL_LEN}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                  className={settingsInputClass}
                 />
                 <p className="text-xs text-muted-foreground">
                   {t('labelHint')}
@@ -328,14 +333,14 @@ export function InviteMemberDialog({
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="border-border text-muted-foreground hover:bg-muted"
+                className={settingsGhostButtonClass}
               >
                 {t('cancel')}
               </Button>
               <Button
                 onClick={handleCreate}
                 disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className={settingsPrimaryButtonClass}
               >
                 {submitting ? (
                   <>

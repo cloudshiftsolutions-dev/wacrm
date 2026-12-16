@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ModeToggle } from "@/components/layout/mode-toggle";
+import { SettingsSearch } from "@/components/settings/settings-search";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
@@ -57,6 +58,9 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
+  const isSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+  // Pages drawn on the card surface get a matching top bar in light mode.
+  const whiteTop = isSettings || pathname.startsWith("/pipelines");
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -64,7 +68,9 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-8">
+    <header
+      className={`flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 lg:px-8 ${isSettings ? "h-16" : "h-14"} ${whiteTop ? "bg-card dark:bg-background" : "bg-background"}`}
+    >
       <div className="flex min-w-0 items-center gap-2">
         {/* Hamburger — mobile only. 44×44 hit target per Apple HIG. */}
         <button
@@ -75,9 +81,16 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-[15px] font-medium text-foreground">
+        <h1
+          className={
+            isSettings
+              ? "truncate text-xl font-medium text-foreground lg:w-[208px]"
+              : "truncate text-[15px] font-medium text-foreground"
+          }
+        >
           {t(titleKey as string)}
         </h1>
+        {isSettings ? <SettingsSearch className="ml-2 hidden md:block lg:ml-0" /> : null}
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">

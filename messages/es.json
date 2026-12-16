@@ -2101,7 +2101,7 @@
       "api": "Claves de API"
     },
     "groups": {
-      "account": "Cuenta",
+      "account": "Tu cuenta",
       "workspace": "Espacio de trabajo"
     },
     "profile": {
@@ -2233,7 +2233,7 @@
     },
     "apiKeys": {
       "title": "Claves de API",
-      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
+      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer '<'key'>'</headerCode>.",
       "newApiKey": "Nueva clave de API",
       "noApiKeys": "Aún no hay claves de API.",
       "createOneHint": "Haz clic en <bold>Nueva clave de API</bold> para crear una.",
@@ -2405,6 +2405,46 @@
       "textPlaceholder": "El texto del mensaje que se insertará",
       "cancel": "Cancelar",
       "save": "Guardar"
+    },
+    "views": {
+      "details": "Detalles",
+      "notifications": "Notificaciones",
+      "password": "Contraseña",
+      "sessions": "Sesiones",
+      "connection": "Conexión",
+      "apiCredentials": "Credenciales de API",
+      "webhook": "Webhook",
+      "media": "Multimedia",
+      "all": "Todas",
+      "approved": "Aprobadas",
+      "inReview": "En revisión",
+      "rejected": "Rechazadas",
+      "tags": "Etiquetas",
+      "customFields": "Campos personalizados",
+      "members": "Miembros",
+      "invitations": "Invitaciones",
+      "roles": "Roles"
+    },
+    "search": {
+      "placeholder": "Buscar en ajustes",
+      "noResults": "Ningún ajuste coincide"
+    },
+    "common": {
+      "cancel": "Cancelar",
+      "saveChanges": "Guardar cambios",
+      "optional": "opcional",
+      "adminOnly": "Solo los administradores de la cuenta pueden cambiar esto"
+    },
+    "hints": {
+      "inReview": "{count} en revisión"
+    },
+    "blocks": {
+      "photo": "Foto",
+      "nameAndEmail": "Nombre y correo",
+      "nameAndEmailDesc": "Al cambiar tu correo se envía una confirmación a ambas direcciones",
+      "readOnly": "Solo lectura",
+      "modeDesc": "Elige claro u oscuro",
+      "accentDesc": "Se usa en la acción principal, la selección y las cifras clave"
     }
   },
   "SignupPage": {

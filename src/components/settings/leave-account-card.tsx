@@ -17,10 +17,20 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
+import { cn } from '@/lib/utils';
 
-export function LeaveAccountCard({ memberCount }: { memberCount: number }) {
+/**
+ * "Danger" row under the members list: destructive-tinted hairline,
+ * title + description on the left, an outlined Leave button on the right.
+ */
+export function LeaveAccountCard({
+  memberCount,
+  className,
+}: {
+  memberCount: number;
+  className?: string;
+}) {
   const t = useTranslations('Settings.members');
   const router = useRouter();
   const { account, accountRole, isOwner, refreshProfile } = useAuth();
@@ -54,26 +64,27 @@ export function LeaveAccountCard({ memberCount }: { memberCount: number }) {
   }
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-foreground">
-            {t('leaveTitle')}
-          </h3>
-          <p className="mt-1 max-w-[62ch] text-xs text-muted-foreground">
-            {isOwner ? t('ownerCannotLeave') : t('leaveDescription')}
-          </p>
-        </div>
-        <Button
-          variant="destructive"
-          className="shrink-0"
-          disabled={isOwner || leaving}
-          onClick={() => setConfirmOpen(true)}
-        >
-          <LogOut className="size-4" />
-          {t('leaveBtn')}
-        </Button>
-      </CardContent>
+    <div
+      className={cn(
+        'flex flex-col gap-3 rounded-[12px] border border-destructive/30 p-4 sm:flex-row sm:items-center sm:gap-4',
+        className,
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-medium text-foreground">{t('leaveTitle')}</h3>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          {isOwner ? t('ownerCannotLeave') : t('leaveDescription')}
+        </p>
+      </div>
+      <Button
+        variant="outline"
+        className="h-8 shrink-0 rounded-[8px] border-destructive/30 bg-transparent px-3 font-normal text-destructive hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 dark:bg-transparent dark:hover:bg-destructive/10"
+        disabled={isOwner || leaving}
+        onClick={() => setConfirmOpen(true)}
+      >
+        <LogOut className="size-4" strokeWidth={1.5} />
+        {t('leaveBtn')}
+      </Button>
 
       <AlertDialog
         open={confirmOpen}
@@ -103,6 +114,6 @@ export function LeaveAccountCard({ memberCount }: { memberCount: number }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </div>
   );
 }

@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Section header shown at the top of every settings panel — a title,
- * a one-line description, and an optional right-aligned action (e.g.
- * "New template", "Invite member"). Mirrors the mockup's `.panel-head`.
+ * Section header at the top of every settings panel: a title, a
+ * one-line description, and optional right-aligned actions (e.g.
+ * "New template", "Invite member"). Tabs, when a section has them,
+ * sit directly under it.
  */
 export function SettingsPanelHead({
   title,
@@ -21,21 +22,19 @@ export function SettingsPanelHead({
   return (
     <div
       className={cn(
-        'mb-6 flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between',
+        'flex flex-col gap-3 pt-7 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-xl leading-7 font-medium text-foreground">
+        <h2 className="text-[22px] leading-7 font-medium tracking-[-0.01em] text-foreground">
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">
-            {description}
-          </p>
+          <p className="mt-1 max-w-[640px] text-sm text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
     </div>
   );
 }
