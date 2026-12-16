@@ -47,7 +47,18 @@ interface DealFormProps {
   pipelineId: string;
   stages: PipelineStage[];
   defaultStageId?: string;
+  /** Starting values for a new deal, e.g. what the AI read from a chat. */
+  prefill?: DealPrefill | null;
   onSaved: () => void;
+}
+
+export interface DealPrefill {
+  title: string;
+  value: number;
+  notes: string;
+  expected_close_date: string | null;
+  stage_id: string | null;
+  contact: Contact | null;
 }
 
 export function DealForm({
@@ -57,6 +68,7 @@ export function DealForm({
   pipelineId,
   stages,
   defaultStageId,
+  prefill,
   onSaved,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
@@ -92,7 +104,7 @@ export function DealForm({
     if (!open) return;
     setConfirmDelete(false);
     setContactSearch("");
-    setPickedContact(deal?.contact ?? null);
+    setPickedContact(deal?.contact ?? prefill?.contact ?? null);
     if (deal) {
       setTitle(deal.title);
       setValue(String(deal.value ?? ""));
@@ -104,15 +116,15 @@ export function DealForm({
       setExpectedCloseDate(deal.expected_close_date ?? "");
       setNotes(deal.notes ?? "");
     } else {
-      setTitle("");
-      setValue("");
-      setContactId("");
-      setStageId(defaultStageId || stages[0]?.id || "");
+      setTitle(prefill?.title ?? "");
+      setValue(prefill?.value ? String(prefill.value) : "");
+      setContactId(prefill?.contact?.id ?? "");
+      setStageId(prefill?.stage_id || defaultStageId || stages[0]?.id || "");
       setAssignedTo("");
-      setExpectedCloseDate("");
-      setNotes("");
+      setExpectedCloseDate(prefill?.expected_close_date ?? "");
+      setNotes(prefill?.notes ?? "");
     }
-  }, [open, deal, defaultStageId, stages]);
+  }, [open, deal, defaultStageId, stages, prefill]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Load supporting data once the sheet is open

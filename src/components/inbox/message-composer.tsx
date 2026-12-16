@@ -20,6 +20,7 @@ import {
   X,
   Loader2,
   Sparkles,
+  Handshake,
   Plus,
   MessageSquareDashed,
   Zap,
@@ -56,6 +57,8 @@ import {
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { DealForm, type DealPrefill } from "@/components/pipelines/deal-form";
+import type { PipelineStage } from "@/types";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -148,6 +151,13 @@ export function MessageComposer({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  // AI deal: the chat is read into a pre-filled deal form to check and save.
+  const [readingDeal, setReadingDeal] = useState(false);
+  const [dealDraft, setDealDraft] = useState<{
+    pipelineId: string;
+    stages: PipelineStage[];
+    prefill: DealPrefill;
+  } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Enter-to-send only on devices with a mouse/keyboard (fine pointer).
@@ -313,6 +323,44 @@ export function MessageComposer({
       setDrafting(false);
     }
   }, [drafting, conversationId, adjustHeight, t]);
+
+  const handleCreateDeal = useCallback(async () => {
+    if (readingDeal) return;
+    setReadingDeal(true);
+    try {
+      const res = await fetch("/api/ai/deal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversation_id: conversationId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.suggestion) {
+        toast.error(
+          data.code === "ai_not_configured"
+            ? t("aiNotConfigured")
+            : (data.error ?? t("dealFailed")),
+        );
+        return;
+      }
+      const s = data.suggestion;
+      setDealDraft({
+        pipelineId: s.pipeline_id,
+        stages: Array.isArray(data.stages) ? data.stages : [],
+        prefill: {
+          title: s.title ?? "",
+          value: typeof s.value === "number" ? s.value : 0,
+          notes: s.notes ?? "",
+          expected_close_date: s.expected_close_date ?? null,
+          stage_id: s.stage_id ?? null,
+          contact: data.contact ?? null,
+        },
+      });
+    } catch {
+      toast.error(t("aiUnreachable"));
+    } finally {
+      setReadingDeal(false);
+    }
+  }, [readingDeal, conversationId, t]);
 
   // ---- Interactive message + quick replies --------------------------
 
@@ -739,6 +787,24 @@ export function MessageComposer({
                 )}
               </GatedButton>
 
+              <GatedButton
+                variant="ghost"
+                size="sm"
+                canAct={!readOnly}
+                gateReason={tGate("reasons.sendMessages")}
+                disabled={readingDeal}
+                title={readOnly ? undefined : readingDeal ? t("dealReading") : t("createDealWithAI")}
+                aria-label={t("createDealWithAI")}
+                className="ai-sparkle h-8 w-8 shrink-0 p-0 text-primary hover:bg-primary-soft hover:text-primary"
+                onClick={handleCreateDeal}
+              >
+                {readingDeal ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Handshake className="ai-sparkle-icon h-4 w-4" />
+                )}
+              </GatedButton>
+
               {/* Attach menu — photo / video / document / voice. */}
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -836,6 +902,17 @@ export function MessageComposer({
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
       />
+
+      {dealDraft && (
+        <DealForm
+          open
+          onOpenChange={(next) => !next && setDealDraft(null)}
+          pipelineId={dealDraft.pipelineId}
+          stages={dealDraft.stages}
+          prefill={dealDraft.prefill}
+          onSaved={() => setDealDraft(null)}
+        />
+      )}
     </div>
   );
 }

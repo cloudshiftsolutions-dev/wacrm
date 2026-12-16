@@ -467,7 +467,10 @@
         "document": "documento",
         "audio": "áudio"
       },
-      "uploadFailed": "Falha ao enviar o arquivo."
+      "uploadFailed": "Falha ao enviar o arquivo.",
+      "createDealWithAI": "Criar um negócio com IA a partir desta conversa",
+      "dealReading": "Lendo a conversa…",
+      "dealFailed": "Não foi possível criar um negócio a partir desta conversa."
     },
     "bubble": {
       "photo": "Foto",
@@ -3325,7 +3328,9 @@
         "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "savedKeywordOnly": "Salvo apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
       },
-      "encryptionKeyMissing": "Este servidor não tem ENCRYPTION_KEY, então não consegue salvar nem ler chaves de API. Adicione a ENCRYPTION_KEY de produção ao ambiente do servidor e reinicie."
+      "encryptionKeyMissing": "Este servidor não tem ENCRYPTION_KEY, então não consegue salvar nem ler chaves de API. Adicione a ENCRYPTION_KEY de produção ao ambiente do servidor e reinicie.",
+      "noPipeline": "Ainda não há funil. Crie um em Funis primeiro.",
+      "dealUnreadable": "Não foi possível ler a resposta da IA como um negócio. Tente de novo."
     },
     "automations": {
       "copyName": "{name} (Cópia)",

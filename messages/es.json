@@ -467,7 +467,10 @@
         "document": "documento",
         "audio": "audio"
       },
-      "uploadFailed": "Falló la carga."
+      "uploadFailed": "Falló la carga.",
+      "createDealWithAI": "Crear un negocio con IA a partir de este chat",
+      "dealReading": "Leyendo el chat…",
+      "dealFailed": "No se pudo crear un negocio a partir de este chat."
     },
     "bubble": {
       "photo": "Foto",
@@ -3325,7 +3328,9 @@
         "savedNotIndexed": "Guardado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
         "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave)."
       },
-      "encryptionKeyMissing": "Este servidor no tiene ENCRYPTION_KEY, así que no puede guardar ni leer claves de API. Añade la ENCRYPTION_KEY de producción al entorno del servidor y reinícialo."
+      "encryptionKeyMissing": "Este servidor no tiene ENCRYPTION_KEY, así que no puede guardar ni leer claves de API. Añade la ENCRYPTION_KEY de producción al entorno del servidor y reinícialo.",
+      "noPipeline": "Aún no hay ningún embudo. Crea uno en Embudos primero.",
+      "dealUnreadable": "No se pudo leer la respuesta de la IA como un negocio. Inténtalo de nuevo."
     },
     "automations": {
       "copyName": "{name} (Copia)",
