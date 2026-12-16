@@ -1,45 +1,25 @@
 'use client';
 
-import { Shield, SlidersHorizontal } from 'lucide-react';
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { useTranslations } from 'next-intl';
+
 import { CustomFieldsPanel } from '@/components/contacts/custom-fields-manager';
-import { SettingsChip } from './settings-chip';
 
 /**
- * Settings → Custom Fields card. Manages the account-wide custom
- * contact field catalogue (the same panel the Contacts page exposes
- * via a dialog). Writes are admin-gated by the caller and enforced by
- * `custom_fields` RLS.
+ * Settings → Fields & tags → Custom fields tab. Manages the
+ * account-wide custom contact field catalogue (the same panel the
+ * Contacts page exposes via a dialog). Writes are admin-gated by the
+ * caller and enforced by `custom_fields` RLS.
+ *
+ * CustomFieldsPanel lives in components/contacts and is shared with the
+ * Contacts dialog; it is styled to match both places.
  */
 export function CustomFieldsSettings() {
   const t = useTranslations('Settings.tagsAndFields');
-  
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <SlidersHorizontal className="size-4 text-primary" />
-          {t('fieldsTitle')}
-          <SettingsChip variant="admin" className="font-medium">
-            <Shield />
-            {t('adminRole')}
-          </SettingsChip>
-        </CardTitle>
-        <CardDescription className="text-muted-foreground">
-          {t('fieldsDesc')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <CustomFieldsPanel />
-      </CardContent>
-    </Card>
+    <div className="max-w-[720px]">
+      <CustomFieldsPanel />
+      <p className="mt-3 text-xs text-muted-foreground">{t('fieldsDesc')}</p>
+    </div>
   );
 }

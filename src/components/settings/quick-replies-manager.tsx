@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, MessageSquare, Pencil, Plus, Trash2, Zap } from "lucide-react";
+import { List, Loader2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import { SettingsPanelHead } from "./settings-panel-head";
+import {
+  SettingsList,
+  SettingsPanel,
+  settingsGhostButtonClass,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from "./settings-layout";
 import {
   InteractiveBuilder,
   blankButtonsPayload,
@@ -45,10 +59,15 @@ function emptyDraft(): DraftState {
 
 export function QuickRepliesManager() {
   const t = useTranslations("Settings.quickReplies");
+  // Row-menu and preview labels shared with other screens.
+  const tApp = useTranslations();
+  const locale = useLocale();
   const [items, setItems] = useState<QuickReply[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [saving, setSaving] = useState(false);
+  // Reply shown in the preview pane; falls back to the first row.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -125,14 +144,17 @@ export function QuickRepliesManager() {
     [load, t],
   );
 
+  const selected = items.find((qr) => qr.id === selectedId) ?? items[0] ?? null;
+  const moreLabel = tApp("Inbox.composer.moreActions");
+
   return (
-    <div>
+    <SettingsPanel>
       <SettingsPanelHead
         title={t("title")}
         description={t("description")}
         action={
-          <Button onClick={openCreate}>
-            <Plus className="mr-1 h-4 w-4" />
+          <Button onClick={openCreate} className={settingsPrimaryButtonClass}>
+            <Plus className="size-4" strokeWidth={1.5} />
             {t("new")}
           </Button>
         }
@@ -140,64 +162,101 @@ export function QuickRepliesManager() {
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
+        <p className="mt-6 rounded-[12px] border border-dashed border-border px-6 py-12 text-center text-[13px] text-muted-foreground">
           {t("empty")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((qr) => (
-            <li
-              key={qr.id}
-              className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
-            >
-              {qr.kind === "interactive" ? (
-                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              ) : (
-                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{qr.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {qr.kind === "interactive" && qr.interactive_payload
-                    ? interactivePayloadPreviewText(qr.interactive_payload)
-                    : qr.content_text}
-                </p>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <Button variant="ghost" size="icon-sm" onClick={() => openEdit(qr)}>
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => remove(qr.id)}
-                  className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+        <div className="grid items-start gap-8 pt-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <SettingsList>
+            {items.map((qr) => {
+              const isSelected = selected?.id === qr.id;
+              const previewText =
+                qr.kind === "interactive" && qr.interactive_payload
+                  ? interactivePayloadPreviewText(qr.interactive_payload)
+                  : qr.content_text;
+              return (
+                <div
+                  key={qr.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedId(qr.id)}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedId(qr.id);
+                    }
+                  }}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-3.5 px-4 py-3.5 outline-none transition-colors focus-visible:bg-muted/60",
+                    isSelected ? "bg-muted/60" : "hover:bg-foreground/[0.02]",
+                  )}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">{qr.title}</p>
+                    {previewText ? (
+                      <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                        {previewText}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex h-[22px] shrink-0 items-center rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground">
+                    {qr.kind === "interactive" ? t("kindInteractive") : t("kindText")}
+                  </span>
+                  <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        aria-label={moreLabel}
+                        className="grid size-7 place-items-center rounded-[8px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                      >
+                        <MoreVertical className="size-4" strokeWidth={1.5} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-40">
+                        <DropdownMenuItem onClick={() => openEdit(qr)}>
+                          <Pencil className="size-4" strokeWidth={1.5} />
+                          {tApp("Settings.templates.edit")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onClick={() => remove(qr.id)}>
+                          <Trash2 className="size-4" strokeWidth={1.5} />
+                          {tApp("Settings.templates.delete")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              );
+            })}
+          </SettingsList>
+
+          {selected ? (
+            <div className="min-w-0">
+              <p className="mb-2 truncate text-xs text-muted-foreground">
+                {tApp("Interactive.preview")} · {selected.title}
+              </p>
+              <QuickReplyPreview reply={selected} locale={locale} />
+            </div>
+          ) : null}
+        </div>
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="rounded-[12px] border-border bg-popover sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{draft?.id ? t("edit") : t("new")}</DialogTitle>
+            <DialogTitle className="text-[15px] font-medium text-popover-foreground">{draft?.id ? t("edit") : t("new")}</DialogTitle>
           </DialogHeader>
           {draft && (
             <div className="max-h-[70vh] space-y-3 overflow-y-auto">
               <div>
-                <label className="mb-1 block text-xs text-muted-foreground">{t("nameLabel")}</label>
+                <label className="mb-1.5 block text-[13px] text-muted-foreground">{t("nameLabel")}</label>
                 <Input
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                   placeholder={t("namePlaceholder")}
-                  className="bg-muted text-foreground"
+                  className={settingsInputClass}
                 />
               </div>
               <div className="flex gap-2">
@@ -217,7 +276,7 @@ export function QuickRepliesManager() {
                   value={draft.content_text}
                   onChange={(e) => setDraft({ ...draft, content_text: e.target.value })}
                   placeholder={t("textPlaceholder")}
-                  className="min-h-28 bg-muted text-foreground"
+                  className={cn(settingsInputClass, "h-auto min-h-28 py-2")}
                 />
               ) : (
                 <InteractiveBuilder
@@ -227,18 +286,23 @@ export function QuickRepliesManager() {
               )}
             </div>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDraft(null)} disabled={saving}>
+          <DialogFooter className="border-border bg-popover">
+            <Button
+              variant="ghost"
+              onClick={() => setDraft(null)}
+              disabled={saving}
+              className={settingsGhostButtonClass}
+            >
               {t("cancel")}
             </Button>
-            <Button onClick={save} disabled={saving}>
-              {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+            <Button onClick={save} disabled={saving} className={settingsPrimaryButtonClass}>
+              {saving && <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />}
               {t("save")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </SettingsPanel>
   );
 }
 
@@ -257,11 +321,56 @@ function KindTab({
       onClick={onClick}
       className={
         active
-          ? "flex-1 rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary"
-          : "flex-1 rounded-md border border-border bg-muted px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          ? "h-9 flex-1 rounded-[8px] border border-foreground/30 bg-muted px-3 text-sm text-foreground"
+          : "h-9 flex-1 rounded-[8px] border border-border bg-transparent px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
       }
     >
       {label}
     </button>
+  );
+}
+
+/* WhatsApp-style preview of a quick reply, light and dark like the phone. */
+function QuickReplyPreview({ reply, locale }: { reply: QuickReply; locale: string }) {
+  const stamp = new Date(reply.updated_at || reply.created_at);
+  const time = Number.isNaN(stamp.getTime())
+    ? ""
+    : new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(stamp);
+  const payload = reply.kind === "interactive" ? reply.interactive_payload : null;
+  const body = payload ? payload.body : reply.content_text ?? "";
+  const buttons =
+    payload?.kind === "buttons"
+      ? payload.buttons.map((b) => b.title)
+      : payload?.kind === "list"
+        ? [payload.button_label]
+        : [];
+  return (
+    <div className="rounded-[12px] bg-[#efeae2] p-4 dark:bg-[#0b141a]">
+      <div className="max-w-[300px] rounded-[8px] bg-white px-3 py-2.5 text-[13px] leading-[19px] text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] dark:bg-[#1f2c34] dark:text-[#e9edef] dark:shadow-none">
+        {payload?.header ? <p className="mb-1 font-medium">{payload.header}</p> : null}
+        <p className="break-words whitespace-pre-wrap">{body}</p>
+        {payload?.footer ? (
+          <p className="mt-1 text-xs text-[#667781] dark:text-[#8696a0]">{payload.footer}</p>
+        ) : null}
+        {time ? (
+          <span className="mt-1 block text-right text-[11px] text-[#667781] dark:text-[#8696a0]">
+            {time}
+          </span>
+        ) : null}
+        {buttons.map((label, i) => (
+          <div
+            key={i}
+            className={cn(
+              "-mx-3 flex items-center justify-center gap-1.5 border-t border-black/10 px-2 py-2 text-center text-[#027eb5] dark:border-white/[0.08] dark:text-[#53bdeb]",
+              i === 0 && "mt-2",
+              i === buttons.length - 1 && "-mb-2.5",
+            )}
+          >
+            {payload?.kind === "list" ? <List className="size-4" strokeWidth={1.5} /> : null}
+            {label || "…"}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -7,13 +7,6 @@ import { Loader2, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -22,6 +15,8 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
+import { settingsGhostButtonClass, settingsPrimaryButtonClass } from './settings-layout';
 
 export function SessionsCard() {
   const t = useTranslations('Settings.profile');
@@ -51,27 +46,28 @@ export function SessionsCard() {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <LogOut className="size-4 text-primary" />
-            {t('sessionsTitle')}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {t('sessionsDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <div className="pt-7">
+        <div className="flex flex-col gap-4 rounded-[12px] border border-destructive/25 p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground">
+              {t('signOutEverywhere')}
+            </p>
+            <p className="text-[13px] text-muted-foreground">{t('sessionsDesc')}</p>
+          </div>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => setOpen(true)}
+            className={cn(
+              settingsGhostButtonClass,
+              'shrink-0 self-start border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive sm:self-auto',
+            )}
           >
-            <LogOut className="size-4" />
+            <LogOut className="size-4" strokeWidth={1.5} />
             {t('signOutAll')}
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -90,7 +86,12 @@ export function SessionsCard() {
             >
               {t('cancel')}
             </Button>
-            <Button type="button" onClick={onConfirm} disabled={signingOut}>
+            <Button
+              type="button"
+              onClick={onConfirm}
+              disabled={signingOut}
+              className={cn(settingsPrimaryButtonClass, 'shadow-none')}
+            >
               {signingOut ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />

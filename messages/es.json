@@ -431,7 +431,7 @@
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
       "sessionExpiredPlaceholder": "Sesión expirada - usa una plantilla",
-      "typeMessagePlaceholder": "Escribe un mensaje... (Shift+Enter para nueva línea)",
+      "typeMessagePlaceholder": "Mensaje",
       "readOnlyTitle": "Solo lectura: tu rol no puede enviar mensajes",
       "recording": "Grabando… {current} / {max}",
       "cancel": "Cancelar",
@@ -833,9 +833,9 @@
       "title": "Campos personalizados",
       "desc": "Define campos adicionales para los contactos (p. ej. código postal, origen del lead). Aparecen en todos los contactos y en la acción de automatización “Actualizar campo del contacto”.",
       "addField": "Agregar",
-      "fieldName": "Nombre del nuevo campo…",
+      "fieldName": "Nombre del nuevo campo",
       "loading": "Cargando…",
-      "empty": "Aún no hay campos personalizados.",
+      "empty": "Aún no hay campos personalizados",
       "renameAria": "Renombrar {name}",
       "deleteTitle": "Eliminar campo",
       "deleteConfirm": "¿Eliminar \"{name}\"? Esto también elimina su valor guardado en todos los contactos. No se puede deshacer.",
@@ -845,7 +845,12 @@
       "toastCreated": "\"{name}\" creado.",
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
-      "toastDeleted": "\"{name}\" eliminado."
+      "toastDeleted": "\"{name}\" eliminado.",
+      "colField": "Campo",
+      "colType": "Tipo",
+      "colCreated": "Creado",
+      "newField": "Nuevo campo",
+      "typeText": "Texto"
     }
   },
   "Pipelines": {
@@ -876,7 +881,11 @@
         "proposalSent": "Propuesta enviada",
         "negotiation": "Negociación",
         "won": "Ganado"
-      }
+      },
+      "summary": "{weighted} ponderado en {count, plural, =1 {# oportunidad abierta} other {# oportunidades abiertas}} · arrastra una tarjeta para cambiar su etapa",
+      "switch": "Cambiar",
+      "allOwners": "Todos los responsables",
+      "unassignedOwner": "Sin asignar"
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
@@ -928,7 +937,8 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
-      "toastDeleted": "Negocio eliminado"
+      "toastDeleted": "Negocio eliminado",
+      "optional": "opcional"
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -968,7 +978,12 @@
       "wonThisMonthTooltip": "Negocios marcados como ganados desde el primer día del mes actual.",
       "lostThisMonth": "Perdidos este mes",
       "lostThisMonthTooltip": "Negocios marcados como perdidos desde el primer día del mes actual.",
-      "howCalculated": "Cómo se calcula {label}"
+      "howCalculated": "Cómo se calcula {label}",
+      "openValue": "Valor abierto",
+      "openValueTooltip": "Valor total de las oportunidades aún abiertas: ni ganadas ni perdidas.",
+      "winRate": "Tasa de éxito",
+      "winRateTooltip": "Oportunidades ganadas este mes sobre todas las cerradas este mes, ganadas o perdidas.",
+      "dealsCount": "{count, plural, =1 {# oportunidad} other {# oportunidades}}"
     }
   },
   "Broadcasts": {
@@ -2094,7 +2109,7 @@
       "api": "Claves de API"
     },
     "groups": {
-      "account": "Cuenta",
+      "account": "Tu cuenta",
       "workspace": "Espacio de trabajo"
     },
     "profile": {
@@ -2226,7 +2241,7 @@
     },
     "apiKeys": {
       "title": "Claves de API",
-      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
+      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer '<'key'>'</headerCode>.",
       "newApiKey": "Nueva clave de API",
       "noApiKeys": "Aún no hay claves de API.",
       "createOneHint": "Haz clic en <bold>Nueva clave de API</bold> para crear una.",
@@ -2398,6 +2413,46 @@
       "textPlaceholder": "El texto del mensaje que se insertará",
       "cancel": "Cancelar",
       "save": "Guardar"
+    },
+    "views": {
+      "details": "Detalles",
+      "notifications": "Notificaciones",
+      "password": "Contraseña",
+      "sessions": "Sesiones",
+      "connection": "Conexión",
+      "apiCredentials": "Credenciales de API",
+      "webhook": "Webhook",
+      "media": "Multimedia",
+      "all": "Todas",
+      "approved": "Aprobadas",
+      "inReview": "En revisión",
+      "rejected": "Rechazadas",
+      "tags": "Etiquetas",
+      "customFields": "Campos personalizados",
+      "members": "Miembros",
+      "invitations": "Invitaciones",
+      "roles": "Roles"
+    },
+    "search": {
+      "placeholder": "Buscar en ajustes",
+      "noResults": "Ningún ajuste coincide"
+    },
+    "common": {
+      "cancel": "Cancelar",
+      "saveChanges": "Guardar cambios",
+      "optional": "opcional",
+      "adminOnly": "Solo los administradores de la cuenta pueden cambiar esto"
+    },
+    "hints": {
+      "inReview": "{count} en revisión"
+    },
+    "blocks": {
+      "photo": "Foto",
+      "nameAndEmail": "Nombre y correo",
+      "nameAndEmailDesc": "Al cambiar tu correo se envía una confirmación a ambas direcciones",
+      "readOnly": "Solo lectura",
+      "modeDesc": "Elige claro u oscuro",
+      "accentDesc": "Se usa en la acción principal, la selección y las cifras clave"
     }
   },
   "SignupPage": {

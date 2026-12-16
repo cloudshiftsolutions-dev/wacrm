@@ -431,7 +431,7 @@
       "templates": "템플릿",
       "readOnlyPlaceholder": "읽기 전용 — 뷰어는 열람만 가능하고 답장할 수 없습니다",
       "sessionExpiredPlaceholder": "세션 만료 - 템플릿을 사용하세요",
-      "typeMessagePlaceholder": "메시지를 입력하세요... (줄바꿈은 Shift+Enter)",
+      "typeMessagePlaceholder": "메시지",
       "readOnlyTitle": "읽기 전용 — 현재 역할로는 메시지를 보낼 수 없습니다",
       "recording": "녹음 중… {current} / {max}",
       "cancel": "취소",
@@ -833,9 +833,9 @@
       "title": "커스텀 필드",
       "desc": "추가 연락처 필드를 정의하세요 (예: 우편번호, 리드 출처). 모든 연락처와 \"연락처 필드 업데이트\" 자동화 액션에 표시됩니다.",
       "addField": "추가",
-      "fieldName": "새 필드 이름…",
+      "fieldName": "새 필드 이름",
       "loading": "불러오는 중…",
-      "empty": "아직 커스텀 필드가 없습니다.",
+      "empty": "아직 사용자 지정 필드가 없습니다",
       "renameAria": "{name} 이름 변경",
       "deleteTitle": "필드 삭제",
       "deleteConfirm": "\"{name}\"을(를) 삭제하시겠습니까? 모든 연락처에 저장된 값도 함께 삭제되며, 되돌릴 수 없습니다.",
@@ -845,7 +845,12 @@
       "toastCreated": "\"{name}\"을(를) 만들었습니다.",
       "toastRenameFailed": "필드 이름을 변경할 수 없습니다.",
       "toastDeleteFailed": "필드를 삭제할 수 없습니다.",
-      "toastDeleted": "\"{name}\"을(를) 삭제했습니다."
+      "toastDeleted": "\"{name}\"을(를) 삭제했습니다.",
+      "colField": "필드",
+      "colType": "유형",
+      "colCreated": "생성일",
+      "newField": "새 필드",
+      "typeText": "텍스트"
     }
   },
   "Pipelines": {
@@ -876,7 +881,11 @@
         "proposalSent": "제안서 발송",
         "negotiation": "협상",
         "won": "성사"
-      }
+      },
+      "summary": "진행 중인 거래 {count}건, 가중 금액 {weighted} · 카드를 끌어 단계를 바꾸세요",
+      "switch": "전환",
+      "allOwners": "모든 담당자",
+      "unassignedOwner": "미지정"
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
@@ -928,7 +937,8 @@
       "toastMarkedLost": "실패로 표시했습니다",
       "toastReopened": "딜이 재개되었습니다",
       "toastFailedDelete": "딜을 삭제하지 못했습니다",
-      "toastDeleted": "딜이 삭제되었습니다"
+      "toastDeleted": "딜이 삭제되었습니다",
+      "optional": "선택"
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -968,7 +978,12 @@
       "wonThisMonthTooltip": "이번 달 1일 이후 성사로 표시된 딜입니다.",
       "lostThisMonth": "이번 달 실패",
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
-      "howCalculated": "{label} 계산 방법"
+      "howCalculated": "{label} 계산 방법",
+      "openValue": "진행 중 금액",
+      "openValueTooltip": "아직 진행 중인 거래(성사·실패 제외)의 총 금액입니다.",
+      "winRate": "성사율",
+      "winRateTooltip": "이번 달 마감된 거래(성사·실패) 중 성사된 비율입니다.",
+      "dealsCount": "거래 {count}건"
     }
   },
   "Broadcasts": {
@@ -2094,7 +2109,7 @@
       "api": "API 키"
     },
     "groups": {
-      "account": "계정",
+      "account": "내 계정",
       "workspace": "워크스페이스"
     },
     "profile": {
@@ -2226,7 +2241,7 @@
     },
     "apiKeys": {
       "title": "API 키",
-      "description": "키는 공개 REST API(<apiCode>/api/v1</apiCode>)를 인증해 직접 자동화를 구축할 수 있게 해줍니다. <headerCode>Authorization: Bearer &lt;key&gt;</headerCode> 형식으로 전송하세요.",
+      "description": "키는 공개 REST API(<apiCode>/api/v1</apiCode>)를 인증해 직접 자동화를 구축할 수 있게 해줍니다. <headerCode>Authorization: Bearer '<'key'>'</headerCode> 형식으로 전송하세요.",
       "newApiKey": "새 API 키",
       "noApiKeys": "아직 API 키가 없습니다.",
       "createOneHint": "<bold>새 API 키</bold>를 클릭해 만드세요.",
@@ -2398,6 +2413,46 @@
       "textPlaceholder": "삽입할 메시지 텍스트",
       "cancel": "취소",
       "save": "저장"
+    },
+    "views": {
+      "details": "세부 정보",
+      "notifications": "알림",
+      "password": "비밀번호",
+      "sessions": "세션",
+      "connection": "연결",
+      "apiCredentials": "API 자격 증명",
+      "webhook": "웹훅",
+      "media": "미디어",
+      "all": "전체",
+      "approved": "승인됨",
+      "inReview": "검토 중",
+      "rejected": "거부됨",
+      "tags": "태그",
+      "customFields": "사용자 지정 필드",
+      "members": "멤버",
+      "invitations": "초대",
+      "roles": "역할"
+    },
+    "search": {
+      "placeholder": "설정 검색",
+      "noResults": "일치하는 설정이 없습니다"
+    },
+    "common": {
+      "cancel": "취소",
+      "saveChanges": "변경 사항 저장",
+      "optional": "선택",
+      "adminOnly": "계정 관리자만 변경할 수 있습니다"
+    },
+    "hints": {
+      "inReview": "검토 중 {count}개"
+    },
+    "blocks": {
+      "photo": "사진",
+      "nameAndEmail": "이름 및 이메일",
+      "nameAndEmailDesc": "이메일을 변경하면 두 주소 모두로 확인 메일이 전송됩니다",
+      "readOnly": "읽기 전용",
+      "modeDesc": "라이트 또는 다크를 선택하세요",
+      "accentDesc": "기본 동작, 선택 항목, 주요 수치에 사용됩니다"
     }
   },
   "SignupPage": {

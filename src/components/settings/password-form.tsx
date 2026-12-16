@@ -2,21 +2,20 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, KeyRound } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import {
+  SettingsBlock,
+  SettingsField,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+} from './settings-layout';
 
 const MIN_PASSWORD = 8;
 
@@ -83,90 +82,76 @@ export function PasswordForm() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <KeyRound className="size-4 text-primary" />
-          {t('passwordTitle')}
-        </CardTitle>
-        <CardDescription className="text-muted-foreground">
-          {t('passwordDesc', { min: MIN_PASSWORD })}
-        </CardDescription>
-      </CardHeader>
+    <SettingsBlock
+      title={t('passwordTitle')}
+      description={t('passwordDesc', { min: MIN_PASSWORD })}
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <SettingsField label={t('currentPassword')} htmlFor="current-password">
+          <Input
+            id="current-password"
+            type="password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            autoComplete="current-password"
+            disabled={saving}
+            required
+            className={settingsInputClass}
+          />
+        </SettingsField>
+        <SettingsField label={t('newPassword')} htmlFor="new-password">
+          <Input
+            id="new-password"
+            type="password"
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            autoComplete="new-password"
+            minLength={MIN_PASSWORD}
+            disabled={saving}
+            required
+            className={settingsInputClass}
+          />
+        </SettingsField>
+        <SettingsField label={t('confirmPassword')} htmlFor="confirm-password">
+          <Input
+            id="confirm-password"
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoComplete="new-password"
+            minLength={MIN_PASSWORD}
+            disabled={saving}
+            required
+            className={settingsInputClass}
+          />
+        </SettingsField>
 
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="current-password" className="text-foreground">
-              {t('currentPassword')}
-            </Label>
-            <Input
-              id="current-password"
-              type="password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-              autoComplete="current-password"
-              disabled={saving}
-              required
-            />
-          </div>
+        {confirmError && (
+          <p className="max-w-[520px] rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            {confirmError}
+          </p>
+        )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="new-password" className="text-foreground">
-                {t('newPassword')}
-              </Label>
-              <Input
-                id="new-password"
-                type="password"
-                value={next}
-                onChange={(e) => setNext(e.target.value)}
-                autoComplete="new-password"
-                minLength={MIN_PASSWORD}
-                disabled={saving}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-password" className="text-foreground">
-                {t('confirmPassword')}
-              </Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="new-password"
-                minLength={MIN_PASSWORD}
-                disabled={saving}
-                required
-              />
-            </div>
-          </div>
-
-          {confirmError && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {confirmError}
-            </p>
-          )}
-
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              disabled={saving || !current || !next || !confirm}
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('updating')}
-                </>
-              ) : (
-                t('updatePassword')
-              )}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+        <div className="flex">
+          <Button
+            type="submit"
+            disabled={saving || !current || !next || !confirm}
+            className={cn(settingsPrimaryButtonClass, 'shadow-none')}
+          >
+            {saving ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                {t('updating')}
+              </>
+            ) : (
+              <>
+                <Check className="size-4" strokeWidth={1.5} />
+                {t('updatePassword')}
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </SettingsBlock>
   );
 }

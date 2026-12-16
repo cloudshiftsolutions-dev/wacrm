@@ -3,13 +3,10 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Small status / role pill used across the settings redesign
- * (Overview tiles, WhatsApp banner, the "Active" appearance markers).
- *
- * Status colours (emerald = good, amber = attention) follow the same
- * Tailwind palette the members tab already uses for role chips — they
- * are semantic accents, not neutrals, so they're intentionally not
- * tokenized. Neutrals stay on design tokens.
+ * Small outlined status / role chip used across settings (Overview,
+ * Members presence, WhatsApp banner…). Matches the mockup's `.chip`:
+ * 22px tall, hairline border, 12px text, optional leading dot or icon.
+ * Never a filled pill. Colours come from theme tokens only.
  */
 export type ChipVariant = 'owner' | 'admin' | 'ok' | 'warn' | 'muted';
 
@@ -17,8 +14,8 @@ const VARIANTS: Record<ChipVariant, string> = {
   owner: '[&_svg]:text-status-warning',
   admin: '[&_svg]:text-primary',
   ok: '[&_svg]:text-status-good',
-  warn: 'text-status-warning [&_svg]:text-status-warning',
-  muted: 'text-muted-foreground',
+  warn: '[&_svg]:text-status-warning',
+  muted: '',
 };
 
 export function SettingsChip({
@@ -33,7 +30,7 @@ export function SettingsChip({
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-foreground [&_svg]:size-3.5',
+        'inline-flex h-[22px] items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground [&_svg]:size-3.5',
         VARIANTS[variant],
         className,
       )}
@@ -43,22 +40,27 @@ export function SettingsChip({
   );
 }
 
-/** A small live status dot (e.g. WhatsApp connected indicator). */
+export type StatusDotTone = 'ok' | 'warn' | 'bad' | 'muted';
+
+const DOT_TONES: Record<StatusDotTone, string> = {
+  ok: 'bg-status-good',
+  warn: 'bg-status-warning',
+  bad: 'bg-destructive',
+  muted: 'bg-muted-foreground',
+};
+
+/** A small 6px status dot (connected, pending, presence…). */
 export function StatusDot({
   tone = 'ok',
   className,
 }: {
-  tone?: 'ok' | 'muted';
+  tone?: StatusDotTone;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
-      className={cn(
-        'inline-block size-1.5 shrink-0 rounded-full',
-        tone === 'ok' ? 'bg-status-good' : 'bg-muted-foreground',
-        className,
-      )}
+      className={cn('inline-block size-1.5 shrink-0 rounded-full', DOT_TONES[tone], className)}
     />
   );
 }

@@ -3,15 +3,6 @@
 import { useMemo } from "react";
 import type { Deal, PipelineStage } from "@/types";
 import {
-  IndianRupee,
-  TrendingUp,
-  Target,
-  BarChart3,
-  Trophy,
-  XCircle,
-  Info,
-} from "lucide-react";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -26,12 +17,16 @@ interface PipelineAnalyticsProps {
   deals: Deal[];
 }
 
+export function sortStages(stages: PipelineStage[]) {
+  return [...stages].sort((a, b) => a.position - b.position);
+}
+
 /**
  * Weighted pipeline value: value × per-stage probability.
  * First stage ≈ 10%, stages interpolate up to 90% before the final stage,
  * final stage (Won) = 100%. Lost deals excluded.
  */
-function computeStageProbability(
+export function computeStageProbability(
   stage: PipelineStage,
   sortedStages: PipelineStage[],
 ): number {
@@ -46,140 +41,124 @@ function computeStageProbability(
   return 0.1 + t * (0.9 - 0.1);
 }
 
+export function computePipelineStats(
+  deals: Deal[],
+  sortedStages: PipelineStage[],
+) {
+  const active = deals.filter((d) => d.status !== "lost");
+  const openDeals = active.filter((d) => d.status !== "won");
+
+  const totalCount = active.length;
+  const totalValue = active.reduce((sum, d) => sum + Number(d.value || 0), 0);
+  const avgValue = totalCount > 0 ? totalValue / totalCount : 0;
+
+  const stageById = new Map(sortedStages.map((s) => [s.id, s]));
+  const weightedValue = openDeals.reduce((sum, d) => {
+    const stage = stageById.get(d.stage_id);
+    if (!stage) return sum;
+    const prob = computeStageProbability(stage, sortedStages);
+    return sum + Number(d.value || 0) * prob;
+  }, 0);
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const thisMonth = (d: Deal) => {
+    const ts = d.updated_at ?? d.created_at;
+    return ts ? new Date(ts) >= monthStart : false;
+  };
+  const wonDeals = deals.filter((d) => d.status === "won" && thisMonth(d));
+  const lostDeals = deals.filter((d) => d.status === "lost" && thisMonth(d));
+  const sum = (list: Deal[]) =>
+    list.reduce((s, d) => s + Number(d.value || 0), 0);
+  const wonThisMonth = wonDeals.length;
+  const lostThisMonth = lostDeals.length;
+  const closed = wonThisMonth + lostThisMonth;
+
+  return {
+    totalCount,
+    openCount: openDeals.length,
+    totalValue,
+    avgValue,
+    weightedValue,
+    openValue: sum(openDeals),
+    wonThisMonth,
+    lostThisMonth,
+    wonValue: sum(wonDeals),
+    lostValue: sum(lostDeals),
+    winRate: closed > 0 ? wonThisMonth / closed : null,
+  };
+}
+
 export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
   const t = useTranslations("Pipelines.analytics");
   const { defaultCurrency } = useAuth();
-  const sortedStages = useMemo(
-    () => [...stages].sort((a, b) => a.position - b.position),
-    [stages],
+
+  const stats = useMemo(
+    () => computePipelineStats(deals, sortStages(stages)),
+    [deals, stages],
   );
 
-  const stats = useMemo(() => {
-    const active = deals.filter((d) => d.status !== "lost");
-    const openDeals = active.filter((d) => d.status !== "won");
-
-    const totalCount = active.length;
-    const totalValue = active.reduce((sum, d) => sum + Number(d.value || 0), 0);
-    const avgValue = totalCount > 0 ? totalValue / totalCount : 0;
-
-    const stageById = new Map(sortedStages.map((s) => [s.id, s]));
-    const weightedValue = openDeals.reduce((sum, d) => {
-      const stage = stageById.get(d.stage_id);
-      if (!stage) return sum;
-      const prob = computeStageProbability(stage, sortedStages);
-      return sum + Number(d.value || 0) * prob;
-    }, 0);
-
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const thisMonth = (d: Deal) => {
-      const ts = d.updated_at ?? d.created_at;
-      return ts ? new Date(ts) >= monthStart : false;
-    };
-    const wonThisMonth = deals.filter(
-      (d) => d.status === "won" && thisMonth(d),
-    ).length;
-    const lostThisMonth = deals.filter(
-      (d) => d.status === "lost" && thisMonth(d),
-    ).length;
-
-    return {
-      totalCount,
-      totalValue,
-      avgValue,
-      weightedValue,
-      wonThisMonth,
-      lostThisMonth,
-    };
-  }, [deals, sortedStages]);
+  const money = (n: number) => formatCurrency(n, defaultCurrency);
+  const metrics: { key: string; value: string; meta?: string }[] = [
+    {
+      key: "openValue",
+      value: money(stats.openValue),
+      meta: t("dealsCount", { count: stats.openCount }),
+    },
+    { key: "avgDealSize", value: money(stats.avgValue) },
+    {
+      key: "wonThisMonth",
+      value: money(stats.wonValue),
+      meta: t("dealsCount", { count: stats.wonThisMonth }),
+    },
+    {
+      key: "lostThisMonth",
+      value: money(stats.lostValue),
+      meta: t("dealsCount", { count: stats.lostThisMonth }),
+    },
+    {
+      key: "winRate",
+      value: stats.winRate === null ? "–" : `${Math.round(stats.winRate * 100)}%`,
+    },
+  ];
 
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card shadow-card p-4 sm:grid-cols-3 xl:grid-cols-6">
-        <Metric
-          icon={<BarChart3 className="h-4 w-4 text-muted-foreground" />}
-          label={t("totalDeals")}
-          value={String(stats.totalCount)}
-          tooltip={t("totalDealsTooltip")}
-          t={t}
-        />
-        <Metric
-          icon={<IndianRupee className="h-4 w-4 text-primary" />}
-          label={t("pipelineValue")}
-          value={formatCurrency(stats.totalValue, defaultCurrency)}
-          tooltip={t("pipelineValueTooltip")}
-          t={t}
-        />
-        <Metric
-          icon={<Target className="h-4 w-4 text-blue-400" />}
-          label={t("avgDealSize")}
-          value={formatCurrency(stats.avgValue, defaultCurrency)}
-          tooltip={t("avgDealSizeTooltip")}
-          t={t}
-        />
-        <Metric
-          icon={<TrendingUp className="h-4 w-4 text-purple-400" />}
-          label={t("weightedValue")}
-          value={formatCurrency(stats.weightedValue, defaultCurrency)}
-          tooltip={t("weightedValueTooltip")}
-          t={t}
-        />
-        <Metric
-          icon={<Trophy className="h-4 w-4 text-primary" />}
-          label={t("wonThisMonth")}
-          value={String(stats.wonThisMonth)}
-          tooltip={t("wonThisMonthTooltip")}
-          t={t}
-        />
-        <Metric
-          icon={<XCircle className="h-4 w-4 text-red-400" />}
-          label={t("lostThisMonth")}
-          value={String(stats.lostThisMonth)}
-          tooltip={t("lostThisMonthTooltip")}
-          t={t}
-        />
+      <div className="grid shrink-0 grid-cols-2 gap-px border-y border-border bg-border sm:grid-cols-3 xl:grid-cols-5">
+        {metrics.map((m, i) => (
+          <div
+            key={m.key}
+            className={`min-w-0 bg-card px-4 py-3.5 sm:px-6 lg:px-8 dark:bg-background ${
+              i === metrics.length - 1 ? "col-span-2 xl:col-span-1" : ""
+            }`}
+          >
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={t("howCalculated", { label: t(m.key) })}
+                    className="block max-w-full truncate text-left text-xs text-muted-foreground decoration-muted-foreground/40 decoration-dotted underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                  />
+                }
+              >
+                {t(m.key)}
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-64 text-left">
+                {t(`${m.key}Tooltip`)}
+              </TooltipContent>
+            </Tooltip>
+            <p className="mt-1 flex min-w-0 items-baseline gap-1.5 truncate text-xl leading-7 font-medium text-foreground tabular-nums">
+              {m.value}
+              {m.meta && (
+                <span className="truncate text-[13px] font-normal text-muted-foreground">
+                  {m.meta}
+                </span>
+              )}
+            </p>
+          </div>
+        ))}
       </div>
     </TooltipProvider>
-  );
-}
-
-function Metric({
-  icon,
-  label,
-  value,
-  tooltip,
-  t,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  tooltip: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) {
-  return (
-    <div className="rounded-lg bg-muted/50 p-3">
-      <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
-        {icon}
-        <span>{label}</span>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                aria-label={t("howCalculated", { label })}
-                className="ml-auto text-muted-foreground hover:text-foreground focus:outline-none"
-              />
-            }
-          >
-            <Info className="h-3 w-3" />
-          </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs text-left">
-            {tooltip}
-          </TooltipContent>
-        </Tooltip>
-      </div>
-      <p className="mt-1 text-base font-semibold text-foreground">{value}</p>
-    </div>
   );
 }

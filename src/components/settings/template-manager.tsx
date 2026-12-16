@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -12,6 +12,13 @@ import {
   Pencil,
   RotateCcw,
   Upload,
+  MoreVertical,
+  FileText,
+  Check,
+  Clock,
+  Image as ImageIcon,
+  Video,
+  File as FileIcon,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -30,10 +37,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { useTranslations } from 'next-intl';
-import { Card, CardContent } from '@/components/ui/card';
+import { useLocale, useTranslations } from 'next-intl';
 import { SettingsPanelHead } from './settings-panel-head';
+import {
+  SettingsPanel,
+  SettingsTabs,
+  useSettingsView,
+  settingsInputClass,
+  settingsPrimaryButtonClass,
+  settingsGhostButtonClass,
+} from './settings-layout';
 import { useOnWaAkgGateway } from '@/hooks/use-wa-akg-gateway';
 import {
   Dialog,
@@ -44,6 +57,12 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -52,6 +71,7 @@ import {
 } from '@/components/ui/select';
 import type {
   MessageTemplate,
+  MessageTemplateStatus,
   TemplateButton,
   TemplateSampleValues,
 } from '@/types';
@@ -60,16 +80,45 @@ import {
   extractVariableIndices,
   TEMPLATE_LIMITS,
 } from '@/lib/whatsapp/template-validators';
+import { cn } from '@/lib/utils';
 
 const CATEGORIES = ['Marketing', 'Utility', 'Authentication'] as const;
 type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
 const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'document'];
 
-const categoryColors: Record<string, string> = {
-  Marketing: 'bg-purple-600/20 text-purple-400 border-purple-600/30',
-  Utility: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
-  Authentication: 'bg-warn-soft text-status-warning border-status-warning/25',
+const TEMPLATE_VIEWS = ['all', 'approved', 'inReview', 'rejected'] as const;
+type TemplateView = (typeof TEMPLATE_VIEWS)[number];
+
+/** Which tab (besides All) a Meta status belongs to. */
+function templateViewOf(status: MessageTemplateStatus): TemplateView | null {
+  if (status === 'APPROVED') return 'approved';
+  if (status === 'PENDING') return 'inReview';
+  if (status === 'REJECTED') return 'rejected';
+  return null;
+}
+
+/** Dot colour for the outlined status chip. */
+const statusDot: Record<MessageTemplateStatus, string> = {
+  APPROVED: 'bg-status-good',
+  PENDING: 'bg-status-warning',
+  IN_APPEAL: 'bg-status-warning',
+  PAUSED: 'bg-status-warning',
+  REJECTED: 'bg-status-serious',
+  DISABLED: 'bg-status-serious',
+  DRAFT: 'bg-muted-foreground',
+  PENDING_DELETION: 'bg-muted-foreground',
 };
+
+/* Dialog control styles — the settings input look, sized for a form. */
+const dialogInputClass = cn(
+  settingsInputClass,
+  'disabled:cursor-not-allowed disabled:opacity-60',
+);
+const dialogSmallInputClass = cn(settingsInputClass, 'h-8 text-[13px]');
+const dialogLabelClass = 'text-[13px] font-normal text-muted-foreground';
+const dialogHintClass = 'text-xs leading-5 text-muted-foreground';
+const selectItemClass =
+  'text-popover-foreground focus:bg-muted focus:text-popover-foreground';
 
 interface TemplateFormData {
   name: string;
@@ -140,6 +189,13 @@ export function TemplateManager() {
   const supabase = createClient();
   const { user, accountId, loading: authLoading } = useAuth();
   const onGateway = useOnWaAkgGateway();
+  const tViews = useTranslations('Settings.views');
+  // Column headers and a few shared labels live in other namespaces.
+  const tApp = useTranslations();
+  const locale = useLocale();
+  const [view, setView] = useSettingsView(TEMPLATE_VIEWS);
+  // Row shown in the preview pane; falls back to the first visible row.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
@@ -525,153 +581,259 @@ export function TemplateManager() {
     }
   }
 
+  const counts: Record<TemplateView, number> = {
+    all: templates.length,
+    approved: 0,
+    inReview: 0,
+    rejected: 0,
+  };
+  for (const template of templates) {
+    const v = templateViewOf(template.status || 'DRAFT');
+    if (v) counts[v] += 1;
+  }
+  const visibleTemplates =
+    view === 'all'
+      ? templates
+      : templates.filter((template) => templateViewOf(template.status || 'DRAFT') === view);
+  const selectedTemplate =
+    visibleTemplates.find((template) => template.id === selectedId) ??
+    visibleTemplates[0] ??
+    null;
+  const selectedError =
+    selectedTemplate?.rejection_reason || selectedTemplate?.submission_error || null;
+
+  const statusLabel = (status: MessageTemplateStatus) =>
+    status === 'PENDING' ? tViews('inReview') : templateStatusConfig[status].label;
+  const dateFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+  const updatedAt = (template: MessageTemplate) => {
+    const raw = template.last_submitted_at || template.created_at;
+    const date = raw ? new Date(raw) : null;
+    return date && !Number.isNaN(date.getTime()) ? dateFormatter.format(date) : '—';
+  };
+
   return (
-    <section className="animate-in fade-in-50 space-y-4 duration-200">
+    <SettingsPanel className="animate-in fade-in-50 duration-200">
       <SettingsPanelHead
         title={t('title')}
         description={onGateway ? t.raw('gatewayDescription') : t('description')}
         action={
-          <div className="flex items-center gap-2">
+          <>
             {/* Gateway templates live only in the CRM, so there is nothing to sync. */}
             {!onGateway && (
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={handleSyncFromMeta}
                 disabled={syncing}
                 title={t('syncTitle')}
+                className={settingsGhostButtonClass}
               >
-                <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  className={cn('size-4', syncing && 'animate-spin')}
+                  strokeWidth={1.5}
+                />
                 {syncing ? t('syncing') : t('syncFromMeta')}
               </Button>
             )}
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
+            <Button onClick={openCreate} className={settingsPrimaryButtonClass}>
+              <Plus className="size-4" strokeWidth={1.5} />
               {t('newTemplate')}
             </Button>
-          </div>
+          </>
         }
       />
 
+      <SettingsTabs
+        active={view}
+        onChange={setView}
+        tabs={[
+          { id: 'all', label: tViews('all'), icon: FileText, count: counts.all },
+          { id: 'approved', label: tViews('approved'), icon: Check, count: counts.approved },
+          {
+            id: 'inReview',
+            label: tViews('inReview'),
+            icon: Clock,
+            count: counts.inReview,
+            attention: counts.inReview > 0,
+          },
+          { id: 'rejected', label: tViews('rejected'), icon: X, count: counts.rejected },
+        ]}
+      />
+
       {templates.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground text-sm">{t('noTemplates')}</p>
-            <p className="text-muted-foreground text-xs mt-1">
-              {t('createFirst')}
-            </p>
-          </CardContent>
-        </Card>
+        <div className="mt-6 rounded-[12px] border border-dashed border-border px-6 py-12 text-center">
+          <p className="text-sm text-foreground">{t('noTemplates')}</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">{t('createFirst')}</p>
+        </div>
       ) : (
-        <div className="grid gap-3 xl:grid-cols-2">
-          {templates.map((template) => {
-            const statusKey = template.status || 'DRAFT';
-            const status = templateStatusConfig[statusKey];
-            return (
-              <Card key={template.id}>
-                <CardContent className="flex items-start justify-between pt-4">
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-medium text-foreground">{template.name}</h3>
-                      <Badge
-                        className={`text-xs border ${categoryColors[template.category] || ''}`}
+        <div className="grid items-start gap-8 pt-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0">
+            <div className="overflow-x-auto rounded-[12px] border border-border">
+              <table className="w-full border-separate border-spacing-0 text-sm">
+                <thead>
+                  <tr>
+                    {[
+                      tApp('Settings.quickReplies.nameLabel'),
+                      t('category'),
+                      t('language'),
+                      tApp('Broadcasts.page.table.status'),
+                      tApp('Broadcasts.page.table.date'),
+                    ].map((label) => (
+                      <th
+                        key={label}
+                        scope="col"
+                        className="border-b border-border bg-foreground/[0.03] px-4 py-2.5 text-left text-[13px] font-normal whitespace-nowrap text-muted-foreground"
                       >
-                        {categoryLabel(template.category)}
-                      </Badge>
-                      <Badge className={`text-xs border ${status.classes}`}>
-                        {status.label}
-                      </Badge>
-                      {template.language && (
-                        <span className="text-xs text-muted-foreground">
-                          {template.language}
-                        </span>
-                      )}
-                      {template.quality_score && (
-                        <span
-                          className={`text-[10px] font-medium ${
-                            template.quality_score === 'GREEN'
-                              ? 'text-status-good'
-                              : template.quality_score === 'YELLOW'
-                                ? 'text-yellow-400'
-                                : 'text-red-400'
-                          }`}
-                          title={t('qualityScoreTitle')}
-                        >
-                          {template.quality_score}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {template.body_text}
-                    </p>
-                    {template.footer_text && (
-                      <p className="text-xs text-muted-foreground italic">
-                        {template.footer_text}
-                      </p>
-                    )}
-                    {(template.rejection_reason || template.submission_error) && (
-                      <div className="flex items-start gap-1.5 text-xs text-red-400 bg-red-950/20 border border-red-900/40 rounded px-2 py-1.5">
-                        <AlertCircle className="size-3.5 mt-0.5 shrink-0" />
-                        <span>
-                          {template.rejection_reason || template.submission_error}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0 ml-2">
-                    {statusKey === 'APPROVED' && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(template)}
-                        title={onGateway ? t('editLabel') : t('editTitle')}
-                        aria-label={t('editLabel')}
-                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 px-2"
-                      >
-                        <Pencil className="size-3.5" />
-                        {t('edit')}
-                      </Button>
-                    )}
-                    {(statusKey === 'REJECTED' || statusKey === 'PAUSED') && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(template)}
-                        title={t('resubmitTitle')}
-                        aria-label={t('resubmitLabel')}
-                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 px-2"
-                      >
-                        <RotateCcw className="size-3.5" />
-                        {t('resubmit')}
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setTemplateToDelete(template)}
-                      disabled={deletingId === template.id}
-                      aria-label={
-                        template.meta_template_id
-                          ? t('deleteMetaLocallyAria')
-                          : t('deleteLocallyAria')
-                      }
-                      title={
-                        template.meta_template_id
-                          ? t('deleteMetaLocallyTitle')
-                          : t('deleteLocallyTitle')
-                      }
-                      className="text-muted-foreground hover:text-red-400 hover:bg-red-950/30 h-8 w-8"
+                        {label}
+                      </th>
+                    ))}
+                    <th
+                      scope="col"
+                      className="w-10 border-b border-border bg-foreground/[0.03] px-2 py-2.5"
                     >
-                      {deletingId === template.id ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                      <span className="sr-only">{tApp('Inbox.composer.moreActions')}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleTemplates.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-4 py-10 text-center text-[13px] text-muted-foreground"
+                      >
+                        {t('noTemplates')}
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleTemplates.map((template) => {
+                      const statusKey = template.status || 'DRAFT';
+                      const selected = selectedTemplate?.id === template.id;
+                      const canEdit = statusKey === 'APPROVED';
+                      const canResubmit = statusKey === 'REJECTED' || statusKey === 'PAUSED';
+                      return (
+                        <tr
+                          key={template.id}
+                          tabIndex={0}
+                          aria-selected={selected}
+                          onClick={() => setSelectedId(template.id)}
+                          onKeyDown={(e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedId(template.id);
+                            }
+                          }}
+                          className={cn(
+                            'group cursor-pointer outline-none transition-colors [&:last-child>td]:border-b-0 focus-visible:bg-muted/60',
+                            selected ? 'bg-muted/60' : 'hover:bg-foreground/[0.02]',
+                          )}
+                        >
+                          <td className="max-w-[240px] truncate border-b border-border/70 px-4 py-3 text-foreground">
+                            {template.name}
+                          </td>
+                          <td className="border-b border-border/70 px-4 py-3 whitespace-nowrap text-foreground">
+                            {categoryLabel(template.category)}
+                          </td>
+                          <td className="border-b border-border/70 px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">
+                            {template.language || '—'}
+                          </td>
+                          <td className="border-b border-border/70 px-4 py-3">
+                            <span className="inline-flex h-[22px] items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground">
+                              <span
+                                aria-hidden
+                                className={cn('size-1.5 rounded-full', statusDot[statusKey])}
+                              />
+                              {statusLabel(statusKey)}
+                            </span>
+                          </td>
+                          <td className="border-b border-border/70 px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">
+                            {updatedAt(template)}
+                          </td>
+                          <td
+                            className="w-10 border-b border-border/70 px-2 py-3 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {deletingId === template.id ? (
+                              <Loader2 className="ml-auto size-4 animate-spin text-muted-foreground" />
+                            ) : (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger
+                                  aria-label={tApp('Inbox.composer.moreActions')}
+                                  className="grid size-7 place-items-center rounded-[8px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                                >
+                                  <MoreVertical className="size-4" strokeWidth={1.5} />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="min-w-40">
+                                  {canEdit && (
+                                    <DropdownMenuItem
+                                      onClick={() => openEdit(template)}
+                                      title={onGateway ? t('editLabel') : t('editTitle')}
+                                      aria-label={t('editLabel')}
+                                    >
+                                      <Pencil className="size-4" strokeWidth={1.5} />
+                                      {t('edit')}
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canResubmit && (
+                                    <DropdownMenuItem
+                                      onClick={() => openEdit(template)}
+                                      title={t('resubmitTitle')}
+                                      aria-label={t('resubmitLabel')}
+                                    >
+                                      <RotateCcw className="size-4" strokeWidth={1.5} />
+                                      {t('resubmit')}
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => setTemplateToDelete(template)}
+                                    aria-label={
+                                      template.meta_template_id
+                                        ? t('deleteMetaLocallyAria')
+                                        : t('deleteLocallyAria')
+                                    }
+                                    title={
+                                      template.meta_template_id
+                                        ? t('deleteMetaLocallyTitle')
+                                        : t('deleteLocallyTitle')
+                                    }
+                                  >
+                                    <Trash2 className="size-4" strokeWidth={1.5} />
+                                    {t('delete')}
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {selectedError && (
+              <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+                <AlertCircle
+                  className="mt-px size-3.5 shrink-0 text-status-serious"
+                  strokeWidth={1.5}
+                />
+                <span>{selectedError}</span>
+              </p>
+            )}
+          </div>
+
+          {selectedTemplate && (
+            <TemplatePreview
+              template={selectedTemplate}
+              caption={`${tApp('Interactive.preview')} · ${selectedTemplate.name}`}
+              time={formatTime(
+                selectedTemplate.last_submitted_at || selectedTemplate.created_at,
+                locale,
+              )}
+              qualityTitle={t('qualityScoreTitle')}
+            />
+          )}
         </div>
       )}
 
@@ -685,12 +847,12 @@ export function TemplateManager() {
           }
         }}
       >
-        <DialogContent className="bg-popover border-border sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-[12px] border-border bg-popover sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-popover-foreground">
+            <DialogTitle className="text-[15px] font-medium text-popover-foreground">
               {editingId ? t('dialogEditTitle') : t('dialogNewTitle')}
             </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
+            <DialogDescription className="text-[13px] text-muted-foreground">
               {editingId
                 ? t('dialogEditDesc')
                 : t('dialogNewDesc')}
@@ -698,23 +860,23 @@ export function TemplateManager() {
           </DialogHeader>
 
           {form.category === 'Authentication' && (
-            <div className="flex items-start gap-2 rounded border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
-              <AlertCircle className="size-4 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-2 rounded-[8px] border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs leading-5 text-status-warning">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} />
               <p>{t.rich('authWarning', { bold: (chunks) => <strong>{chunks}</strong> })}</p>
             </div>
           )}
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('templateName')}</Label>
+              <Label className={dialogLabelClass}>{t('templateName')}</Label>
               <Input
                 placeholder={t('namePlaceholder')}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 disabled={editingId !== null}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground disabled:opacity-60 disabled:cursor-not-allowed"
+                className={dialogInputClass}
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className={dialogHintClass}>
                 {editingId
                   ? onGateway
                     ? t('nameFixedGateway')
@@ -725,7 +887,7 @@ export function TemplateManager() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('category')}</Label>
+                <Label className={dialogLabelClass}>{t('category')}</Label>
                 <Select
                   value={form.category}
                   onValueChange={(val) =>
@@ -736,15 +898,15 @@ export function TemplateManager() {
                   }
                   disabled={categoryLocked}
                 >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectTrigger className={cn(settingsInputClass, 'w-full')}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
+                  <SelectContent className="border-border bg-popover">
                     {CATEGORIES.map((cat) => (
                       <SelectItem
                         key={cat}
                         value={cat}
-                        className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                        className={selectItemClass}
                       >
                         {categoryLabel(cat)}
                       </SelectItem>
@@ -752,14 +914,14 @@ export function TemplateManager() {
                   </SelectContent>
                 </Select>
                 {categoryLocked && (
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className={dialogHintClass}>
                     {t('categoryFixed')}
                   </p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('language')}</Label>
+                <Label className={dialogLabelClass}>{t('language')}</Label>
                 <Input
                   list="template-language-codes"
                   placeholder="en_US"
@@ -768,14 +930,14 @@ export function TemplateManager() {
                     setForm({ ...form, language: e.target.value })
                   }
                   disabled={editingId !== null}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground disabled:opacity-60 disabled:cursor-not-allowed"
+                  className={dialogInputClass}
                 />
                 <datalist id="template-language-codes">
                   {COMMON_LANGUAGE_CODES.map((code) => (
                     <option key={code} value={code} />
                   ))}
                 </datalist>
-                <p className="text-[11px] text-muted-foreground">
+                <p className={dialogHintClass}>
                   {editingId ? (
                     t('langFixed')
                   ) : (
@@ -786,7 +948,7 @@ export function TemplateManager() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('header')}</Label>
+              <Label className={dialogLabelClass}>{t('header')}</Label>
               <Select
                 value={form.header_format}
                 onValueChange={(val) =>
@@ -802,15 +964,15 @@ export function TemplateManager() {
                   })
                 }
               >
-                <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                <SelectTrigger className={cn(settingsInputClass, 'w-full')}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-popover border-border">
+                <SelectContent className="border-border bg-popover">
                   {HEADER_FORMATS.map((type) => (
                     <SelectItem
                       key={type}
                       value={type}
-                      className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                      className={selectItemClass}
                     >
                       {type === 'none'
                         ? t('headerNone')
@@ -837,7 +999,7 @@ export function TemplateManager() {
                       setForm({ ...form, header_content: e.target.value })
                     }
                     maxLength={TEMPLATE_LIMITS.headerTextMaxLength}
-                    className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                    className={settingsInputClass}
                   />
                   {headerVarCount > 0 && (
                     <Input
@@ -848,7 +1010,7 @@ export function TemplateManager() {
                       onChange={(e) =>
                         setForm({ ...form, header_sample: e.target.value })
                       }
-                      className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                      className={settingsInputClass}
                     />
                   )}
                 </div>
@@ -871,19 +1033,19 @@ export function TemplateManager() {
                       />
                       <Button
                         type="button"
-                        variant="outline"
-                        size="sm"
+                        variant="ghost"
                         disabled={uploadingHeader}
                         onClick={() => headerFileRef.current?.click()}
+                        className={cn(settingsGhostButtonClass, 'h-8')}
                       >
                         {uploadingHeader ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                         ) : (
-                          <Upload className="h-3.5 w-3.5" />
+                          <Upload className="size-4" strokeWidth={1.5} />
                         )}
                         {t(uploadLabelKey[headerMediaKind])}
                       </Button>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className={dialogHintClass}>
                         {t(uploadHintKey[headerMediaKind])}
                       </span>
                     </div>
@@ -894,17 +1056,17 @@ export function TemplateManager() {
                     onChange={(e) =>
                       setForm({ ...form, header_media_url: e.target.value })
                     }
-                    className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                    className={settingsInputClass}
                   />
                   {form.header_format === 'image' && form.header_media_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={form.header_media_url}
                       alt={t('headerSampleAlt')}
-                      className="max-h-28 rounded-md border border-border object-contain"
+                      className="max-h-28 rounded-[8px] border border-border object-contain"
                     />
                   )}
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className={dialogHintClass}>
                     {form.header_format === 'image'
                       ? t('imageHint')
                       : t('mediaHint')}
@@ -918,7 +1080,7 @@ export function TemplateManager() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('bodyText')}</Label>
+              <Label className={dialogLabelClass}>{t('bodyText')}</Label>
               <Textarea
                 placeholder={t.raw('bodyPlaceholder')}
                 value={form.body_text}
@@ -927,15 +1089,15 @@ export function TemplateManager() {
                 }
                 rows={4}
                 maxLength={TEMPLATE_LIMITS.bodyMaxLength}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground resize-none"
+                className={cn(settingsInputClass, 'h-auto min-h-24 resize-none py-2')}
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className={dialogHintClass}>
                 {t.raw('bodyHint')}
               </p>
 
               {bodyVarCount > 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <Label className="text-[11px] text-muted-foreground">
+                  <Label className="text-xs font-normal text-muted-foreground">
                     {t('sampleValues')}
                   </Label>
                   {form.body_samples.map((val, i) => {
@@ -952,7 +1114,7 @@ export function TemplateManager() {
                           next[i] = e.target.value;
                           setForm({ ...form, body_samples: next });
                         }}
-                        className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                        className={settingsInputClass}
                       />
                     );
                   })}
@@ -961,7 +1123,7 @@ export function TemplateManager() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('footer')}</Label>
+              <Label className={dialogLabelClass}>{t('footer')}</Label>
               <Input
                 placeholder={t('footerPlaceholder')}
                 value={form.footer_text}
@@ -969,27 +1131,27 @@ export function TemplateManager() {
                   setForm({ ...form, footer_text: e.target.value })
                 }
                 maxLength={TEMPLATE_LIMITS.footerMaxLength}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                className={settingsInputClass}
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-muted-foreground">{t('buttons')}</Label>
+                <Label className={dialogLabelClass}>{t('buttons')}</Label>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={addButton}
                   disabled={form.buttons.length >= TEMPLATE_LIMITS.maxButtonsTotal}
-                  className="border-border bg-transparent text-muted-foreground hover:bg-muted h-7 text-xs"
+                  className={cn(settingsGhostButtonClass, 'h-7 px-2 text-xs')}
                 >
-                  <Plus className="size-3" />
+                  <Plus className="size-3.5" strokeWidth={1.5} />
                   {t('addButton')}
                 </Button>
               </div>
               {form.buttons.length === 0 ? (
-                <p className="text-[11px] text-muted-foreground">
+                <p className={dialogHintClass}>
                   {t('buttonsLimit', { max: TEMPLATE_LIMITS.maxButtonsTotal })}
                 </p>
               ) : (
@@ -997,7 +1159,7 @@ export function TemplateManager() {
                   {form.buttons.map((btn, i) => (
                     <div
                       key={i}
-                      className="space-y-2 rounded border border-border bg-muted/50 p-2"
+                      className="space-y-2 rounded-[8px] border border-border bg-foreground/[0.02] p-2"
                     >
                       <div className="flex items-center gap-2">
                         <Select
@@ -1010,31 +1172,31 @@ export function TemplateManager() {
                             changeButtonType(i, val as TemplateButton['type']);
                           }}
                         >
-                          <SelectTrigger className="w-40 bg-muted border-border text-foreground h-8 text-xs">
+                          <SelectTrigger className={cn(dialogSmallInputClass, 'w-40')}>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="bg-popover border-border">
+                          <SelectContent className="border-border bg-popover">
                             <SelectItem
                               value="QUICK_REPLY"
-                              className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                              className={selectItemClass}
                             >
                               {t('btnQuickReply')}
                             </SelectItem>
                             <SelectItem
                               value="URL"
-                              className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                              className={selectItemClass}
                             >
                               {t('btnUrl')}
                             </SelectItem>
                             <SelectItem
                               value="PHONE_NUMBER"
-                              className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                              className={selectItemClass}
                             >
                               {t('btnPhone')}
                             </SelectItem>
                             <SelectItem
                               value="COPY_CODE"
-                              className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                              className={selectItemClass}
                             >
                               {t('btnCopyCode')}
                             </SelectItem>
@@ -1047,16 +1209,16 @@ export function TemplateManager() {
                           onChange={(e) =>
                             updateButton(i, { text: e.target.value })
                           }
-                          className="flex-1 bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
+                          className={cn(dialogSmallInputClass, 'flex-1')}
                         />
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
                           onClick={() => removeButton(i)}
-                          className="text-muted-foreground hover:text-red-400 hover:bg-red-950/30 size-7"
+                          className="size-7 rounded-[8px] text-muted-foreground hover:bg-muted hover:text-status-serious"
                         >
-                          <X className="size-3.5" />
+                          <X className="size-4" strokeWidth={1.5} />
                         </Button>
                       </div>
                       {btn.type === 'URL' && (
@@ -1067,7 +1229,7 @@ export function TemplateManager() {
                             onChange={(e) =>
                               updateButton(i, { url: e.target.value })
                             }
-                            className="bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
+                            className={dialogSmallInputClass}
                           />
                           {extractVariableIndices(btn.url).length > 0 && (
                             <Input
@@ -1076,7 +1238,7 @@ export function TemplateManager() {
                               onChange={(e) =>
                                 updateButton(i, { example: e.target.value })
                               }
-                              className="bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
+                              className={dialogSmallInputClass}
                             />
                           )}
                         </div>
@@ -1088,7 +1250,7 @@ export function TemplateManager() {
                           onChange={(e) =>
                             updateButton(i, { phone_number: e.target.value })
                           }
-                          className="bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
+                          className={dialogSmallInputClass}
                         />
                       )}
                       {btn.type === 'COPY_CODE' && (
@@ -1098,7 +1260,7 @@ export function TemplateManager() {
                           onChange={(e) =>
                             updateButton(i, { example: e.target.value })
                           }
-                          className="bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
+                          className={dialogSmallInputClass}
                         />
                       )}
                     </div>
@@ -1108,18 +1270,18 @@ export function TemplateManager() {
             </div>
           </div>
 
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter className="border-border bg-popover">
             <Button
-              variant="outline"
+              variant="ghost"
               onClick={() => setDialogOpen(false)}
-              className="border-border text-muted-foreground hover:bg-muted"
+              className={settingsGhostButtonClass}
             >
               {t('cancel')}
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={submitting || form.category === 'Authentication'}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              className={settingsPrimaryButtonClass}
             >
               {submitting ? (
                 <>
@@ -1145,28 +1307,28 @@ export function TemplateManager() {
           if (!open) setTemplateToDelete(null);
         }}
       >
-        <DialogContent className="bg-popover border-border sm:max-w-sm">
+        <DialogContent className="rounded-[12px] border-border bg-popover sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-popover-foreground">{t('deleteDialogTitle')}</DialogTitle>
-            <DialogDescription className="text-muted-foreground">
+            <DialogTitle className="text-[15px] font-medium text-popover-foreground">{t('deleteDialogTitle')}</DialogTitle>
+            <DialogDescription className="text-[13px] text-muted-foreground">
               {templateToDelete?.meta_template_id
                 ? t('deleteMetaDesc', { name: templateToDelete.name })
                 : t('deleteLocalDesc', { name: templateToDelete?.name || '' })}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter className="border-border bg-popover">
             <Button
-              variant="outline"
+              variant="ghost"
               onClick={() => setTemplateToDelete(null)}
               disabled={deletingId !== null}
-              className="border-border text-muted-foreground hover:bg-muted"
+              className={settingsGhostButtonClass}
             >
               {t('cancel')}
             </Button>
             <Button
               onClick={confirmDelete}
               disabled={deletingId !== null}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="h-9 rounded-[8px] bg-status-critical px-3 text-white hover:bg-status-critical/90"
             >
               {deletingId !== null ? (
                 <>
@@ -1180,6 +1342,130 @@ export function TemplateManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </SettingsPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* WhatsApp-style preview of the selected template                     */
+/* ------------------------------------------------------------------ */
+
+function formatTime(raw: string | undefined, locale: string): string {
+  if (!raw) return '';
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date);
+}
+
+/** Swap {{n}} placeholders for their sample values, when there are any. */
+function fillSamples(text: string, samples: string[] | undefined): string {
+  if (!samples || samples.length === 0) return text;
+  return text.replace(/\{\{(\d+)\}\}/g, (match, n: string) => {
+    const value = samples[Number(n) - 1]?.trim();
+    return value ? value : match;
+  });
+}
+
+/** WhatsApp's *bold* markup, rendered the way the phone shows it. */
+function renderWhatsAppText(text: string): ReactNode[] {
+  return text.split(/(\*[^*\n]+\*)/g).map((part, i) =>
+    part.length > 2 && part.startsWith('*') && part.endsWith('*') ? (
+      <span key={i} className="font-medium">
+        {part.slice(1, -1)}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+const qualityTone: Record<NonNullable<MessageTemplate['quality_score']>, string> = {
+  GREEN: 'bg-status-good',
+  YELLOW: 'bg-status-warning',
+  RED: 'bg-status-serious',
+};
+
+function TemplatePreview({
+  template,
+  caption,
+  time,
+  qualityTitle,
+}: {
+  template: MessageTemplate;
+  caption: string;
+  time: string;
+  qualityTitle: string;
+}) {
+  const HeaderMediaIcon =
+    template.header_type === 'video'
+      ? Video
+      : template.header_type === 'document'
+        ? FileIcon
+        : ImageIcon;
+  const buttons = template.buttons ?? [];
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-center gap-2">
+        <p className="min-w-0 truncate text-xs text-muted-foreground">{caption}</p>
+        {template.quality_score && (
+          <span
+            title={qualityTitle}
+            className="ml-auto inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-md border border-border px-2 font-mono text-[11px] text-muted-foreground"
+          >
+            <span
+              aria-hidden
+              className={cn('size-1.5 rounded-full', qualityTone[template.quality_score])}
+            />
+            {template.quality_score}
+          </span>
+        )}
+      </div>
+      <div className="rounded-[12px] bg-[#efeae2] p-4 dark:bg-[#0b141a]">
+        <div className="max-w-[300px] rounded-[8px] bg-white px-3 pt-2.5 pb-2.5 text-[13px] leading-[19px] text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] dark:bg-[#1f2c34] dark:text-[#e9edef] dark:shadow-none">
+          {template.header_type === 'text' && template.header_content ? (
+            <p className="mb-1 font-medium">
+              {fillSamples(template.header_content, template.sample_values?.header)}
+            </p>
+          ) : null}
+          {template.header_type && template.header_type !== 'text' ? (
+            template.header_type === 'image' && template.header_media_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={template.header_media_url}
+                alt=""
+                className="-mx-1 mb-2 max-h-40 w-[calc(100%+0.5rem)] rounded-md object-cover"
+              />
+            ) : (
+              <div className="-mx-1 mb-2 grid h-24 place-items-center rounded-md bg-black/5 text-[#667781] dark:bg-white/5 dark:text-[#8696a0]">
+                <HeaderMediaIcon className="size-4" strokeWidth={1.5} />
+              </div>
+            )
+          ) : null}
+          <p className="break-words whitespace-pre-wrap">
+            {renderWhatsAppText(fillSamples(template.body_text, template.sample_values?.body))}
+          </p>
+          {template.footer_text ? (
+            <p className="mt-1 text-xs text-[#667781] dark:text-[#8696a0]">{template.footer_text}</p>
+          ) : null}
+          {time ? (
+            <span className="mt-1 block text-right text-[11px] text-[#667781] dark:text-[#8696a0]">
+              {time}
+            </span>
+          ) : null}
+          {buttons.map((button, i) => (
+            <div
+              key={i}
+              className={cn(
+                '-mx-3 border-t border-black/10 px-2 py-2 text-center text-[#027eb5] dark:border-white/[0.08] dark:text-[#53bdeb]',
+                i === 0 && 'mt-2',
+                i === buttons.length - 1 && '-mb-2.5',
+              )}
+            >
+              {button.text || '…'}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

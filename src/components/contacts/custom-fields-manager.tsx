@@ -35,7 +35,7 @@ export function CustomFieldsManager({
   const t = useTranslations('Contacts.customFields');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-md">
+      <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-popover-foreground">{t('title')}</DialogTitle>
           <DialogDescription className="text-muted-foreground">
@@ -173,9 +173,40 @@ export function CustomFieldsPanel() {
   }
 
   return (
-    <div className="space-y-4">
+    <div>
+      <div className="overflow-hidden rounded-[12px] border border-border">
+        <div className="grid grid-cols-[minmax(0,1fr)_88px_96px_40px] items-center border-b border-border bg-muted/40 px-3 text-xs text-muted-foreground">
+          <span className="py-2.5">{t('colField')}</span>
+          <span className="py-2.5">{t('colType')}</span>
+          <span className="py-2.5">{t('colCreated')}</span>
+          <span />
+        </div>
+        <div className="max-h-80 overflow-y-auto">
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+              {t('loading')}
+            </div>
+          ) : fields.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
+          ) : (
+            <ul className="divide-y divide-border/70">
+              {fields.map((field) => (
+                <FieldRow
+                  key={field.id}
+                  field={field}
+                  busy={busyId === field.id}
+                  onRename={handleRename}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
       {/* Create */}
-      <div className="flex items-center gap-2">
+      <div className="mt-4 flex items-center gap-2">
         <Input
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
@@ -186,46 +217,21 @@ export function CustomFieldsPanel() {
             }
           }}
           placeholder={t('fieldName')}
-          className="bg-muted text-foreground"
+          aria-label={t('fieldName')}
+          className="h-9 max-w-[320px] rounded-[8px] border-border bg-card px-3 text-sm text-foreground dark:bg-card"
         />
         <Button
           onClick={handleCreate}
           disabled={creating || !newName.trim()}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+          className="h-9 shrink-0 rounded-[8px] bg-foreground px-3 text-background hover:bg-foreground/90"
         >
           {creating ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
           ) : (
-            <Plus className="size-4" />
+            <Plus className="size-4" strokeWidth={1.5} />
           )}
-          {t('addField')}
+          {t('newField')}
         </Button>
-      </div>
-
-      {/* List */}
-      <div className="max-h-72 overflow-y-auto rounded-md border border-border">
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            {t('loading')}
-          </div>
-        ) : fields.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            {t('empty')}
-          </p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {fields.map((field) => (
-              <FieldRow
-                key={field.id}
-                field={field}
-                busy={busyId === field.id}
-                onRename={handleRename}
-                onDelete={handleDelete}
-              />
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   );
@@ -256,8 +262,17 @@ function FieldRow({
     if (!ok) setName(field.field_name);
   }
 
+  const typeLabel =
+    field.field_type === 'text'
+      ? t('typeText')
+      : field.field_type.charAt(0).toUpperCase() + field.field_type.slice(1);
+  const created = new Date(field.created_at).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+  });
+
   return (
-    <li className="flex items-center gap-2 px-3 py-2">
+    <li className="grid grid-cols-[minmax(0,1fr)_88px_96px_40px] items-center px-3 py-1.5 text-sm">
       <Input
         value={name}
         disabled={busy}
@@ -267,20 +282,23 @@ function FieldRow({
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
         aria-label={t('renameAria', { name: field.field_name })}
-        className="focus:border-primary h-8 border-transparent bg-transparent text-foreground hover:border-border"
+        className="-ml-2 h-8 w-[calc(100%-8px)] rounded-[8px] border-transparent bg-transparent px-2 text-sm text-foreground shadow-none hover:border-border focus-visible:border-ring dark:bg-transparent"
       />
+      <span className="text-muted-foreground">{typeLabel}</span>
+      <span className="font-mono text-xs text-muted-foreground tabular-nums">{created}</span>
       <Button
         variant="ghost"
         size="icon-sm"
         disabled={busy}
         onClick={() => onDelete(field)}
         title={t('deleteTitle')}
-        className="shrink-0 text-muted-foreground hover:text-red-400"
+        aria-label={t('deleteTitle')}
+        className="justify-self-end rounded-[8px] text-muted-foreground hover:bg-muted hover:text-destructive"
       >
         {busy ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
         ) : (
-          <Trash2 className="size-4" />
+          <Trash2 className="size-4" strokeWidth={1.5} />
         )}
       </Button>
     </li>

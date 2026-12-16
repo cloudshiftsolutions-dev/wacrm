@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { SettingsRail } from '@/components/settings/settings-rail';
+import { useSettingsHintCounts } from '@/components/settings/use-settings-hints';
 import { SettingsOverview } from '@/components/settings/settings-overview';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { SecurityPanel } from '@/components/settings/security-panel';
@@ -46,6 +47,7 @@ function SettingsPageInner() {
   const { defaultCurrency } = useAuth();
   const { mode } = useTheme();
   const t = useTranslations('Settings');
+  const hintCounts = useSettingsHintCounts();
 
   // The URL (`?tab=`) is the single source of truth for the active
   // section — deep-linkable, and it keeps the existing links in the
@@ -56,6 +58,7 @@ function SettingsPageInner() {
   const go = (next: SettingsSection) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('tab', next);
+    params.delete('view');
     router.replace(`/settings?${params.toString()}`, { scroll: false });
   };
 
@@ -66,8 +69,15 @@ function SettingsPageInner() {
     () => ({
       appearance: mode.charAt(0).toUpperCase() + mode.slice(1),
       deals: defaultCurrency,
+      templates:
+        hintCounts.templatesPending ? (
+          <span className="text-status-warning">
+            {t('hints.inReview', { count: hintCounts.templatesPending })}
+          </span>
+        ) : undefined,
+      members: hintCounts.members ?? undefined,
     }),
-    [mode, defaultCurrency],
+    [mode, defaultCurrency, hintCounts, t],
   );
 
   const panel: Record<SettingsSection, ReactNode> = {
@@ -86,17 +96,13 @@ function SettingsPageInner() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px]">
-      <header className="border-b border-border pb-6">
-        <h1 className="text-[28px] leading-8 font-medium tracking-[-0.01em] text-foreground">
-          {t('pageTitle')}
-        </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{t('pageDesc')}</p>
-      </header>
-
-      <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start xl:gap-12">
-        <SettingsRail active={section} onSelect={go} hints={hints} />
-        <div className="min-w-0 max-w-[880px]">{panel[section]}</div>
+    <div className="flex min-h-0 flex-1 flex-col bg-card lg:grid lg:grid-cols-[272px_minmax(0,1fr)] dark:bg-background">
+      <h1 className="sr-only">{t('pageTitle')}</h1>
+      <SettingsRail active={section} onSelect={go} hints={hints} />
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 lg:px-10">
+        <div key={section} className="animate-in fade-in-50 duration-200">
+          {panel[section]}
+        </div>
       </div>
     </div>
   );

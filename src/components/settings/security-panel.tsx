@@ -1,26 +1,33 @@
 'use client';
 
+import { Laptop, Lock } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
 import { PasswordForm } from './password-form';
 import { SessionsCard } from './sessions-card';
 import { SettingsPanelHead } from './settings-panel-head';
-import { useTranslations } from 'next-intl';
+import { SettingsPanel, SettingsTabs, useSettingsView } from './settings-layout';
 
 /**
- * "Login & security" section — groups the former Profile-tab password
- * and active-sessions cards into their own dedicated home.
+ * "Login & security" section — password change and sign-out-everywhere,
+ * each on its own tab.
  */
 export function SecurityPanel() {
   const t = useTranslations('Settings.security');
+  const tv = useTranslations('Settings.views');
+  const [view, setView] = useSettingsView(['password', 'sessions'] as const);
   return (
-    <section className="max-w-2xl animate-in fade-in-50 duration-200">
-      <SettingsPanelHead
-        title={t('title')}
-        description={t('description')}
+    <SettingsPanel className="animate-in fade-in-50 duration-200">
+      <SettingsPanelHead title={t('title')} description={t('description')} />
+      <SettingsTabs
+        tabs={[
+          { id: 'password', label: tv('password'), icon: Lock },
+          { id: 'sessions', label: tv('sessions'), icon: Laptop },
+        ]}
+        active={view}
+        onChange={setView}
       />
-      <div className="space-y-4">
-        <PasswordForm />
-        <SessionsCard />
-      </div>
-    </section>
+      {view === 'password' ? <PasswordForm /> : <SessionsCard />}
+    </SettingsPanel>
   );
 }

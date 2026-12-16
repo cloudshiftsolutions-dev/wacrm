@@ -3,15 +3,16 @@
 // ============================================================
 // MembersTab — Settings → Members
 //
-// Two stacked sections:
-//   1. Roster   — every member of the account. Admin+ can change a
-//                 teammate's role inline and remove them. Owner row
-//                 is non-editable everywhere (transfer is its own
-//                 separate flow, deferred to a later PR).
-//   2. Pending  — outstanding invite links. Admin+ can revoke. The
-//                 plaintext URL is gone after the create dialog
-//                 closes, so we surface a "revoke + new link" hint
-//                 rather than pretending we can resurface it.
+// Three tabs (?view=):
+//   1. Members     — every member of the account. Admin+ can change a
+//                    teammate's role inline and remove them. Owner row
+//                    is non-editable everywhere (transfer is its own
+//                    separate flow, deferred to a later PR).
+//   2. Invitations — admin+ only. Outstanding invite links; revocable.
+//                    The plaintext URL is gone after the create dialog
+//                    closes, so we surface a "revoke + new link" hint
+//                    rather than pretending we can resurface it.
+//   3. Roles       — read-only summary of what each role can do.
 //
 // Role-gating
 //   The tab itself is reachable by any member, but mutation buttons
@@ -25,28 +26,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
+  Link2,
   Loader2,
   Mail,
-  MailX,
-  Plus,
+  MoreVertical,
+  Shield,
   Trash2,
+  UserPlus,
   UsersRound,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -56,26 +48,38 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useTranslations } from 'next-intl';
 import { RequireRole } from '@/components/auth/require-role';
 import { useAuth } from '@/hooks/use-auth';
 import { usePresence } from '@/hooks/use-presence';
 import type { AccountRole } from '@/lib/auth/roles';
-import { presenceLabel, summarize } from '@/lib/presence';
-import {
-  PRESENCE_DOT_CLASS,
-  PresenceDot,
-} from '@/components/presence/presence-dot';
+import { presenceLabel, type PresenceStatus } from '@/lib/presence';
+import { cn } from '@/lib/utils';
 import { InviteMemberDialog } from './invite-member-dialog';
 import { LeaveAccountCard } from './leave-account-card';
 import { SettingsPanelHead } from './settings-panel-head';
-import { ROLE_META } from './role-meta';
+import { SettingsChip, StatusDot, type StatusDotTone } from './settings-chip';
+import {
+  SettingsIconTile,
+  SettingsList,
+  SettingsPanel,
+  SettingsTabs,
+  settingsGhostButtonClass,
+  settingsPrimaryButtonClass,
+  useSettingsView,
+  type SettingsTab,
+} from './settings-layout';
 
 interface Member {
   user_id: string;
@@ -101,10 +105,32 @@ const EDITABLE_ROLES: { value: AccountRole }[] = [
   { value: 'viewer' },
 ];
 
-// Per-role chip metadata (icon / label / colour) lives in the shared
-// ROLE_META module so this roster and the Overview identity chip can't
-// drift. The colour scale runs amber (owner — scarce, immutable) →
-// primary (admin) → muted (agent / viewer).
+// Read-only Roles tab order: most to least access.
+const ROLE_ORDER: AccountRole[] = ['owner', 'admin', 'agent', 'viewer'];
+
+type MembersView = 'members' | 'invitations' | 'roles';
+const VIEWS_ADMIN: readonly MembersView[] = ['members', 'invitations', 'roles'];
+const VIEWS_MEMBER: readonly MembersView[] = ['members', 'roles'];
+
+const PRESENCE_TONE: Record<PresenceStatus, StatusDotTone> = {
+  online: 'ok',
+  away: 'warn',
+  offline: 'muted',
+};
+
+function upperFirst(s: string): string {
+  return s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
+}
+
+function lowerFirst(s: string): string {
+  return s ? s.charAt(0).toLocaleLowerCase() + s.slice(1) : s;
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.charAt(0);
+  return letters.toUpperCase();
+}
 
 function fmtDate(iso: string): string {
   // Match the rest of the dashboard's locale-light formatting.
@@ -128,7 +154,10 @@ function fmtExpiresIn(iso: string, t: (key: string, values?: Record<string, stri
 export function MembersTab() {
   const t = useTranslations('Settings.members');
   const tRoles = useTranslations('Settings.roles');
+  const tViews = useTranslations('Settings.views');
+  const tProfile = useTranslations('Settings.profile');
   const { user, canManageMembers } = useAuth();
+  const [view, setView] = useSettingsView(canManageMembers ? VIEWS_ADMIN : VIEWS_MEMBER);
   const { getPresence, getRow, now } = usePresence();
 
   const [members, setMembers] = useState<Member[]>([]);
@@ -272,66 +301,59 @@ export function MembersTab() {
       toast.error(t('networkError'));
     }
   }
+  const roleCounts = members.reduce<Record<AccountRole, number>>(
+    (acc, m) => {
+      acc[m.role] += 1;
+      return acc;
+    },
+    { owner: 0, admin: 0, agent: 0, viewer: 0 },
+  );
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-6 animate-spin text-primary" />
-      </div>
-    );
-  }
+  const tabs: SettingsTab<MembersView>[] = [
+    { id: 'members', label: tViews('members'), icon: UsersRound, count: members.length },
+    ...(canManageMembers
+      ? [
+          {
+            id: 'invitations' as const,
+            label: tViews('invitations'),
+            icon: Link2,
+            count: invitations.length,
+            attention: invitations.length > 0,
+          },
+        ]
+      : []),
+    { id: 'roles', label: tViews('roles'), icon: Shield },
+  ];
 
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <SettingsPanel>
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setInviteOpen(true)}>
-              <Plus className="size-4" />
+            <Button onClick={() => setInviteOpen(true)} className={settingsPrimaryButtonClass}>
+              <UserPlus className="size-4" strokeWidth={1.5} />
               {t('inviteMember')}
             </Button>
           </RequireRole>
         }
       />
 
-      {/* Live presence summary across the roster. Updates without a
-          full refresh as heartbeats and the local re-derive tick land. */}
-      {members.length > 0 &&
-        (() => {
-          const counts = summarize(members.map((m) => getPresence(m.user_id)));
-          return (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <PresenceDot status="online" />
-                {counts.online} {t('online')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <PresenceDot status="away" />
-                {counts.away} {t('away')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <PresenceDot status="offline" />
-                {counts.offline} {t('offline')}
-              </span>
-              <span className="text-muted-foreground/70">
-                · {t('memberCount', { count: members.length })}
-              </span>
-            </div>
-          );
-        })()}
+      <SettingsTabs tabs={tabs} active={view} onChange={setView} />
 
-      {/* Roster */}
-      <Card>
-        <CardContent className="p-0">
-          <ul className="divide-y divide-border">
+      {loading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+        </div>
+      ) : view === 'members' ? (
+        <div className="pt-6">
+          <SettingsList>
             {members.map((member) => {
-              const roleMeta = ROLE_META[member.role];
-              const RoleIcon = roleMeta.icon;
               const isSelf = member.user_id === user?.id;
               const isOwnerRow = member.role === 'owner';
               const isBusy = pendingMemberAction === member.user_id;
+              const canEdit = canManageMembers && !isOwnerRow && !isSelf;
               const presence = getPresence(member.user_id);
               const presenceRow = getRow(member.user_id);
               const presenceText = presenceLabel(
@@ -339,229 +361,190 @@ export function MembersTab() {
                 presenceRow?.last_seen_at ?? null,
                 now,
               );
+              const name = member.full_name || t('unnamed');
 
               return (
-                <li
+                <div
                   key={member.user_id}
-                  // Mobile: stack identity (avatar+name+email) above the
-                  // role/remove actions so the role dropdown's fixed
-                  // 128px width doesn't force the name into a 50-pixel
-                  // truncation. Desktop (sm+): everything inline as
-                  // before.
-                  className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
+                  className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3.5 sm:flex-nowrap"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Avatar className="size-9 shrink-0">
-                            {member.avatar_url ? (
-                              <AvatarImage
-                                src={member.avatar_url}
-                                alt={member.full_name || t('memberAlt')}
-                              />
-                            ) : null}
-                            <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
-                              {(member.full_name || member.email || 'U')
-                                .charAt(0)
-                                .toUpperCase()}
-                            </AvatarFallback>
-                            {/* role+label so screen readers announce
-                                presence — the hover tooltip alone isn't
-                                reachable by keyboard/AT on a non-focusable
-                                avatar. */}
-                            <AvatarBadge
-                              role="img"
-                              aria-label={presenceText}
-                              className={PRESENCE_DOT_CLASS[presence]}
-                            />
-                          </Avatar>
-                        }
-                      />
-                      <TooltipContent>{presenceText}</TooltipContent>
-                    </Tooltip>
+                  <Avatar className="size-8 shrink-0">
+                    {member.avatar_url ? (
+                      <AvatarImage src={member.avatar_url} alt={name || t('memberAlt')} />
+                    ) : null}
+                    <AvatarFallback className="bg-muted text-xs text-muted-foreground">
+                      {initials(member.full_name || member.email || 'U')}
+                    </AvatarFallback>
+                  </Avatar>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {member.full_name || t('unnamed')}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {name}
+                      {isSelf ? (
+                        <span className="font-normal text-muted-foreground">
+                          {' '}
+                          · {t('you').toLocaleLowerCase()}
                         </span>
-                        {isSelf && (
-                          <Badge className="bg-muted text-muted-foreground border-border text-[10px]">
-                            {t('you')}
-                          </Badge>
-                        )}
-                      </div>
-                      {member.email && (
-                        <p className="truncate text-xs text-muted-foreground">
-                          {member.email}
-                        </p>
-                      )}
-                    </div>
+                      ) : null}
+                    </p>
+                    {member.email ? (
+                      <p className="truncate text-[13px] text-muted-foreground">
+                        {member.email}
+                      </p>
+                    ) : null}
                   </div>
 
-                  {/* Joined date stays desktop-only. The mobile row's
-                      vertical density makes the joined date noise. */}
-                  <div className="hidden sm:block text-right text-xs text-muted-foreground">
-                    {t('joined', { date: fmtDate(member.joined_at) })}
-                  </div>
+                  <span title={presenceText} className="shrink-0">
+                    <SettingsChip>
+                      <StatusDot tone={PRESENCE_TONE[presence]} />
+                      {upperFirst(t(presence))}
+                    </SettingsChip>
+                  </span>
 
-                  {/* Actions cluster. On mobile this is its own row
-                      below the identity block; on desktop it sits
-                      inline. Items align to the start on mobile so the
-                      role dropdown lines up under the avatar. */}
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    {/* Role display / editor. Inline Select is admin+
-                        only AND not allowed on the owner row (owner
-                        changes go through transfer, which lands later). */}
-                    {canManageMembers && !isOwnerRow && !isSelf ? (
-                      <Select
-                        value={member.role}
-                        onValueChange={(v) =>
-                          // Base UI Select can emit null on clear. We
-                          // don't expose a clear affordance, so the
-                          // guard is defensive — but the typed
-                          // signature requires it.
-                          v && handleRoleChange(member, v as AccountRole)
-                        }
-                      >
-                        <SelectTrigger
-                          className="w-32 bg-muted border-border text-foreground"
-                          disabled={isBusy}
-                        >
-                          <SelectValue>{tRoles(member.role)}</SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {EDITABLE_ROLES.map((r) => (
-                            <SelectItem key={r.value} value={r.value}>
-                              {tRoles(r.value)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${roleMeta.className}`}
-                      >
-                        <RoleIcon className="size-3.5" />
-                        {tRoles(member.role)}
-                      </span>
-                    )}
-
-                    {/* Remove. Admin+ only; never on the owner row;
-                        never on yourself. Pre-polish styling was
-                        neutral-default + red-on-hover — the
-                        destructive intent was invisible until the
-                        user moused over. Now red is the default
-                        state with a darker shade on hover so the
-                        affordance reads at-a-glance. */}
-                    {canManageMembers && !isOwnerRow && !isSelf && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setRemovingMember(member)}
+                  {/* Inline role editor: admin+ only, never on the owner
+                      row (transfer is its own flow) and never on yourself. */}
+                  {canEdit ? (
+                    <Select
+                      value={member.role}
+                      onValueChange={(v) =>
+                        // Base UI Select can emit null on clear; guard it.
+                        v && handleRoleChange(member, v as AccountRole)
+                      }
+                    >
+                      <SelectTrigger
+                        className="h-8 w-[120px] shrink-0 rounded-[8px] border-border bg-card text-sm text-foreground dark:bg-card"
                         disabled={isBusy}
-                        className="border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
                       >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    )}
-                  </div>
-                </li>
+                        <SelectValue>{tRoles(member.role)}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EDITABLE_ROLES.map((r) => (
+                          <SelectItem key={r.value} value={r.value}>
+                            {tRoles(r.value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <span className="flex h-8 w-[120px] shrink-0 items-center rounded-[8px] border border-border px-2.5 text-sm text-muted-foreground">
+                      {tRoles(member.role)}
+                    </span>
+                  )}
+
+                  <span className="hidden w-[120px] shrink-0 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:block">
+                    {t('joined', { date: fmtDate(member.joined_at) })}
+                  </span>
+
+                  {canEdit ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        disabled={isBusy}
+                        aria-label={t('remove')}
+                        className="grid size-8 shrink-0 place-items-center rounded-[8px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 data-[popup-open]:bg-muted"
+                      >
+                        <MoreVertical className="size-4" strokeWidth={1.5} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-40 border-border bg-popover">
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setRemovingMember(member)}
+                        >
+                          <Trash2 className="size-4" strokeWidth={1.5} />
+                          {t('remove')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : (
+                    <span aria-hidden className="hidden size-8 shrink-0 sm:block" />
+                  )}
+                </div>
               );
             })}
-          </ul>
-        </CardContent>
-      </Card>
+          </SettingsList>
 
-      {/* Pending invitations — admin+ only */}
-      <RequireRole min="admin">
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <UsersRound className="size-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold text-foreground">
-              {t('pendingInvitations')}
-            </h3>
-            <Badge className="bg-muted text-muted-foreground border-border">
-              {invitations.length}
-            </Badge>
-          </div>
-          {/* P10 — make the no-resend design explicit. Admins were
-              confused why the pending list shows roles + expiry but
-              no "copy link again" button. Stating the constraint up
-              front (rather than letting the user discover it by
-              looking for a button) keeps it from feeling like a bug. */}
-          {invitations.length > 0 ? (
-            <p className="mb-3 text-xs text-muted-foreground">
-              {t('inviteHint')}
-            </p>
-          ) : null}
-
+          <LeaveAccountCard memberCount={members.length} className="mt-6" />
+        </div>
+      ) : view === 'invitations' ? (
+        <div className="pt-6">
           {invitations.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                <Mail className="size-6 text-muted-foreground" />
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {t('noPendingTitle')}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t.rich('noPendingDesc', { bold: (chunks) => <strong>{chunks}</strong> })}
-                </p>
-              </CardContent>
-            </Card>
+            <div className="flex flex-col items-center justify-center rounded-[12px] border border-border px-4 py-10 text-center">
+              <Mail className="size-4 text-muted-foreground" strokeWidth={1.5} />
+              <p className="mt-2 text-sm text-foreground">{t('noPendingTitle')}</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                {t.rich('noPendingDesc', {
+                  bold: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                })}
+              </p>
+            </div>
           ) : (
-            <Card>
-              <CardContent className="p-0">
-                <ul className="divide-y divide-border">
-                  {invitations.map((inv) => {
-                    const inviteRoleMeta = ROLE_META[inv.role];
-                    const InviteRoleIcon = inviteRoleMeta.icon;
-                    return (
-                    <li
-                      key={inv.id}
-                      className="flex items-center gap-4 px-4 py-3"
+            <>
+              <SettingsList>
+                {invitations.map((inv) => (
+                  <div key={inv.id} className="flex items-center gap-3.5 px-4 py-3.5">
+                    <SettingsIconTile icon={Link2} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {inv.label || t('untitledInvite')}
+                      </p>
+                      <p className="truncate text-[13px] text-muted-foreground">
+                        {tRoles(inv.role)} · {lowerFirst(t('created', { date: fmtDate(inv.created_at) }))}{' '}
+                        · {fmtExpiresIn(inv.expires_at, t)}
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => handleRevoke(inv)}
+                      className={cn(settingsGhostButtonClass, 'h-8 shrink-0 font-normal')}
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-foreground">
-                            {inv.label || t('untitledInvite')}
-                          </span>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${inviteRoleMeta.className}`}
-                          >
-                            <InviteRoleIcon className="size-3" />
-                            {tRoles(inv.role)}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {t('created', { date: fmtDate(inv.created_at) })} · {fmtExpiresIn(inv.expires_at, t)}
-                        </p>
-                      </div>
-
-                      {/* Revoke: red default state, mirrors the
-                          members-tab Remove button. Pre-polish version
-                          read as a neutral secondary button until
-                          hover. */}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleRevoke(inv)}
-                        className="border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
-                      >
-                        <MailX className="size-4" />
-                        {t('revoke')}
-                      </Button>
-                    </li>
-                    );
-                  })}
-                </ul>
-              </CardContent>
-            </Card>
+                      {t('revoke')}
+                    </Button>
+                  </div>
+                ))}
+              </SettingsList>
+              {/* The plaintext link is gone once the create dialog closes,
+                  so say so up front instead of hiding a "copy again". */}
+              <p className="mt-1.5 text-xs text-muted-foreground">{t('inviteHint')}</p>
+            </>
           )}
         </div>
-      </RequireRole>
-
-      <LeaveAccountCard memberCount={members.length} />
+      ) : (
+        <div className="pt-6">
+          <div className="max-w-[820px] overflow-hidden rounded-[12px] border border-border">
+            <table className="w-full border-separate border-spacing-0 text-sm">
+              <thead>
+                <tr className="bg-muted/40">
+                  <th className="border-b border-border px-4 py-2.5 text-left text-[13px] font-normal text-muted-foreground">
+                    {tProfile('role')}
+                  </th>
+                  <th className="border-b border-border px-4 py-2.5 text-left text-[13px] font-normal text-muted-foreground">
+                    <span className="sr-only">{tRoles('ownerHint')}</span>
+                  </th>
+                  <th className="border-b border-border px-4 py-2.5 text-left text-[13px] font-normal text-muted-foreground">
+                    {tViews('members')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ROLE_ORDER.map((role, i) => {
+                  const last = i === ROLE_ORDER.length - 1;
+                  const cell = cn('px-4 py-3', !last && 'border-b border-border/70');
+                  return (
+                    <tr key={role}>
+                      <td className={cn(cell, 'text-foreground')}>{tRoles(role)}</td>
+                      <td className={cn(cell, 'text-muted-foreground')}>
+                        {tRoles(`${role}Hint`)}
+                      </td>
+                      <td className={cn(cell, 'font-mono text-xs text-muted-foreground tabular-nums')}>
+                        {roleCounts[role]}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <InviteMemberDialog
         open={inviteOpen}
@@ -575,31 +558,34 @@ export function MembersTab() {
           if (!open) setRemovingMember(null);
         }}
       >
-        <DialogContent className="bg-popover border-border sm:max-w-sm">
+        <DialogContent className="border-border bg-popover sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-              <AlertTriangle className="size-4 text-status-warning" />
+            <DialogTitle className="flex items-center gap-2 font-medium text-popover-foreground">
+              <AlertTriangle className="size-4 text-status-warning" strokeWidth={1.5} />
               {t('removeDialogTitle')}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              {t.rich('removeDialogDesc', { 
+              {t.rich('removeDialogDesc', {
                 name: removingMember?.full_name || t('unnamed'),
-                bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
+                bold: (chunks: React.ReactNode) => (
+                  <span className="font-medium text-foreground">{chunks}</span>
+                ),
               })}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter className="border-border bg-popover">
             <Button
               variant="outline"
               onClick={() => setRemovingMember(null)}
-              className="border-border text-muted-foreground hover:bg-muted"
+              className={settingsGhostButtonClass}
             >
               {t('cancel')}
             </Button>
             <Button
+              variant="destructive"
               onClick={handleRemove}
               disabled={!!pendingMemberAction}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="h-9 rounded-[8px] px-3"
             >
               {pendingMemberAction ? (
                 <>
@@ -613,6 +599,6 @@ export function MembersTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </SettingsPanel>
   );
 }

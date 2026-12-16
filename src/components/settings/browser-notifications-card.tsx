@@ -1,18 +1,11 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { Bell, BellRing, CircleAlert, Loader2 } from 'lucide-react';
+import { Bell, CircleAlert, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { useBrowserNotifyPref } from '@/hooks/use-browser-notifications';
 import {
@@ -21,6 +14,9 @@ import {
   writeBrowserNotifyPref,
   type BrowserNotifyPermission,
 } from '@/lib/notifications/browser-notify';
+import { cn } from '@/lib/utils';
+
+import { SettingsBlock, settingsGhostButtonClass } from './settings-layout';
 
 // `Notification.permission` has no change event of its own. Re-read it
 // whenever the tab regains focus (the user may have flipped the site
@@ -103,65 +99,74 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
         ? 'statusDenied'
         : 'statusDefault';
 
+  // Status strings end in a full stop; chips read better without one.
+  const statusText = t(statusKey).replace(/\.$/, '');
+  const statusDot =
+    permission === 'granted'
+      ? 'bg-status-good'
+      : permission === 'denied'
+        ? 'bg-status-warning'
+        : 'bg-muted-foreground';
+
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <Bell className="size-4 text-muted-foreground" />
-          {t('title')}
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!supported ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CircleAlert className="size-4 shrink-0" />
-            {t('unsupported')}
-          </p>
-        ) : (
-          <>
-            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">
-                  {t('toggleLabel')}
-                </p>
-                <p className="text-xs text-muted-foreground">{t('toggleDesc')}</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {requesting && (
-                  <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                )}
-                <Switch
-                  checked={checked}
-                  onCheckedChange={(next) => void onToggle(next)}
-                  disabled={requesting || permission === 'denied'}
-                  aria-label={t('toggleLabel')}
-                />
-              </div>
+    <SettingsBlock
+      title={t('title')}
+      description={t('description')}
+      className={className}
+    >
+      {!supported ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <CircleAlert className="size-4 shrink-0" strokeWidth={1.5} />
+          {t('unsupported')}
+        </p>
+      ) : (
+        <div className="flex max-w-[640px] flex-col gap-5">
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-foreground">{t('toggleLabel')}</p>
+              <p className="text-[13px] text-muted-foreground">{t('toggleDesc')}</p>
             </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {requesting && (
+                <Loader2 className="size-4 animate-spin text-muted-foreground" />
+              )}
+              <Switch
+                checked={checked}
+                onCheckedChange={(next) => void onToggle(next)}
+                disabled={requesting || permission === 'denied'}
+                aria-label={t('toggleLabel')}
+              />
+            </div>
+          </div>
 
-            <p className="text-xs text-muted-foreground">{t(statusKey)}</p>
+          <div>
+            <span className="inline-flex h-[22px] items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-muted-foreground">
+              <span className={cn('size-1.5 rounded-full', statusDot)} />
+              {statusText}
+            </span>
+          </div>
 
-            {permission === 'denied' && (
-              <p className="flex items-start gap-2 rounded-md border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
-                <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
-                <span>{t('deniedHint')}</span>
-              </p>
-            )}
+          {permission === 'denied' && (
+            <p className="flex items-start gap-2 rounded-[8px] border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
+              <CircleAlert className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} />
+              <span>{t('deniedHint')}</span>
+            </p>
+          )}
 
+          <div>
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+              variant="ghost"
               onClick={sendTest}
               disabled={!checked}
+              className={settingsGhostButtonClass}
             >
-              <BellRing className="size-4" />
+              <Bell className="size-4" strokeWidth={1.5} />
               {t('sendTest')}
             </Button>
-          </>
-        )}
-      </CardContent>
-    </Card>
+          </div>
+        </div>
+      )}
+    </SettingsBlock>
   );
 }

@@ -6,7 +6,12 @@ import type { Pipeline, PipelineStage, Deal } from "@/types";
 import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
-import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
+import {
+  PipelineAnalytics,
+  computePipelineStats,
+  sortStages,
+} from "@/components/pipelines/pipeline-analytics";
+import { formatCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +29,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GitBranch, Plus, ChevronDown, Settings } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  GitBranch,
+  ListFilter,
+  Plus,
+  Settings,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,12 +65,14 @@ export default function PipelinesPage() {
   const supabase = createClient();
   const canEditSettings = useCan("edit-settings");
   const canCreateDeals = useCan("send-messages");
-  const { accountId } = useAuth();
+  const { accountId, defaultCurrency } = useAuth();
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [selectedPipelineId, setSelectedPipelineId] = useState<string>("");
   const [stages, setStages] = useState<PipelineStage[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
+  // "all", "none" (unassigned) or a profile id.
+  const [ownerFilter, setOwnerFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
   // Dialog / sheet state
@@ -299,17 +313,40 @@ export default function PipelinesPage() {
   }
 
   const selectedPipeline = pipelines.find((p) => p.id === selectedPipelineId);
+  const owners = Array.from(
+    new Map(
+      deals
+        .filter((d) => d.assigned_to)
+        .map((d) => [
+          d.assigned_to as string,
+          d.assignee?.full_name || d.assignee?.email || "",
+        ]),
+    ),
+  ).sort((a, b) => a[1].localeCompare(b[1]));
+  const visibleDeals =
+    ownerFilter === "all"
+      ? deals
+      : ownerFilter === "none"
+        ? deals.filter((d) => !d.assigned_to)
+        : deals.filter((d) => d.assigned_to === ownerFilter);
+  const ownerLabel =
+    ownerFilter === "all"
+      ? t("allOwners")
+      : ownerFilter === "none"
+        ? t("unassignedOwner")
+        : (owners.find(([id]) => id === ownerFilter)?.[1] ?? t("allOwners"));
+  const pipelineStats = computePipelineStats(visibleDeals, sortStages(stages));
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 bg-card px-4 pt-5 sm:px-6 lg:px-8 dark:bg-background">
         <div className="flex items-center justify-between">
           <div className="h-8 w-48 animate-pulse rounded bg-muted" />
           <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
         </div>
         <div className="flex gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-96 w-72 animate-pulse rounded-xl bg-muted/50" />
+            <div key={i} className="h-96 flex-1 animate-pulse rounded-[14px] bg-muted/50" />
           ))}
         </div>
       </div>
@@ -317,20 +354,19 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex min-h-0 flex-1 flex-col bg-card dark:bg-background">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {/* Pipeline selector dropdown */}
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 pt-5 pb-4 sm:px-6 lg:px-8">
+        <div className="min-w-0">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors data-[popup-open]:bg-muted"
-            >
-              <GitBranch className="h-4 w-4 text-primary" />
-              <span className="font-semibold">
+            <DropdownMenuTrigger className="-ml-1.5 inline-flex max-w-full items-center gap-2 rounded-lg px-1.5 py-0.5 text-left transition-colors hover:bg-muted data-[popup-open]:bg-muted">
+              <h1 className="truncate text-2xl leading-8 font-medium tracking-[-0.01em] text-foreground sm:text-[28px]">
                 {selectedPipeline?.name ?? t("selectPipeline")}
+              </h1>
+              <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-border px-2 text-sm text-muted-foreground">
+                {t("switch")}
+                <ChevronDown className="h-3.5 w-3.5" />
               </span>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
@@ -345,13 +381,11 @@ export default function PipelinesPage() {
                 <DropdownMenuItem
                   key={p.id}
                   onClick={() => setSelectedPipelineId(p.id)}
-                  className={
-                    p.id === selectedPipelineId
-                      ? "text-primary"
-                      : "text-popover-foreground"
-                  }
+                  className="text-popover-foreground"
                 >
-                  <GitBranch className="mr-2 h-3.5 w-3.5" />
+                  <GitBranch
+                    className={`mr-2 h-3.5 w-3.5 ${p.id === selectedPipelineId ? "text-primary" : "text-muted-foreground"}`}
+                  />
                   {p.name}
                 </DropdownMenuItem>
               ))}
@@ -361,31 +395,66 @@ export default function PipelinesPage() {
                   onClick={() => setSettingsOpen(true)}
                   className="text-popover-foreground"
                 >
-                  <Settings className="mr-2 h-3.5 w-3.5" />
+                  <Settings className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
                   {t("managePipelines")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          {pipelines.length > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+              {t("summary", {
+                weighted: formatCurrency(pipelineStats.weightedValue, defaultCurrency),
+                count: pipelineStats.openCount,
+              })}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
+          {pipelines.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted">
+                <ListFilter className="h-4 w-4" />
+                <span className="hidden max-w-40 truncate sm:inline">{ownerLabel}</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-56 border-border bg-popover text-popover-foreground"
+              >
+                {[
+                  ["all", t("allOwners")] as const,
+                  ...owners,
+                  ["none", t("unassignedOwner")] as const,
+                ].map(([id, name]) => (
+                  <DropdownMenuItem
+                    key={id}
+                    onClick={() => setOwnerFilter(id)}
+                    className="text-popover-foreground"
+                  >
+                    <span className="flex-1 truncate">{name}</span>
+                    {ownerFilter === id && <Check className="h-3.5 w-3.5 text-primary" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <GatedButton
             variant="outline"
             canAct={canEditSettings}
             gateReason={tGate("reasons.createPipelines")}
             onClick={() => setNewPipelineOpen(true)}
-            className="border-border bg-card text-foreground hover:bg-muted"
+            className="h-9 rounded-[10px] border-border bg-transparent px-3 text-foreground hover:bg-muted"
           >
-            <Plus className="mr-1 h-4 w-4" />
-            {t("addPipeline")}
+            <Plus className="h-4 w-4 sm:mr-1" />
+            <span className="sr-only sm:not-sr-only">{t("addPipeline")}</span>
           </GatedButton>
           <GatedButton
             canAct={canCreateDeals}
             gateReason={tGate("reasons.createDeals")}
             disabled={!selectedPipelineId || stages.length === 0}
             onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-9 rounded-[10px] bg-foreground px-3 text-background hover:bg-foreground/90"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t("addDeal")}
@@ -395,7 +464,7 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
+        <div className="mx-4 mb-6 flex flex-col items-center justify-center rounded-[14px] border border-dashed border-border py-20 sm:mx-6 lg:mx-8">
           <GitBranch className="h-12 w-12 text-muted-foreground" />
           <h3 className="mt-4 text-lg font-medium text-foreground">
             {t("noPipelinesYet")}
@@ -415,14 +484,16 @@ export default function PipelinesPage() {
         </div>
       ) : (
         <>
-          <PipelineAnalytics stages={stages} deals={deals} />
-          <PipelineBoard
-            stages={stages}
-            deals={deals}
-            onDealMoved={handleDealMoved}
-            onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
-          />
+          <PipelineAnalytics stages={stages} deals={visibleDeals} />
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 sm:px-6 lg:px-8">
+            <PipelineBoard
+              stages={stages}
+              deals={visibleDeals}
+              onDealMoved={handleDealMoved}
+              onAddDeal={handleAddDeal}
+              onEditDeal={handleEditDeal}
+            />
+          </div>
         </>
       )}
 
