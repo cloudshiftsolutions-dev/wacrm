@@ -88,6 +88,7 @@ vi.mock("./meta-send", () => ({
 import {
   dispatchInboundToFlows,
   matchReplyId,
+  matchTypedReply,
   matchesKeywordTrigger,
   isAutoAdvancing,
   isSuspending,
@@ -99,6 +100,53 @@ import type {
   engineSendInteractiveList,
 } from "./meta-send";
 import type { ParsedInbound } from "./types";
+
+describe("matchTypedReply", () => {
+  const buttons = {
+    node_type: "send_buttons",
+    config: {
+      text: "Pick one",
+      buttons: [
+        { reply_id: "a", title: "Book a call", next_node_key: "call" },
+        { reply_id: "b", title: "Pricing", next_node_key: "price" },
+      ],
+    },
+  };
+  const list = {
+    node_type: "send_list",
+    config: {
+      text: "Menu",
+      button_label: "Open",
+      sections: [
+        { title: "One", rows: [{ reply_id: "r1", title: "Services", next_node_key: "svc" }] },
+        { title: "Two", rows: [
+          { reply_id: "r2", title: "Our work", next_node_key: "work" },
+          { reply_id: "r3", title: "Free training", next_node_key: "train" },
+        ] },
+      ],
+    },
+  };
+
+  it("takes the option number as shown in the text menu", () => {
+    expect(matchTypedReply(buttons, "1")).toBe("call");
+    expect(matchTypedReply(buttons, " 2. ")).toBe("price");
+    expect(matchTypedReply(buttons, "2)")).toBe("price");
+    // List rows are numbered across sections, in order.
+    expect(matchTypedReply(list, "3")).toBe("train");
+  });
+
+  it("takes the option title in any case", () => {
+    expect(matchTypedReply(buttons, "book  A CALL")).toBe("call");
+    expect(matchTypedReply(list, "our work")).toBe("work");
+  });
+
+  it("returns null for numbers out of range, other text, and non-menu nodes", () => {
+    expect(matchTypedReply(buttons, "0")).toBeNull();
+    expect(matchTypedReply(buttons, "3")).toBeNull();
+    expect(matchTypedReply(buttons, "I want a call")).toBeNull();
+    expect(matchTypedReply({ node_type: "send_message", config: {} }, "1")).toBeNull();
+  });
+});
 
 describe("matchReplyId", () => {
   it("returns null for nodes without options", () => {
