@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { Bot } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -42,7 +42,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
-          <Link href="/settings?tab=members" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/settings?tab=members" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-muted-foreground')}>
             {t('link')}
           </Link>
         </CardAction>
@@ -82,7 +82,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                         {format.number(m.open)}
                         <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-muted sm:inline-block">
                           <span
-                            className="block h-full rounded-full bg-foreground/60"
+                            className="block h-full rounded-full bg-foreground/35"
                             style={{ width: `${(m.open / maxOpen) * 100}%` }}
                           />
                         </span>
@@ -91,8 +91,8 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                     <TableCell className="text-right tabular-nums">{format.number(m.replies)}</TableCell>
                     <TableCell
                       className={cn(
-                        'text-right tabular-nums',
-                        m.medianMinutes != null && m.medianMinutes > target && 'text-status-serious',
+                        'text-right font-mono text-xs tabular-nums',
+                        m.medianMinutes != null && m.medianMinutes > target && 'text-status-warning',
                       )}
                     >
                       {m.medianMinutes == null ? t('none') : formatDuration(m.medianMinutes)}
@@ -105,8 +105,8 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Avatar size="sm">
-                        <AvatarFallback className="bg-primary-soft text-primary">
-                          <Sparkles className="size-3" />
+                        <AvatarFallback className="text-muted-foreground">
+                          <Bot className="size-3" />
                         </AvatarFallback>
                       </Avatar>
                       {t('ai')}

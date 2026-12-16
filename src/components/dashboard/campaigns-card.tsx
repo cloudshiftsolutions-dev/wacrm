@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
+import { Bot, FileText, Radio, Workflow, Zap, type LucideIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -21,27 +21,30 @@ import { useFormatDuration } from './use-format-duration'
 
 type Tone = 'good' | 'warning' | 'critical' | 'muted'
 
-const STATUS_ICON = {
-  good: CheckCircle2,
-  warning: AlertTriangle,
-  critical: XCircle,
-  muted: CheckCircle2,
-} as const
-
-const STATUS_CLASS: Record<Tone, string> = {
-  good: 'text-status-good',
-  warning: 'text-status-warning',
-  critical: 'text-status-critical',
-  muted: 'text-muted-foreground',
+const DOT_CLASS: Record<Tone, string> = {
+  good: 'bg-status-good',
+  warning: 'bg-status-warning',
+  critical: 'bg-status-critical',
+  muted: 'bg-muted-foreground/50',
 }
 
-function HealthRow({ label, status, tone }: { label: ReactNode; status: string; tone: Tone }) {
-  const Icon = STATUS_ICON[tone]
+function HealthRow({
+  icon: Icon,
+  label,
+  status,
+  tone,
+}: {
+  icon: LucideIcon
+  label: ReactNode
+  status: string
+  tone: Tone
+}) {
   return (
-    <li className="flex items-center justify-between gap-3 py-2 text-sm">
-      <span className="min-w-0 truncate text-foreground">{label}</span>
-      <span className={cn('inline-flex shrink-0 items-center gap-1 text-xs font-medium', STATUS_CLASS[tone])}>
-        <Icon className="size-3.5" aria-hidden />
+    <li className="flex h-12 items-center gap-3 text-sm">
+      <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+      <span className="min-w-0 flex-1 truncate text-foreground">{label}</span>
+      <span className="inline-flex shrink-0 items-center gap-2 text-[13px] text-muted-foreground">
+        <span className={cn('size-1.5 rounded-full', DOT_CLASS[tone])} aria-hidden />
         {status}
       </span>
     </li>
@@ -65,7 +68,7 @@ export function CampaignsCard({ data }: { data: DashboardOverview | null }) {
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
-          <Link href="/broadcasts" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/broadcasts" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-muted-foreground')}>
             {t('link')}
           </Link>
         </CardAction>
@@ -78,55 +81,63 @@ export function CampaignsCard({ data }: { data: DashboardOverview | null }) {
             {b ? (
               <Link
                 href={`/broadcasts/${b.id}`}
-                className="block rounded-lg pb-3 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate font-medium text-foreground">{b.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
+                <Radio className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-foreground">{b.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground tabular-nums">
                     {t('sentAt', {
                       date: format.dateTime(new Date(b.at), { day: 'numeric', month: 'short' }),
                       count: b.recipients,
                     })}
                   </span>
-                </div>
-                <dl className="mt-2 grid grid-cols-4 gap-0.5 overflow-hidden rounded-lg text-xs">
+                </span>
+                <dl className="hidden shrink-0 gap-6 text-right sm:flex">
                   {[
                     { label: t('delivered'), value: format.number(b.delivered) },
                     { label: t('read'), value: percent(ratio(b.read, b.delivered)) },
                     { label: t('replied'), value: percent(ratio(b.replied, b.delivered)) },
                     { label: t('failed'), value: format.number(b.failed) },
                   ].map((s) => (
-                    <div key={s.label} className="bg-muted/60 px-2 py-1.5">
-                      <dd className="text-sm font-semibold text-foreground tabular-nums">{s.value}</dd>
-                      <dt className="text-muted-foreground">{s.label}</dt>
+                    <div key={s.label}>
+                      <dd className="text-sm text-foreground tabular-nums">{s.value}</dd>
+                      <dt className="text-xs text-muted-foreground">{s.label}</dt>
                     </div>
                   ))}
                 </dl>
               </Link>
             ) : (
-              <p className="pb-3 text-sm text-muted-foreground">{t('noBroadcast')}</p>
+              <p className="flex h-12 items-center gap-3 text-sm text-muted-foreground">
+                <Radio className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                {t('noBroadcast')}
+              </p>
             )}
             <ul className="divide-y divide-border border-t border-border">
               <HealthRow
+                icon={Zap}
                 label={t('automations', { count: c.automationRuns })}
                 status={c.automationRuns === 0 ? t('noRuns') : t('succeeded', { percent: percent(success) })}
                 tone={c.automationRuns === 0 ? 'muted' : c.automationFailed > 0 ? 'warning' : 'good'}
               />
               <HealthRow
+                icon={Workflow}
                 label={c.topFailingFlow ? t('flowNamed', { name: c.topFailingFlow.name }) : t('flows')}
                 status={c.flowFailed > 0 ? t('flowFailed', { count: c.flowFailed }) : t('flowsOk')}
                 tone={c.flowFailed > 0 ? 'warning' : 'good'}
               />
               <HealthRow
+                icon={Bot}
                 label={t('aiReplies', { count: data.replies.ai.replies })}
                 status={
                   data.replies.ai.medianMinutes == null
                     ? t('none')
                     : t('aiMedian', { time: formatDuration(data.replies.ai.medianMinutes) })
                 }
-                tone={data.replies.ai.replies > 0 ? 'good' : 'muted'}
+                tone={'muted'}
               />
               <HealthRow
+                icon={FileText}
                 label={t('templates', { count: c.templatesApproved })}
                 status={c.templatesRejected > 0 ? t('templatesRejected', { count: c.templatesRejected }) : t('templatesOk')}
                 tone={c.templatesRejected > 0 ? 'critical' : 'good'}

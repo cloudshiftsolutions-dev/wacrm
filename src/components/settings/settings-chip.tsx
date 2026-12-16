@@ -14,11 +14,11 @@ import { cn } from '@/lib/utils';
 export type ChipVariant = 'owner' | 'admin' | 'ok' | 'warn' | 'muted';
 
 const VARIANTS: Record<ChipVariant, string> = {
-  owner: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300',
-  admin: 'border-primary-soft-2 bg-primary-soft text-primary',
-  ok: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
-  warn: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300',
-  muted: 'border-border bg-muted text-muted-foreground',
+  owner: '[&_svg]:text-status-warning',
+  admin: '[&_svg]:text-primary',
+  ok: '[&_svg]:text-status-good',
+  warn: 'text-status-warning [&_svg]:text-status-warning',
+  muted: 'text-muted-foreground',
 };
 
 export function SettingsChip({
@@ -33,7 +33,7 @@ export function SettingsChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5',
+        'inline-flex h-6 items-center gap-1.5 rounded-md border border-border px-2 text-xs whitespace-nowrap text-foreground [&_svg]:size-3.5',
         VARIANTS[variant],
         className,
       )}
@@ -56,7 +56,7 @@ export function StatusDot({
       aria-hidden
       className={cn(
         'inline-block size-1.5 shrink-0 rounded-full',
-        tone === 'ok' ? 'bg-emerald-500' : 'bg-muted-foreground',
+        tone === 'ok' ? 'bg-status-good' : 'bg-muted-foreground',
         className,
       )}
     />

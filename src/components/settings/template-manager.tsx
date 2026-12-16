@@ -68,7 +68,7 @@ const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'docum
 const categoryColors: Record<string, string> = {
   Marketing: 'bg-purple-600/20 text-purple-400 border-purple-600/30',
   Utility: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
-  Authentication: 'bg-amber-600/20 text-amber-400 border-amber-600/30',
+  Authentication: 'bg-warn-soft text-status-warning border-status-warning/25',
 };
 
 interface TemplateFormData {
@@ -596,7 +596,7 @@ export function TemplateManager() {
                         <span
                           className={`text-[10px] font-medium ${
                             template.quality_score === 'GREEN'
-                              ? 'text-emerald-400'
+                              ? 'text-status-good'
                               : template.quality_score === 'YELLOW'
                                 ? 'text-yellow-400'
                                 : 'text-red-400'
@@ -705,7 +705,7 @@ export function TemplateManager() {
           </DialogHeader>
 
           {form.category === 'Authentication' && (
-            <div className="flex items-start gap-2 rounded border border-amber-700/40 bg-amber-950/30 px-3 py-2 text-xs text-amber-300">
+            <div className="flex items-start gap-2 rounded border border-status-warning/25 bg-warn-soft px-3 py-2 text-xs text-status-warning">
               <AlertCircle className="size-4 mt-0.5 shrink-0" />
               <p>{t.rich('authWarning', { bold: (chunks) => <strong>{chunks}</strong> })}</p>
             </div>

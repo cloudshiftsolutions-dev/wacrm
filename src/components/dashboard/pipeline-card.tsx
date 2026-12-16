@@ -17,6 +17,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatCurrency } from '@/lib/currency'
 import { ratio, type DashboardOverview } from '@/lib/dashboard/overview'
+import { cn } from '@/lib/utils'
 import { EmptyState } from './empty-state'
 import { Skeleton } from './skeleton'
 
@@ -61,7 +62,7 @@ export function PipelineCard({
               </SelectContent>
             </Select>
           ) : (
-            <Link href="/pipelines" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            <Link href="/pipelines" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'text-muted-foreground')}>
               {t('link')}
             </Link>
           )}
@@ -73,20 +74,23 @@ export function PipelineCard({
         ) : openDeals === 0 ? (
           <EmptyState icon={GitBranch} title={t('empty')} hint={t('emptyHint')} className="flex-1" />
         ) : (
-          <ul className="space-y-2.5">
+          <ul>
             {stages.map((s) => (
-              <li key={s.id} className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
-                <div className="min-w-0">
-                  <p className="truncate text-foreground">{s.name}</p>
-                  <p className="text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
-                </div>
-                <div className="h-4 rounded bg-muted">
-                  <div
-                    className="h-full rounded bg-primary"
+              <li
+                key={s.id}
+                className="grid h-9 grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_2rem_auto] items-center gap-3 text-sm"
+              >
+                <span className="truncate text-muted-foreground">{s.name}</span>
+                <span className="h-1.5 rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full bg-foreground/35"
                     style={{ width: `${(s.totalValue / maxValue) * 100}%` }}
                   />
-                </div>
-                <span className="text-right font-medium text-foreground tabular-nums">
+                </span>
+                <span className="text-right font-mono text-xs text-muted-foreground tabular-nums" title={t('deals', { count: s.dealCount })}>
+                  {s.dealCount}
+                </span>
+                <span className="min-w-20 text-right text-foreground tabular-nums">
                   {formatCurrency(s.totalValue, currency)}
                 </span>
               </li>
@@ -94,21 +98,21 @@ export function PipelineCard({
           </ul>
         )}
         {data ? (
-          <div className="mt-auto space-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
-            <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+          <div className="mt-auto -mx-5 space-y-2 border-t border-border px-5 pt-3 text-[13px] text-muted-foreground">
+            <div className="flex flex-wrap gap-x-8 gap-y-1">
               <span>
                 {t('open')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">{formatCurrency(openValue, currency)}</b>
+                <b className="ml-1 font-medium text-foreground tabular-nums">{formatCurrency(openValue, currency)}</b>
               </span>
               <span>
                 {t('winRate')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">
+                <b className="ml-1 font-medium text-foreground tabular-nums">
                   {winRate == null ? t('none') : format.number(winRate, { style: 'percent' })}
                 </b>
               </span>
               <span>
                 {t('avgToWin')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">
+                <b className="ml-1 font-medium text-foreground tabular-nums">
                   {stats?.avgDaysToWin == null
                     ? t('none')
                     : t('days', { count: Math.max(1, Math.round(stats.avgDaysToWin)) })}

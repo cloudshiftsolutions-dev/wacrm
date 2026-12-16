@@ -9,8 +9,8 @@ import {
   Radio,
   Zap,
   Inbox,
+  type LucideIcon,
 } from 'lucide-react'
-import type { ComponentType } from 'react'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
 import { cn } from '@/lib/utils'
 import { EmptyState } from './empty-state'
@@ -24,7 +24,7 @@ interface ActivityFeedProps {
 const PAGE_SIZES = [5, 10, 20, 50] as const
 type PageSize = (typeof PAGE_SIZES)[number]
 
-const KIND_ICON: Record<ActivityKind, ComponentType<{ className?: string }>> = {
+const KIND_ICON: Record<ActivityKind, LucideIcon> = {
   message: MessageSquare,
   contact: UserPlus,
   deal: Briefcase,
@@ -51,12 +51,12 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
     i === 0 || totalLoaded > PAGE_SIZES[i - 1]
 
   return (
-    <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-      <header className="flex items-center justify-between border-b border-border px-5 py-4">
+    <section className="overflow-hidden rounded-2xl bg-card ring-1 ring-border">
+      <header className="flex items-center justify-between px-5 pt-5 pb-2">
         <h2 className="text-base font-medium text-foreground">{t('title')}</h2>
         <Link
           href="/inbox"
-          className="text-xs font-medium text-primary hover:text-primary/80"
+          className="rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {t('viewAll')}
         </Link>
@@ -78,28 +78,22 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-border">
-            {visible.map((it, i) => {
+          <ul className="divide-y divide-border/70">
+            {visible.map((it) => {
               const Icon = KIND_ICON[it.kind]
-              // Alternating row background for scanability. bg-muted/40
-              // keeps the stripe visible in both light and dark modes
-              // (bg-card/40 vanishes against a white card surface in light).
-              const stripe = i % 2 === 0 ? 'bg-transparent' : 'bg-muted/40'
               const row = (
-                <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
+                <div className="flex h-12 items-center gap-3 px-5">
+                  <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                     {it.text}
                   </span>
-                  <span className="flex-shrink-0 text-xs text-muted-foreground tabular-nums">
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                     {relativeTime(it.at, t)}
                   </span>
                 </div>
               )
               return (
-                <li key={it.id} className={cn(stripe, 'transition-colors hover:bg-muted/40')}>
+                <li key={it.id} className="transition-colors hover:bg-muted/40">
                   {it.href ? (
                     <Link href={it.href} className="block">
                       {row}
@@ -111,6 +105,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               )
             })}
           </ul>
+          {totalLoaded > PAGE_SIZES[0] ? (
           <footer className="flex items-center justify-between border-t border-border px-5 py-3 text-xs">
             <span className="text-muted-foreground tabular-nums">
               {t('showingOf', { visible: visible.length, totalLoaded, plus: totalLoaded === 50 ? '+' : '' })}
@@ -139,6 +134,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               })}
             </div>
           </footer>
+          ) : null}
         </>
       )}
     </section>

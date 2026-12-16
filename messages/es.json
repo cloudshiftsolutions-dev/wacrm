@@ -151,7 +151,13 @@
         "newContact": "Nuevo contacto",
         "newDeal": "Nuevo negocio",
         "newBroadcast": "Nueva difusión",
-        "newAutomation": "Nueva automatización"
+        "newAutomation": "Nueva automatización",
+        "title": {
+          "1": "Hoy",
+          "7": "Últimos 7 días",
+          "30": "Últimos 30 días",
+          "90": "Últimos 90 días"
+        }
       },
       "health": {
         "title": "Estado del número de WhatsApp",
@@ -245,7 +251,9 @@
         "windowLeft": "Quedan {time} para responder gratis",
         "handedOff": "Derivada por la IA",
         "assigned": "Asignada",
-        "unassigned": "Sin asignar"
+        "unassigned": "Sin asignar",
+        "windowShort": "Quedan {time}",
+        "windowCaption": "La barra muestra lo que queda de la ventana de respuesta de 24 horas"
       },
       "pipeline": {
         "title": "Pipeline",

@@ -86,19 +86,17 @@ function SettingsPageInner() {
   };
 
   return (
-    <div>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-[1200px]">
+      <header className="border-b border-border pb-6">
+        <h1 className="text-[28px] leading-8 font-medium tracking-[-0.01em] text-foreground">
           {t('pageTitle')}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('pageDesc')}
-        </p>
-      </div>
+        <p className="mt-1.5 text-sm text-muted-foreground">{t('pageDesc')}</p>
+      </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)] lg:items-start">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start xl:gap-12">
         <SettingsRail active={section} onSelect={go} hints={hints} />
-        <div className="min-w-0">{panel[section]}</div>
+        <div className="min-w-0 max-w-[880px]">{panel[section]}</div>
       </div>
     </div>
   );

@@ -106,34 +106,34 @@
 /* Clean cool neutrals with a fresh green accent (Genesis look). */
 :root,
 html[data-mode="dark"] {
-  --background: #0a0a0a;
+  --background: #131314;
   --foreground: #f4f4f4;
-  --card: #161616;
-  --card-2: #1e1e1e;
+  --card: #19191b;
+  --card-2: #1f1f21;
   --card-foreground: #f4f4f4;
-  --popover: #1a1a1a;
+  --popover: #1c1c1e;
   --popover-foreground: #f4f4f4;
-  --secondary: #1e1e1e;
+  --secondary: #232325;
   --secondary-foreground: #f4f4f4;
-  --muted: #1e1e1e;
-  --muted-foreground: #8f8f8f;
-  --accent: #262626;
+  --muted: #232325;
+  --muted-foreground: #8e8e93;
+  --accent: #2a2a2d;
   --accent-foreground: #f4f4f4;
   --destructive: #f0705f;
-  --border: #262626;
-  --input: #303030;
+  --border: #262628;
+  --input: #2e2e31;
   --chart-2: #3a4414;
   --chart-3: #60a5fa;
   --chart-4: #fbbf24;
   --chart-5: #303030;
   --radius: 1rem;
-  --sidebar: #0f0f0f;
+  --sidebar: #0e0e0f;
   --sidebar-foreground: #f4f4f4;
   --sidebar-accent: #15281e;
   --sidebar-accent-foreground: #4ade80;
-  --sidebar-border: #222222;
-  --status-good: #4ade80;
-  --status-warning: #fbbf24;
+  --sidebar-border: #1f1f21;
+  --status-good: #4cc38a;
+  --status-warning: #e5a84d;
   --status-serious: #f0705f;
   --status-critical: #f05252;
   --good-soft: #13281c;
@@ -147,7 +147,7 @@ html[data-mode="dark"] {
   --bubble-in: #1e1e1e;
   --bubble-out: #2b3311;
   --bubble-agent: #18213a;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: none;
   --ink-btn: #f4f4f4;
 }
 
@@ -216,8 +216,9 @@ html[data-theme="lime"] {
   --sidebar-primary: #d6f84c;
   --sidebar-primary-foreground: #0d0d0d;
   --sidebar-ring: #d6f84c;
-  --sidebar-accent: #d6f84c;
-  --sidebar-accent-foreground: #0d0d0d;
+  /* The active nav row is a quiet raised surface; lime marks only its icon. */
+  --sidebar-accent: #232325;
+  --sidebar-accent-foreground: #f4f4f4;
 }
 
 :root:not([data-mode="light"]):not([data-theme]),
