@@ -112,6 +112,11 @@ interface MessageThreadProps {
    */
   resyncToken?: number;
   /**
+   * False for accounts on the WA-AKG gateway: a linked WhatsApp device
+   * has no 24-hour customer-service window, so the composer never locks.
+   */
+  replyWindow?: boolean;
+  /**
    * Fired by the manual-refresh button in the thread header. The parent
    * typically bumps the same `resyncToken` it controls — this gives the
    * user a way to force a refetch when they suspect realtime missed an
@@ -184,6 +189,7 @@ export function MessageThread({
   onAssignChange,
   onBack,
   resyncToken = 0,
+  replyWindow = true,
   onRefresh,
   contactPanelOpen,
   onToggleContactPanel,
@@ -294,7 +300,7 @@ export function MessageThread({
 
   // 24-hour session timer
   const sessionInfo = useMemo(() => {
-    if (!messages.length) return { expired: false, remaining: "" };
+    if (!replyWindow || !messages.length) return { expired: false, remaining: "" };
 
     // Find last customer message
     const lastCustomerMsg = [...messages]
@@ -317,7 +323,7 @@ export function MessageThread({
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
 
     return { expired, remaining };
-  }, [messages, tTimer]);
+  }, [messages, tTimer, replyWindow]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
   // depend on `onMessagesLoaded` — otherwise parent re-renders cause
@@ -1037,6 +1043,7 @@ export function MessageThread({
           </div>
           {/* Session timer badge — hidden on the narrowest phones so
               the name + back arrow keep their room. */}
+          {replyWindow && (
           <Badge
             variant="outline"
             className={cn(
@@ -1047,6 +1054,7 @@ export function MessageThread({
             <Clock className="h-3 w-3" />
             {sessionInfo.remaining}
           </Badge>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

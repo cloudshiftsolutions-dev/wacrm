@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { getPhoneNumberHealth } from '@/lib/whatsapp/meta-api'
+import { isWaAkgPhoneNumberId, waAkgSessionId } from '@/lib/whatsapp/wa-akg'
 import {
   parseMessagingLimit,
   parseQualityRating,
@@ -36,6 +37,14 @@ export async function GET() {
 
     if (!config || config.status !== 'connected' || !config.phone_number_id) {
       return reply({ state: 'disconnected', ...EMPTY })
+    }
+
+    if (isWaAkgPhoneNumberId(config.phone_number_id)) {
+      return reply({
+        ...EMPTY,
+        state: 'connected',
+        displayPhoneNumber: `WA-AKG ${waAkgSessionId(config.phone_number_id)}`,
+      })
     }
 
     try {

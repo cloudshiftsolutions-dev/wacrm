@@ -10,6 +10,7 @@
  */
 
 import { isBusinessScopedUserId } from './wa-identity'
+import { isWaAkgPhoneNumberId, sendViaWaAkg } from './wa-akg'
 import { metaApiBase } from './meta-version'
 import { getT } from '@/lib/i18n/translate'
 import { resolveMetaMediaLink } from '@/lib/storage/media-access'
@@ -433,6 +434,9 @@ async function postToMessagesEndpoint(
   accessToken: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
+  // Accounts on the WA-AKG gateway: same Meta-shaped body in, same
+  // Meta-shaped response out, so every send helper below works as is.
+  if (isWaAkgPhoneNumberId(phoneNumberId)) return sendViaWaAkg(phoneNumberId, body)
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
   const response = await fetch(url, {
     method: 'POST',
