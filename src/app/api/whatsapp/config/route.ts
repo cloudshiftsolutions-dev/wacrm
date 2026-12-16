@@ -26,6 +26,7 @@ import {
   phoneNumberBelongsToWaba,
 } from '@/lib/whatsapp/waba-pairing'
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
+import { isWaAkgPhoneNumberId, waAkgSessionId } from '@/lib/whatsapp/wa-akg'
 import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
@@ -122,6 +123,21 @@ export async function GET() {
         },
         { status: 200 }
       )
+    }
+
+    // WA-AKG gateway accounts have no Meta number to verify.
+    if (isWaAkgPhoneNumberId(config.phone_number_id)) {
+      const session = waAkgSessionId(config.phone_number_id)
+      return NextResponse.json({
+        connected: true,
+        provider: 'wa-akg',
+        phone_info: {
+          id: config.phone_number_id,
+          display_phone_number: `WA-AKG session ${session}`,
+          verified_name: 'WA-AKG gateway',
+        },
+        waba_subscription: { checked: false, subscribed: null, app_id_match: null },
+      })
     }
 
     // Try to decrypt the stored token with the current ENCRYPTION_KEY.

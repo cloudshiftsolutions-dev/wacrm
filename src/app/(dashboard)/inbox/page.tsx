@@ -61,6 +61,8 @@ function InboxPageInner() {
     useState<Conversation | null>(null);
   const [activeContact, setActiveContact] = useState<Contact | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  // Meta's 24-hour reply window; off for WA-AKG gateway accounts.
+  const [replyWindow, setReplyWindow] = useState(true);
   const [whatsappConnected, setWhatsappConnected] = useState<boolean | null>(
     null
   );
@@ -232,11 +234,12 @@ function InboxPageInner() {
 
       const { data } = await supabase
         .from("whatsapp_config")
-        .select("status")
+        .select("status, phone_number_id")
         .eq("account_id", accountId)
         .maybeSingle();
 
       setWhatsappConnected(data?.status === "connected");
+      setReplyWindow(!String(data?.phone_number_id ?? "").startsWith("wa-akg:"));
     };
 
     checkConnection();
@@ -670,6 +673,7 @@ function InboxPageInner() {
           )}
         >
           <MessageThread
+            replyWindow={replyWindow}
             conversation={activeConversation}
             contact={activeContact}
             messages={messages}
