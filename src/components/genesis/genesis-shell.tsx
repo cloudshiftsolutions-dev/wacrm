@@ -72,7 +72,7 @@ function Gate({ children }: { children: ReactNode }) {
                 className={cn(
                   'border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
                   active
-                    ? 'border-primary text-primary'
+                    ? 'border-primary text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -112,9 +112,7 @@ function Gate({ children }: { children: ReactNode }) {
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto mt-10 max-w-md text-center">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-        <Store className="size-6" aria-hidden />
-      </span>
+      <Store className="mx-auto size-8 text-muted-foreground" aria-hidden />
       <h2 className="mt-3 text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{children}</p>
     </div>
