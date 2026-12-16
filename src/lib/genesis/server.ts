@@ -1,3 +1,4 @@
+import { createHmac, randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/session-user';
@@ -9,6 +10,11 @@ import { decrypt, encrypt } from '@/lib/whatsapp/encryption';
  * Genesis (the WhatsApp sales agent + order management API) has its own staff
  * accounts and roles. The browser never sees its access token: this server
  * keeps it in an encrypted, httpOnly cookie and adds it to each request.
+ *
+ * When GENESIS_SSO_SECRET is set (the same value as Genesis's CRM_SSO_SECRET),
+ * a CRM user is signed in to Genesis without a password: this server signs a
+ * short-lived note with their verified CRM email, and Genesis signs in the
+ * staff account with that email.
  */
 
 const COOKIE = 'genesis_session';
@@ -32,7 +38,38 @@ export type GenesisErrorCode =
   | 'not_configured'
   | 'crm_session'
   | 'genesis_session'
+  | 'genesis_no_staff'
   | 'unreachable';
+
+const SSO_SECRET_MIN_LENGTH = 32;
+const SSO_NOTE_SECONDS = 60;
+
+/** Secret shared with Genesis for CRM sign-in, or null when it is off. */
+export function genesisSsoSecret(): string | null {
+  const secret = process.env.GENESIS_SSO_SECRET?.trim();
+  return secret && secret.length >= SSO_SECRET_MIN_LENGTH ? secret : null;
+}
+
+/**
+ * A note for Genesis's POST /oms/auth/crm: an HS256 JWT naming the CRM user's
+ * verified email, valid for one minute and usable once.
+ */
+export function crmSignInNote(secret: string, email: string, now = Date.now()): string {
+  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const iat = Math.floor(now / 1000);
+  const unsigned = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({
+    iss: 'wacrm',
+    aud: 'genesis-oms',
+    iat,
+    exp: iat + SSO_NOTE_SECONDS,
+    jti: randomUUID(),
+    email,
+    email_verified: true,
+  })}`;
+  return `${unsigned}.${createHmac('sha256', secret).update(unsigned).digest('base64url')}`;
+}
+
+export type SignInMethod = 'crm' | 'password';
 
 export function genesisError(code: GenesisErrorCode, detail: string, status: number) {
   return NextResponse.json({ code, detail }, { status });
@@ -40,7 +77,7 @@ export function genesisError(code: GenesisErrorCode, detail: string, status: num
 
 /** The signed-in CRM user and the Genesis URL, or the response to send instead. */
 export async function genesisContext(): Promise<
-  | { ok: true; userId: string; baseUrl: string }
+  | { ok: true; userId: string; email: string | null; baseUrl: string }
   | { ok: false; response: NextResponse }
 > {
   const session = await getSessionUser();
@@ -61,16 +98,28 @@ export async function genesisContext(): Promise<
       ),
     };
   }
-  return { ok: true, userId: session.user.id, baseUrl };
+  // Only a confirmed CRM email may stand in for a Genesis password.
+  const { email, email_confirmed_at: confirmed } = session.user;
+  return {
+    ok: true,
+    userId: session.user.id,
+    email: email && confirmed ? email : null,
+    baseUrl,
+  };
 }
 
 /**
  * The cookie names the CRM user it was made for, so on a shared computer the
  * next person to sign in to the CRM does not inherit someone's Genesis access.
  */
-export async function saveToken(userId: string, token: string, expiresAt: string) {
+export async function saveToken(
+  userId: string,
+  token: string,
+  expiresAt: string,
+  via: SignInMethod = 'password'
+) {
   const expires = new Date(expiresAt);
-  (await cookies()).set(COOKIE, encrypt(JSON.stringify({ userId, token })), {
+  (await cookies()).set(COOKIE, encrypt(JSON.stringify({ userId, token, via })), {
     httpOnly: true,
     sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
@@ -83,15 +132,22 @@ export async function clearToken() {
   (await cookies()).set(COOKIE, '', { path: COOKIE_PATH, maxAge: 0 });
 }
 
-export async function readToken(userId: string): Promise<string | null> {
+export async function readSession(
+  userId: string
+): Promise<{ token: string; via: SignInMethod } | null> {
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return null;
   try {
-    const saved = JSON.parse(decrypt(value)) as { userId?: string; token?: string };
-    return saved.userId === userId && saved.token ? saved.token : null;
+    const saved = JSON.parse(decrypt(value)) as { userId?: string; token?: string; via?: string };
+    if (saved.userId !== userId || !saved.token) return null;
+    return { token: saved.token, via: saved.via === 'crm' ? 'crm' : 'password' };
   } catch {
     return null; // written with an old key, or tampered with
   }
+}
+
+export async function readToken(userId: string): Promise<string | null> {
+  return (await readSession(userId))?.token ?? null;
 }
 
 /** Call Genesis. Returns null when it cannot be reached. */
