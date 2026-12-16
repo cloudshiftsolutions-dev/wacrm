@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isGatewayTemplateId } from '@/lib/whatsapp/gateway-account'
 import {
   ForbiddenError,
   UnauthorizedError,
@@ -107,7 +108,10 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       )
     }
 
-    if (!EDITABLE_STATUSES.has(existing.status)) {
+    // A gateway template lives only in the CRM, so any edit is saved as is.
+    const gatewayTemplate = isGatewayTemplateId(existing.meta_template_id)
+
+    if (!gatewayTemplate && !EDITABLE_STATUSES.has(existing.status)) {
       return NextResponse.json(
         {
           error: t('templates.statusNotEditable', { status: String(existing.status) }),
@@ -136,14 +140,14 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
     }
 
     const categoryChanged = payload.category !== existing.category
-    if (categoryChanged && !canEditTemplateCategory(existing.status)) {
+    if (!gatewayTemplate && categoryChanged && !canEditTemplateCategory(existing.status)) {
       return NextResponse.json(
         { error: t('templates.categoryLockedApproved') },
         { status: 400 },
       )
     }
 
-    if (!isDryRun()) {
+    if (!gatewayTemplate && !isDryRun()) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
         .select('*')
@@ -191,13 +195,14 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       }
     }
 
-    // Meta accepted the edit — status flips back to PENDING for review.
+    // Meta accepted the edit, so it goes back to PENDING for review. A
+    // gateway template has no review and stays usable.
     const { data: row, error: updErr } = await supabase
       .from('message_templates')
       .update({
         category: payload.category,
         ...templatePayloadColumns(payload),
-        status: 'PENDING',
+        status: gatewayTemplate ? 'APPROVED' : 'PENDING',
         submission_error: null,
         rejection_reason: null,
         last_submitted_at: new Date().toISOString(),
@@ -256,7 +261,7 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
       return NextResponse.json({ error: t('templates.notFound') }, { status: 404 })
     }
 
-    if (existing.meta_template_id && !isDryRun()) {
+    if (existing.meta_template_id && !isGatewayTemplateId(existing.meta_template_id) && !isDryRun()) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
         .select('*')

@@ -1952,8 +1952,11 @@
         "Authentication": "인증"
       },
       "gatewayTitle": "WA-AKG 게이트웨이에서는 템플릿이 필요 없습니다",
-      "gatewayDescription": "메시지 템플릿은 Meta Cloud API 기능입니다.",
-      "gatewayHint": "이 계정은 WA-AKG 게이트웨이로 WhatsApp을 보내므로 24시간 응답 제한이 없습니다. 언제든 어떤 연락처에도 일반 텍스트로 메시지를 보낼 수 있습니다."
+      "gatewayDescription": "보낼 때 채우는 {{1}} 같은 빈칸이 있는 저장된 메시지입니다. WA-AKG 게이트웨이에서는 CRM에만 저장되고 승인이 필요 없으며 일반 메시지로 전송됩니다.",
+      "gatewayHint": "이 계정은 WA-AKG 게이트웨이로 WhatsApp을 보내므로 24시간 응답 제한이 없습니다. 언제든 어떤 연락처에도 일반 텍스트로 메시지를 보낼 수 있습니다.",
+      "toastGatewayCreated": "템플릿을 만들었습니다. 바로 사용할 수 있습니다.",
+      "toastGatewaySaved": "템플릿을 저장했습니다.",
+      "nameFixedGateway": "이름은 바꿀 수 없습니다. 다른 이름을 쓰려면 새 템플릿을 만드세요."
     },
     "roles": {
       "admin": "관리자",
