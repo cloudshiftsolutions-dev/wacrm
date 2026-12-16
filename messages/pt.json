@@ -2341,7 +2341,16 @@
       "signOutOthers": "Sair dos outros dispositivos",
       "signOutOthersConfirmTitle": "Sair dos outros dispositivos?",
       "signOutOthersConfirmDesc": "Todos os outros celulares, tablets e computadores precisarão entrar de novo. Você continua conectado aqui.",
-      "signedOutOthers": "Os outros dispositivos foram desconectados."
+      "signedOutOthers": "Os outros dispositivos foram desconectados.",
+      "lastActive": "Última atividade {time}",
+      "activeNow": "Ativo agora",
+      "signOutDevice": "Sair",
+      "signOutDeviceAria": "Sair em {device}",
+      "signedOutDevice": "A sessão nesse dispositivo foi encerrada",
+      "signOutDeviceFailed": "Não foi possível encerrar a sessão nesse dispositivo",
+      "noOtherDevices": "Nenhum outro dispositivo está conectado",
+      "devicesTitle": "Dispositivos conectados",
+      "revokeNote": "Um dispositivo desconectado pode continuar aberto por até uma hora antes de pedir o login novamente"
     },
     "appearance": {
       "title": "Aparência",
