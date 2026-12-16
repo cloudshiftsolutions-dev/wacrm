@@ -728,13 +728,14 @@ export function MessageComposer({
                 gateReason={tGate("reasons.sendMessages")}
                 disabled={drafting}
                 title={readOnly ? undefined : t("draftWithAI")}
-                className="h-8 w-8 shrink-0 p-0 text-muted-foreground hover:text-primary"
+                aria-label={t("draftWithAI")}
+                className="ai-sparkle h-8 w-8 shrink-0 p-0 text-primary hover:bg-primary-soft hover:text-primary"
                 onClick={handleDraft}
               >
                 {drafting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="ai-sparkle-icon h-4 w-4" />
                 )}
               </GatedButton>
 
@@ -794,15 +795,6 @@ export function MessageComposer({
             <SendHorizontal className="h-5 w-5" />
           </GatedButton>
         </div>
-      )}
-
-      {/* Hint sits outside the flex row so its height doesn't push
-          `items-end` buttons below the textarea. Indented to line up
-          under the textarea left edge. */}
-      {!draft && !recording && (
-        <p className="mt-1 pl-12 text-[10px] text-muted-foreground">
-          {t("draftHint")}
-        </p>
       )}
 
       {/* Interactive-message builder dialog. */}
