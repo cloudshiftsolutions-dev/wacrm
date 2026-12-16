@@ -54,10 +54,16 @@ export function GenesisProvider({ children }: { children: ReactNode }) {
       const status: Status =
         code === 'not_configured'
           ? 'not-configured'
-          : code === 'genesis_session'
+          : code === 'genesis_session' || code === 'genesis_no_staff'
             ? 'signed-out'
             : 'error';
-      setState({ status, me: null, error: err instanceof Error ? err.message : null });
+      // Kept for the sign-in form only when it explains why CRM sign-in didn't work.
+      const message = err instanceof Error ? err.message : null;
+      setState({
+        status,
+        me: null,
+        error: status === 'signed-out' && code !== 'genesis_no_staff' ? null : message,
+      });
     }
   }, []);
 

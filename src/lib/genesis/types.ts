@@ -27,6 +27,8 @@ export type Me = {
   /** Missing on Genesis versions that serve a single business. */
   business?: { id: string; name: string };
   permissions: string[];
+  /** 'crm' when signed in through the CRM account, with no Genesis password. */
+  via?: 'crm' | 'password';
 };
 
 export type OrderRow = {

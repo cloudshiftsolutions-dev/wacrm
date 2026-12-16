@@ -4,8 +4,9 @@ import {
   clearToken,
   genesisContext,
   genesisError,
+  crmSignIn,
   omsPath,
-  readToken,
+  readSession,
 } from '@/lib/genesis/server';
 
 /** Pass a signed-in staff member's request to Genesis, which checks their role. */
@@ -19,15 +20,21 @@ async function handle(
   const path = omsPath((await params).path, new URL(request.url).search);
   if (!path) return NextResponse.json({ detail: 'Not found' }, { status: 404 });
 
-  const token = await readToken(ctx.userId);
+  const session = await readSession(ctx.userId);
+  const crmToken = session ? null : await crmSignIn(ctx);
+  const token = session?.token ?? (typeof crmToken === 'string' ? crmToken : null);
   if (!token) return genesisError('genesis_session', 'Sign in to Genesis.', 401);
 
   const body = request.method === 'GET' ? '' : await request.text();
-  const res = await callGenesis(ctx.baseUrl, path, {
-    method: request.method,
-    token,
-    body: body || undefined,
-  });
+  const send = (bearer: string) =>
+    callGenesis(ctx.baseUrl, path, { method: request.method, token: bearer, body: body || undefined });
+  let res = await send(token);
+  // A CRM sign-in token that expired is renewed once. Genesis refused the
+  // request with 401, so nothing was changed and sending it again is safe.
+  if (res?.status === 401 && (session?.via ?? 'crm') === 'crm') {
+    const renewed = await crmSignIn(ctx);
+    if (typeof renewed === 'string') res = await send(renewed);
+  }
   if (!res || (res.status >= 300 && res.status < 400)) {
     return genesisError(
       'unreachable',
