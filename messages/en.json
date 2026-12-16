@@ -2167,7 +2167,16 @@
       "signOutEverywhere": "Sign out everywhere",
       "signOutFailed": "Sign-out failed: {message}",
       "avatarAlt": "Avatar",
-      "fullNamePlaceholder": "Ada Lovelace"
+      "fullNamePlaceholder": "Ada Lovelace",
+      "thisDevice": "This device",
+      "deviceLabel": "{browser} on {os}",
+      "thisDeviceDesc": "You're signed in here. Signing out from the menu only signs out this device.",
+      "otherDevicesTitle": "Other devices",
+      "otherDevicesDesc": "Phones, tablets and other computers signed in to this account. This device stays signed in.",
+      "signOutOthers": "Sign out other devices",
+      "signOutOthersConfirmTitle": "Sign out other devices?",
+      "signOutOthersConfirmDesc": "Every other phone, tablet and computer signed in to this account will need to log in again. You stay signed in here.",
+      "signedOutOthers": "Other devices are signed out."
     },
     "appearance": {
       "title": "Appearance",

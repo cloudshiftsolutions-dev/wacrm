@@ -2167,7 +2167,16 @@
       "signOutEverywhere": "Sair de todos os lugares",
       "signOutFailed": "Falha ao sair: {message}",
       "avatarAlt": "Avatar",
-      "fullNamePlaceholder": "Maria Souza"
+      "fullNamePlaceholder": "Maria Souza",
+      "thisDevice": "Este dispositivo",
+      "deviceLabel": "{browser} no {os}",
+      "thisDeviceDesc": "Você está conectado aqui. Sair pelo menu desconecta só este dispositivo.",
+      "otherDevicesTitle": "Outros dispositivos",
+      "otherDevicesDesc": "Celulares, tablets e outros computadores conectados a esta conta. Este dispositivo continua conectado.",
+      "signOutOthers": "Sair dos outros dispositivos",
+      "signOutOthersConfirmTitle": "Sair dos outros dispositivos?",
+      "signOutOthersConfirmDesc": "Todos os outros celulares, tablets e computadores precisarão entrar de novo. Você continua conectado aqui.",
+      "signedOutOthers": "Os outros dispositivos foram desconectados."
     },
     "appearance": {
       "title": "Aparência",
