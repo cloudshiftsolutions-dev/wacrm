@@ -383,3 +383,18 @@ html[data-theme="rose"] {
   border-radius: 0;
   box-shadow: none;
 }
+
+/* AI draft button in the inbox composer: the sparkle glows softly and
+   twinkles now and then so it's easy to find. Off for reduced motion. */
+@keyframes ai-sparkle-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); transform: scale(1) rotate(0deg); }
+  50% { filter: drop-shadow(0 0 4px var(--primary)); transform: scale(1.12) rotate(12deg); }
+}
+.ai-sparkle-icon {
+  animation: ai-sparkle-glow 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+.ai-sparkle:hover .ai-sparkle-icon { animation-duration: 1.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .ai-sparkle-icon { animation: none; }
+}
