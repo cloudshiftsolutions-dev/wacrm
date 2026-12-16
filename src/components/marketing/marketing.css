@@ -1,8 +1,8 @@
-/* Hallmark · shape: Workbench (the product on every screen) · genre: modern-minimal · theme: project tokens, preserved from globals.css (by request) · job: sign up · idea: "the whole team answers one WhatsApp number" · vibe: "calm grey, one lime signal, product first"
- * paper: var(--background) · accent: var(--primary) · display: Instrument Sans · body: Instrument Sans · hero: Stage, the head on five columns beside the built inbox on seven · nav: edge-aligned, the wordmark and two actions · footer: mast, the wordmark over the links · imagery: the product built, 5 screens (the running app shows private customer data) · signature: the team inbox built in the hero
- * axes: cool grey/grotesk/lime · posture: restrained (auth panel: committed lime field) · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, software pages lean on a split hero; kept it because the inbox is the strongest real thing, and varied what follows (switcher, split, rows, ordered steps, ink band) */
-/* Hallmark · waive 84 · five built screens with sample data in data-slot containers · the running app is the user's live CRM and a capture would show customer names and phone numbers */
+/* Hallmark · shape: Workbench (the product on every screen) · genre: modern-minimal · theme: project tokens, preserved from globals.css (the app's own brand) · job: sign up · idea: "a WhatsApp shop that sells while you sleep" · vibe: "calm grey, one lime signal, the sale happening"
+ * paper: var(--background) · accent: var(--primary) · display: Instrument Sans · body: Instrument Sans · hero: Stage, the head on five columns beside the agent's chat on seven · nav: edge-aligned, the wordmark, three page links and two actions · footer: mast, the wordmark over the links · imagery: the product built (the agent's chat, three app screens) · signature: the agent closing a Tanglish order to paid, message by message, in the hero
+ * sections: hero (agent chat) · steps (the sale in four moves) · switcher (inbox, pipeline, broadcasts) · band + form (the ROI calculator) · rows (why the linked number) · rows (questions) · band (close) · footer · axes: cool grey/grotesk/lime · posture: restrained, the ink band twice · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: H, a split hero again; kept because the agent taking an order is the strongest real thing, and it moves, so the screen is not a still beside text */
+/* Hallmark · waive 84 · built screens with sample data in data-slot containers · the running app is the user's live CRM and a capture would show customer names and phone numbers */
 
 .lp {
   --color-paper: var(--background);
@@ -1023,5 +1023,331 @@ html:has(.lp-page) body {
   .lp-btn:active,
   .lp-tab:active {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing v2: page links, the agent chat, the sale, ROI, questions   */
+/* ------------------------------------------------------------------ */
+
+.lp {
+  --color-on-ink: var(--color-paper);
+  --color-on-ink-muted: color-mix(in oklch, var(--color-paper) 68%, var(--color-ink));
+  --color-on-ink-rule: color-mix(in oklch, var(--color-paper) 22%, var(--color-ink));
+  --dur-message: 460ms;
+  --gap-message: 750ms;
+}
+
+.lp-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* The agent chat (hero) */
+.lp-chat {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: clamp(30rem, 66svh, 38rem);
+}
+.lp-chat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.lp-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.lp-chat-who {
+  display: grid;
+  gap: var(--space-3xs);
+}
+.lp-chat-name {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.lp-chat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-ui);
+  color: var(--color-muted);
+}
+.lp-chat-log {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-lg);
+  overflow: hidden;
+  list-style: none;
+  background: var(--color-chat);
+}
+.lp-msg {
+  max-width: 80%;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-bubble-in);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  animation: lp-message-in var(--dur-message) var(--ease-out) both;
+  animation-delay: calc(var(--i) * var(--gap-message) + 300ms);
+}
+.lp-msg-in {
+  align-self: flex-start;
+  border-bottom-left-radius: var(--space-2xs);
+}
+.lp-msg-out {
+  align-self: flex-end;
+  border-bottom-right-radius: var(--space-2xs);
+  background: var(--color-bubble-out);
+}
+.lp-msg time {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  font-size: var(--text-ui);
+  color: var(--color-muted);
+}
+.lp-msg-pay {
+  padding: var(--space-2xs);
+}
+.lp-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.lp-chat-event {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: 999px;
+  background: var(--color-good-soft);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  animation: lp-message-in var(--dur-message) var(--ease-out) both;
+  animation-delay: calc(var(--i) * var(--gap-message) + 300ms);
+}
+@keyframes lp-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The sale, in four moves */
+.lp-sale {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ROI calculator, on the ink band */
+.lp-roi-band .lp-container {
+  display: block;
+}
+.lp-roi-band .lp-lead {
+  color: var(--color-on-ink-muted);
+}
+.lp-roi {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-3xl);
+  align-items: start;
+}
+.lp-roi-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg) var(--gap-columns);
+}
+.lp-roi-field {
+  display: grid;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-on-ink-muted);
+}
+.lp-roi-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 52px;
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-on-ink-rule);
+  border-radius: var(--radius-control);
+  color: var(--color-on-ink);
+  font-size: var(--text-lead);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.lp-roi-input:hover {
+  border-color: var(--color-on-ink-muted);
+}
+.lp-roi-input:focus-within {
+  border-color: var(--color-accent);
+}
+.lp-roi-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.lp-roi-input input:focus-visible {
+  outline: none;
+}
+.lp-roi-input:has(input:focus-visible) {
+  outline: 2px solid var(--color-on-ink);
+  outline-offset: 2px;
+}
+.lp-roi-result {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  border-radius: var(--radius-screen);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.lp-roi-label {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+.lp-roi-total {
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.lp-roi-lines {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid currentColor;
+}
+.lp-roi-lines div {
+  display: grid;
+  gap: var(--space-3xs);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid currentColor;
+}
+.lp-roi-lines dt {
+  font-weight: 600;
+}
+.lp-roi-lines dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lp-roi-note {
+  font-size: var(--text-sm);
+}
+
+/* Questions */
+.lp-faq {
+  border-bottom: 1px solid var(--color-rule);
+}
+.lp-faq-item {
+  border-top: 1px solid var(--color-rule);
+}
+.lp-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 72px;
+  padding-block: var(--space-md);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+}
+.lp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq-item summary::after {
+  content: "+";
+  flex: none;
+  font-weight: 400;
+  color: var(--color-muted);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.lp-faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+.lp-faq-item summary:hover {
+  color: var(--color-muted);
+}
+.lp-faq-item p {
+  max-width: 60ch;
+  padding-bottom: var(--space-lg);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.lp-close {
+  margin-top: var(--section-gap-s);
+}
+
+@media (max-width: 60rem) {
+  .lp-sale,
+  .lp-roi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-roi {
+    gap: var(--space-xl);
+  }
+  .lp-chat {
+    height: auto;
+    min-height: 30rem;
+  }
+}
+@media (max-width: 40rem) {
+  .lp-roi-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-roi-result {
+    padding: var(--space-lg);
+  }
+  .lp-msg {
+    max-width: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-msg,
+  .lp-chat-event {
+    animation: none;
+  }
+  .lp-faq-item summary::after,
+  .lp-roi-input {
+    transition-duration: 0.01ms;
   }
 }
