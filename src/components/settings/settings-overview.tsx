@@ -218,25 +218,21 @@ export function SettingsOverview({
   ];
 
   return (
-    <section className="animate-in fade-in-50 duration-200">
-      {/* Identity */}
-      <Card className="flex-row items-center gap-4 px-5 py-5">
-        <Avatar size="lg" className="size-14">
+    <section className="space-y-6">
+      {/* Who you are in this workspace */}
+      <div className="flex items-center gap-4 rounded-2xl bg-card px-5 py-4 ring-1 ring-border">
+        <Avatar className="size-10">
           {profile?.avatar_url ? (
             <AvatarImage src={profile.avatar_url} alt={displayName} />
           ) : null}
-          <AvatarFallback className="bg-primary/10 text-xl text-primary">
+          <AvatarFallback className="bg-muted text-sm font-medium text-muted-foreground">
             {initial}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-semibold text-foreground">
-            {displayName}
-          </div>
+          <div className="truncate text-[15px] font-medium text-foreground">{displayName}</div>
           {profile?.email ? (
-            <div className="truncate text-sm text-muted-foreground">
-              {profile.email}
-            </div>
+            <div className="truncate text-[13px] text-muted-foreground">{profile.email}</div>
           ) : null}
         </div>
         {roleMeta && RoleIcon ? (
@@ -245,31 +241,35 @@ export function SettingsOverview({
             {tRoles(accountRole!)}
           </SettingsChip>
         ) : null}
-      </Card>
+        <button
+          type="button"
+          onClick={() => onSelect('profile')}
+          className="hidden h-8 items-center rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex"
+        >
+          {tSections('profile')}
+        </button>
+      </div>
 
-      {/* Status tiles */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Each setting with where it stands, one row each */}
+      <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border">
         {tiles.map(({ section, loading, subtitle }) => {
           const meta = SECTION_META[section];
           const Icon = meta.icon;
           return (
-            <button
-              key={section}
-              type="button"
-              onClick={() => onSelect(section)}
-              className={cn(
-                'group flex items-start gap-3.5 rounded-2xl border border-border bg-card shadow-card p-4 text-left transition-colors',
-                'hover:border-primary-soft-2 hover:bg-card-2',
-              )}
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                <Icon className="size-4" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
+            <li key={section}>
+              <button
+                type="button"
+                onClick={() => onSelect(section)}
+                className={cn(
+                  'group flex h-14 w-full items-center gap-3 px-5 text-left transition-colors',
+                  'hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none',
+                )}
+              >
+                <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                <span className="w-44 shrink-0 truncate text-sm text-foreground">
                   {tSections(section)}
                 </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="flex min-w-0 flex-1 items-center gap-2 truncate text-[13px] text-muted-foreground">
                   {loading ? (
                     <>
                       <Loader2 className="size-3 animate-spin" /> {t('loading')}
@@ -278,12 +278,15 @@ export function SettingsOverview({
                     subtitle
                   )}
                 </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-            </button>
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground"
+                  strokeWidth={1.75}
+                />
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

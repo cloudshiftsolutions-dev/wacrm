@@ -564,7 +564,7 @@ export function AiConfig({ onOpenPlayground }: { onOpenPlayground?: () => void }
 
           {/* A made-up exchange, labelled as such, showing the reply style */}
           <div className="mt-5 flex-1 space-y-3 rounded-xl bg-muted/40 p-3">
-            <p className="text-center text-[11px] font-medium uppercase text-muted-foreground">
+            <p className="text-center text-xs text-muted-foreground">
               {t('previewExample')}
             </p>
             <div className="flex items-end justify-end gap-2">

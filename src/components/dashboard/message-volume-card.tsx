@@ -87,12 +87,12 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {!data ? (
-          <Skeleton className="h-[260px] w-full" />
+          <Skeleton className="h-[320px] w-full" />
         ) : totalIn + totalOut === 0 ? (
           <EmptyState icon={MessageSquare} title={t('empty')} hint={t('emptyHint')} className="flex-1" />
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:flex-wrap">
               {view === 'time' ? (
                 <>
                   <Stat label={incomingLabel} value={format.number(totalIn)} />
@@ -118,23 +118,23 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
             </dl>
             {view === 'time' ? (
               <BarChart
-                className="min-h-[240px] flex-1"
+                className="min-h-[280px] flex-1"
                 data={timeData}
                 index="label"
                 categories={[incomingLabel, outgoingLabel]}
-                colors={['teal', 'violet']}
-                type="stacked"
+                colors={['primary', 'neutral']}
+                barCategoryGap="28%"
                 yAxisWidth={36}
                 legendPosition="right"
                 valueFormatter={(v) => format.number(v)}
               />
             ) : (
               <BarChart
-                className="min-h-[240px] flex-1"
+                className="min-h-[280px] flex-1"
                 data={hoursData}
                 index="label"
                 categories={[averageLabel]}
-                colors={['teal']}
+                colors={['primary']}
                 yAxisWidth={36}
                 showLegend={false}
                 valueFormatter={(v) => format.number(v, { maximumFractionDigits: 1 })}
@@ -151,7 +151,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-base font-semibold text-foreground tabular-nums">{value}</dd>
+      <dd className="mt-0.5 text-[15px] font-medium text-foreground tabular-nums">{value}</dd>
     </div>
   )
 }

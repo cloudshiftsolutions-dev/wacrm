@@ -96,6 +96,7 @@ const renderShape = (
       y={y}
       width={width}
       height={height}
+      rx={Math.min(3, width / 2)}
       opacity={
         activeBar || (activeLegend && activeLegend !== name)
           ? deepEqual(activeBar, { ...payload, value })

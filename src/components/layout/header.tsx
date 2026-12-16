@@ -64,7 +64,7 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
     "U";
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card/70 px-4 backdrop-blur lg:px-8">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         {/* Hamburger — mobile only. 44×44 hit target per Apple HIG. */}
         <button
@@ -75,7 +75,7 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+        <h1 className="truncate text-[15px] font-medium text-foreground">
           {t(titleKey as string)}
         </h1>
       </div>
@@ -84,28 +84,28 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
         <Link
           href="/notifications"
           aria-label={t("notifications")}
-          className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <Bell className="h-[18px] w-[18px]" />
+          <Bell className="h-4 w-4" strokeWidth={1.75} />
           {unreadNotifications > 0 ? (
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-status-serious ring-2 ring-card" />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-background" />
           ) : null}
         </Link>
         <ModeToggle />
 
         <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex items-center gap-2 rounded-full px-1 py-1 transition-colors hover:bg-muted/70 focus:bg-muted/70 focus:outline-none data-popup-open:bg-muted/70 sm:gap-3 sm:pl-1 sm:pr-3"
+          className="flex items-center gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-muted/70 focus:bg-muted/70 focus:outline-none data-popup-open:bg-muted/70 sm:gap-3 sm:pl-1 sm:pr-3"
           aria-label={t("openAccountMenu")}
         >
-          <Avatar className="size-8">
+          <Avatar className="size-7">
             {profile?.avatar_url ? (
               <AvatarImage
                 src={profile.avatar_url}
                 alt={profile.full_name ?? t("defaultAvatar")}
               />
             ) : null}
-            <AvatarFallback className="bg-primary-soft text-sm font-medium text-primary">
+            <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
               {initial}
             </AvatarFallback>
           </Avatar>

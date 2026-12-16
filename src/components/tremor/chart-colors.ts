@@ -68,6 +68,20 @@ export const chartColors = {
     fill: "fill-fuchsia-500",
     text: "text-fuchsia-500",
   },
+  // Theme-aware pair for charts with one series that matters (the
+  // accent) and one that gives context (a neutral step).
+  primary: {
+    bg: "bg-primary",
+    stroke: "stroke-primary",
+    fill: "fill-primary",
+    text: "text-primary",
+  },
+  neutral: {
+    bg: "bg-foreground/25",
+    stroke: "stroke-foreground/25",
+    fill: "fill-foreground/25",
+    text: "text-muted-foreground",
+  },
   teal: {
     bg: "bg-teal-600",
     stroke: "stroke-teal-600",

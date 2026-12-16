@@ -88,8 +88,8 @@
   },
   "Dashboard": {
     "activityFeed": {
-      "title": "Recent Activity",
-      "viewAll": "View all →",
+      "title": "Recent activity",
+      "viewAll": "View all",
       "noActivity": "No activity yet",
       "noActivityHint": "Activity from messages, deals, broadcasts, and automations will appear here.",
       "showingOf": "Showing {visible} of {totalLoaded}{plus}",
@@ -137,9 +137,9 @@
           "afternoon": "Good afternoon",
           "evening": "Good evening"
         },
-        "contextWaiting": "{count, plural, =1 {1 customer is waiting for a reply,} other {# customers are waiting for a reply,}} the oldest for {wait}.",
-        "contextClear": "Nobody is waiting for a reply right now.",
-        "contextSetup": "Finish setup to start receiving WhatsApp messages here.",
+        "contextWaiting": "{count, plural, =1 {1 customer is waiting for a reply,} other {# customers are waiting for a reply,}} the oldest for {wait}",
+        "contextClear": "Nobody is waiting for a reply right now",
+        "contextSetup": "Finish setup to start receiving WhatsApp messages here",
         "rangeLabel": "Date range",
         "range": {
           "1": "Today",
@@ -151,7 +151,13 @@
         "newContact": "New contact",
         "newDeal": "New deal",
         "newBroadcast": "New broadcast",
-        "newAutomation": "New automation"
+        "newAutomation": "New automation",
+        "title": {
+          "1": "Today",
+          "7": "Last 7 days",
+          "30": "Last 30 days",
+          "90": "Last 90 days"
+        }
       },
       "health": {
         "title": "WhatsApp number health",
@@ -245,7 +251,9 @@
         "windowLeft": "{time} left to reply for free",
         "handedOff": "Handed over by AI",
         "assigned": "Assigned",
-        "unassigned": "Unassigned"
+        "unassigned": "Unassigned",
+        "windowShort": "{time} left",
+        "windowCaption": "Bar shows what's left of the 24-hour reply window"
       },
       "pipeline": {
         "title": "Pipeline",
@@ -288,7 +296,7 @@
         "read": "Read",
         "replied": "Replied",
         "failed": "Failed",
-        "noBroadcast": "No broadcasts sent yet.",
+        "noBroadcast": "No broadcasts sent yet",
         "automations": "{count, plural, =1 {Automations · 1 run} other {Automations · # runs}}",
         "noRuns": "No runs",
         "succeeded": "{percent} succeeded",
@@ -1695,7 +1703,7 @@
   },
   "Settings": {
     "pageTitle": "Settings",
-    "pageDesc": "Manage your account and your workspace. Pick a section to get started.",
+    "pageDesc": "Your account, and how this workspace talks to customers",
     "sectionsNav": "Settings sections",
     "overview": {
       "notSetup": "Not set up yet",
@@ -1712,7 +1720,7 @@
       "fieldsCount": "{count} custom {count, plural, =1 {field} other {fields}}",
       "appearance": "{mode} mode · {theme} accent",
       "yourAccount": "Your account",
-      "loading": "Loading…"
+      "loading": "Loading"
     },
     "members": {
       "title": "Team members",

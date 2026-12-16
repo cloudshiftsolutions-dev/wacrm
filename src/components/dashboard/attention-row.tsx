@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type ComponentType, type ReactNode } from 'react'
-import { AlertTriangle, ChevronRight, Clock, MessageSquare, UserPlus } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import type { DashboardOverview } from '@/lib/dashboard/overview'
@@ -12,26 +12,26 @@ import { FailedMessagesDialog } from './failed-messages-dialog'
 import { Skeleton } from './skeleton'
 import { useFormatDuration } from './use-format-duration'
 
-type Tone = 'critical' | 'warning' | 'serious' | 'calm'
+// What needs a person right now, as one strip. Only the count that
+// needs action is coloured, so a calm day reads calm.
+type Tone = 'accent' | 'critical' | 'plain' | 'quiet'
 
-const TONE_CLASS: Record<Tone, string> = {
-  critical: 'bg-status-critical/12 text-status-critical',
-  warning: 'bg-status-warning/14 text-status-warning',
-  serious: 'bg-status-serious/12 text-status-serious',
-  calm: 'bg-muted text-muted-foreground',
+const VALUE_CLASS: Record<Tone, string> = {
+  accent: 'text-primary',
+  critical: 'text-status-critical',
+  plain: 'text-foreground',
+  quiet: 'text-muted-foreground',
 }
 
-const TILE_CLASS =
-  'group flex w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+const SEGMENT_CLASS =
+  'group flex min-w-0 items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none xl:border-l xl:border-border xl:first:border-l-0'
 
-function TileBody({
-  icon: Icon,
+function Segment({
   tone,
   value,
   label,
   meta,
 }: {
-  icon: ComponentType<{ className?: string }>
   tone: Tone
   value: number
   label: string
@@ -39,17 +39,18 @@ function TileBody({
 }) {
   return (
     <>
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONE_CLASS[tone])}>
-        <Icon className="size-4" />
+      <span className={cn('min-w-5 text-[22px] leading-6 font-medium tabular-nums', VALUE_CLASS[tone])}>
+        {value}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
-          <span className="text-xl leading-none font-semibold text-foreground tabular-nums">{value}</span>
-          <span className="truncate text-sm text-foreground/90">{label}</span>
-        </span>
-        <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>
+        <span className="block truncate text-sm text-foreground">{label}</span>
+        <span className="block truncate text-xs text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight
+        className="size-4 shrink-0 text-muted-foreground/70 transition-colors group-hover:text-foreground"
+        strokeWidth={1.75}
+        aria-hidden
+      />
     </>
   )
 }
@@ -67,25 +68,16 @@ export function AttentionRow({
   const formatDuration = useFormatDuration()
   const [failedOpen, setFailedOpen] = useState(false)
 
-  if (!data) {
-    return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[66px] rounded-xl" />
-        ))}
-      </div>
-    )
-  }
+  if (!data) return <Skeleton className="h-[74px] rounded-2xl" />
 
   const a = data.attention
   const oldest = a.oldestWaitingSince ? formatDuration(minutesBetween(a.oldestWaitingSince, now)) : null
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <Link href="/inbox?filter=waiting" className={TILE_CLASS}>
-        <TileBody
-          icon={MessageSquare}
-          tone={a.waitingOverTarget > 0 ? 'critical' : a.waiting > 0 ? 'warning' : 'calm'}
+    <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-border xl:divide-y-0 xl:grid-cols-[1.25fr_1fr_1fr_1fr]">
+      <Link href="/inbox?filter=waiting" className={SEGMENT_CLASS}>
+        <Segment
+          tone={a.waiting > 0 ? 'accent' : 'quiet'}
           value={a.waiting}
           label={t('waiting')}
           meta={
@@ -95,28 +87,25 @@ export function AttentionRow({
           }
         />
       </Link>
-      <Link href="/inbox?filter=unassigned" className={TILE_CLASS}>
-        <TileBody
-          icon={UserPlus}
-          tone={a.unassigned > 0 ? 'warning' : 'calm'}
+      <Link href="/inbox?filter=unassigned" className={SEGMENT_CLASS}>
+        <Segment
+          tone={a.unassigned > 0 ? 'plain' : 'quiet'}
           value={a.unassigned}
           label={t('unassigned')}
           meta={t('onlineNow', { count: onlineCount })}
         />
       </Link>
-      <Link href="/inbox?filter=expiring" className={TILE_CLASS}>
-        <TileBody
-          icon={Clock}
-          tone={a.windowsClosing > 0 ? 'serious' : 'calm'}
+      <Link href="/inbox?filter=expiring" className={SEGMENT_CLASS}>
+        <Segment
+          tone={a.windowsClosing > 0 ? 'plain' : 'quiet'}
           value={a.windowsClosing}
           label={t('closing')}
           meta={t('closingMeta')}
         />
       </Link>
-      <button type="button" className={TILE_CLASS} onClick={() => setFailedOpen(true)}>
-        <TileBody
-          icon={AlertTriangle}
-          tone={a.failed > 0 ? 'critical' : 'calm'}
+      <button type="button" className={SEGMENT_CLASS} onClick={() => setFailedOpen(true)}>
+        <Segment
+          tone={a.failed > 0 ? 'critical' : 'quiet'}
           value={a.failed}
           label={t('failed')}
           meta={t('failedMeta')}

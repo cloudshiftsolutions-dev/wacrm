@@ -245,10 +245,10 @@ export function Sidebar({
           )}
         >
           <Link href="/dashboard" className={cn("flex min-w-0 items-center gap-2", hideOnRail)}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground shadow-sm">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <MessageSquare className="h-4 w-4" />
             </div>
-            <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">
+            <span className="truncate text-[15px] font-semibold text-foreground">
               {t("title")}
             </span>
           </Link>
@@ -279,10 +279,10 @@ export function Sidebar({
         {/* Main navigation, in labelled groups */}
         <nav className={cn("flex-1 overflow-y-auto px-3 pb-4", collapsed && "lg:px-2")}>
           {navGroups.map((group, index) => (
-            <div key={group.labelKey} className="mt-4 first:mt-2">
+            <div key={group.labelKey} className="mt-6 first:mt-2">
               <p
                 className={cn(
-                  "px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80",
+                  "px-3 pb-2 text-xs text-muted-foreground",
                   hideOnRail,
                 )}
               >
@@ -315,14 +315,17 @@ export function Sidebar({
                         title={collapsed ? label : undefined}
                         className={cn(
                           // Taller on mobile so fingers can hit the row reliably (≥44px).
-                          "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
+                          "relative flex h-11 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors lg:h-9",
                           collapsed && "lg:justify-center lg:px-0",
                           isActive
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                            ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                         )}
                       >
-                        <item.icon className="h-4 w-4 shrink-0" />
+                        <item.icon
+                          className={cn("h-4 w-4 shrink-0", isActive && "text-primary")}
+                          strokeWidth={1.75}
+                        />
                         <span className={cn("flex-1 truncate", hideOnRail)}>{label}</span>
                         {showRailDot ? (
                           <span
@@ -333,7 +336,7 @@ export function Sidebar({
                         {item.beta && (
                           <span
                             aria-label={t("beta")}
-                            className={cn("rounded-full bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-status-warning", hideOnRail)}
+                            className={cn("text-xs text-muted-foreground", hideOnRail)}
                           >
                             {t("beta")}
                           </span>
@@ -341,7 +344,7 @@ export function Sidebar({
                         {showUnreadCount && (
                           <span
                             aria-label={t("unreadConversations", { count: totalUnread })}
-                            className={cn("flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground", hideOnRail)}
+                            className={cn("font-mono text-xs text-primary tabular-nums", hideOnRail)}
                           >
                             {totalUnread > 99 ? "99+" : totalUnread}
                           </span>
@@ -349,7 +352,7 @@ export function Sidebar({
                         {showNotificationBadge && (
                           <span
                             aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                            className={cn("flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-semibold text-foreground", hideOnRail)}
+                            className={cn("font-mono text-xs text-muted-foreground tabular-nums", hideOnRail)}
                           >
                             {unreadNotifications > 9 ? "9+" : unreadNotifications}
                           </span>
@@ -404,7 +407,7 @@ export function Sidebar({
             <DropdownMenuTrigger
               title={collapsed ? (profile?.full_name ?? profile?.email ?? undefined) : undefined}
               className={cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60",
+                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60",
                 collapsed && "lg:justify-center lg:px-0",
               )}
             >
@@ -415,7 +418,7 @@ export function Sidebar({
                     alt={profile.full_name ?? t("defaultAvatar")}
                   />
                 ) : null}
-                <AvatarFallback className="bg-primary-soft text-sm font-medium text-primary">
+                <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
                   {profile?.full_name?.charAt(0)?.toUpperCase() ??
                     profile?.email?.charAt(0)?.toUpperCase() ??
                     "U"}

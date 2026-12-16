@@ -29,14 +29,14 @@ export function ModeToggle({ className }: { className?: string }) {
       aria-label={switchLabel}
       title={switchLabel}
       className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground",
+        "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
         className,
       )}
     >
       {mode === "dark" ? (
-        <Moon className="h-[18px] w-[18px]" />
+        <Moon className="h-4 w-4" strokeWidth={1.75} />
       ) : (
-        <Sun className="h-[18px] w-[18px]" />
+        <Sun className="h-4 w-4" strokeWidth={1.75} />
       )}
     </button>
   );

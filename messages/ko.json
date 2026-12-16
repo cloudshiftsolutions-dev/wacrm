@@ -151,7 +151,13 @@
         "newContact": "새 연락처",
         "newDeal": "새 딜",
         "newBroadcast": "새 브로드캐스트",
-        "newAutomation": "새 자동화"
+        "newAutomation": "새 자동화",
+        "title": {
+          "1": "오늘",
+          "7": "최근 7일",
+          "30": "최근 30일",
+          "90": "최근 90일"
+        }
       },
       "health": {
         "title": "WhatsApp 번호 상태",
@@ -245,7 +251,9 @@
         "windowLeft": "무료 답장까지 {time} 남음",
         "handedOff": "AI가 넘김",
         "assigned": "배정됨",
-        "unassigned": "미배정"
+        "unassigned": "미배정",
+        "windowShort": "{time} 남음",
+        "windowCaption": "막대는 24시간 응답 창의 남은 시간을 보여줍니다"
       },
       "pipeline": {
         "title": "파이프라인",
