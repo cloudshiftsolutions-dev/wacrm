@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/session-user';
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption';
 import { genesisBaseUrl, genesisSsoSecret } from './env';
+import { crmIdentity, type CrmIdentity } from './identity';
 
 export { genesisBaseUrl, genesisSsoSecret };
 
@@ -37,7 +38,12 @@ const SSO_NOTE_SECONDS = 60;
  * A note for Genesis's POST /oms/auth/crm: an HS256 JWT naming the CRM user's
  * verified email, valid for one minute and usable once.
  */
-export function crmSignInNote(secret: string, email: string, now = Date.now()): string {
+export function crmSignInNote(
+  secret: string,
+  email: string,
+  identity: CrmIdentity = {},
+  now = Date.now()
+): string {
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const iat = Math.floor(now / 1000);
   const unsigned = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({
@@ -48,6 +54,9 @@ export function crmSignInNote(secret: string, email: string, now = Date.now()): 
     jti: randomUUID(),
     email,
     email_verified: true,
+    // Who they are in Closer. Genesis may create a staff account from these
+    // for an owner or admin of the business sharing its WhatsApp number.
+    ...identity,
   })}`;
   return `${unsigned}.${createHmac('sha256', secret).update(unsigned).digest('base64url')}`;
 }
@@ -180,7 +189,7 @@ export async function crmSignIn(ctx: SignedInCrmUser): Promise<string | 'no_staf
   if (!secret || !ctx.email) return null;
   const res = await callGenesis(ctx.baseUrl, '/oms/auth/crm', {
     method: 'POST',
-    body: JSON.stringify({ note: crmSignInNote(secret, ctx.email) }),
+    body: JSON.stringify({ note: crmSignInNote(secret, ctx.email, await crmIdentity()) }),
   });
   if (!res) return null;
   if (res.status === 403) return 'no_staff';

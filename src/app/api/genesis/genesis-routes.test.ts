@@ -28,6 +28,9 @@ vi.mock('@/lib/auth/session-user', () => ({
       : { ok: false, response: new Response(null, { status: 401 }) },
 }));
 
+const identity = { value: {} as Record<string, unknown> };
+vi.mock('@/lib/genesis/identity', () => ({ crmIdentity: async () => identity.value }));
+
 import { GET as me, POST as login } from './session/route';
 import { GET, POST } from './oms/[...path]/route';
 
