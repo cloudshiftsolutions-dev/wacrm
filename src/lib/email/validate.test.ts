@@ -38,7 +38,7 @@ describe('hasLineBreak', () => {
   it('catches CR, LF and the Unicode separators', () => {
     expect(hasLineBreak('a\nb')).toBe(true)
     expect(hasLineBreak('a\rb')).toBe(true)
-    expect(hasLineBreak('a b')).toBe(true)
+    expect(hasLineBreak('a\u2028b')).toBe(true)
     expect(hasLineBreak('plain subject')).toBe(false)
   })
 })

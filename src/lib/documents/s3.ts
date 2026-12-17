@@ -170,6 +170,31 @@ export async function readObjectText(
   }
 }
 
+/**
+ * The whole object, for attaching to an email. Returns null when the
+ * object is missing, and 'too_large' without reading it when the stored
+ * size is over `maxBytes`.
+ */
+export async function readObjectBytes(
+  key: string,
+  maxBytes: number,
+): Promise<Uint8Array | 'too_large' | null> {
+  const { client, bucket } = storage()
+  try {
+    const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+    if ((res.ContentLength ?? 0) > maxBytes) {
+      // Stop the download instead of leaving the socket to time out.
+      ;(res.Body as { destroy?: () => void } | undefined)?.destroy?.()
+      return 'too_large'
+    }
+    const bytes = (await res.Body?.transformToByteArray()) ?? new Uint8Array()
+    return bytes.byteLength > maxBytes ? 'too_large' : bytes
+  } catch (err) {
+    if (isNotFound(err)) return null
+    throw err
+  }
+}
+
 /** Deleting a missing object is not an error in S3. */
 export async function deleteObject(key: string): Promise<void> {
   const { client, bucket } = storage()

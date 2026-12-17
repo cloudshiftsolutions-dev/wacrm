@@ -3549,7 +3549,15 @@
         "tls": "Could not set up a secure connection to the mail server.",
         "rejected": "The mail server refused this email.",
         "unknown": "The mail server returned an error."
-      }
+      },
+      "attachmentsInvalid": "The attachments in this request are not valid",
+      "attachmentsTooMany": "You can attach up to 10 files",
+      "attachmentNotFound": "One of the attachments could not be found. Remove it and attach it again.",
+      "attachmentsTooLarge": "Attachments can total up to 15 MB",
+      "storageNotConfigured": "File storage is not set up on this server, so attachments cannot be sent.",
+      "draftInstructionRequired": "Say what the email should be about",
+      "draftInstructionTooLong": "Keep the instruction under 2,000 characters",
+      "draftUnreadable": "The AI did not return an email. Try again."
     }
   },
   "Documents": {
@@ -3721,19 +3729,43 @@
       "send": "Send",
       "sent": "Email sent",
       "sentNotLogged": "Email sent, but it could not be saved to the history",
-      "sendFailed": "Couldn't send the email"
+      "sendFailed": "Couldn't send the email",
+      "tooManyFiles": "You can attach up to {max} files",
+      "filesTooLarge": "Attachments can total up to {max}",
+      "uploadFailedReason": "Couldn't attach {name}: {reason}",
+      "uploadFailed": "Couldn't attach {name}",
+      "draftFailed": "Couldn't write the email",
+      "aiLabel": "What should this email say?",
+      "aiPlaceholder": "e.g. Follow up on the quote we sent last week and offer a call on Friday",
+      "aiReworkNote": "The AI will rework what you have written",
+      "aiNewNote": "The AI fills in the subject and message for you to edit",
+      "aiCancel": "Cancel",
+      "aiWriting": "Writing...",
+      "aiWrite": "Write email",
+      "aiButton": "Write with AI",
+      "attach": "Attach files",
+      "attachments": "Attachments",
+      "removeAttachment": "Remove {name}",
+      "savedToDocuments": "Attached files are saved in Documents."
     },
     "history": {
       "failed": "Failed",
-      "to": "To",
       "cc": "CC",
-      "fromLabel": "From",
-      "attempted": "Tried",
-      "sentLabel": "Sent",
       "by": "by {name}",
       "loading": "Loading emails",
       "loadFailed": "Couldn't load emails",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "attachmentDeleted": "deleted from Documents",
+      "toLine": "To {recipient}",
+      "fromLine": "From {sender}",
+      "attachments": "{count, plural, one {# attachment} other {# attachments}}",
+      "periods": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "thisWeek": "This week",
+        "thisMonth": "This month",
+        "earlier": "Earlier"
+      }
     },
     "contactDialog": {
       "title": "Email {name}",
@@ -3743,16 +3775,34 @@
     },
     "page": {
       "title": "Email",
-      "subtitle": "Every email your team has sent to contacts from Closer.",
-      "search": "Search subject or recipient",
+      "search": "Search subject, recipient or message",
       "compose": "Compose",
       "listLabel": "Sent emails",
       "noResults": "No emails match your search",
-      "empty": "No emails sent yet",
+      "empty": {
+        "all": "No emails sent yet",
+        "sent": "No emails sent yet",
+        "failed": "No failed emails",
+        "attachments": "No emails with attachments yet"
+      },
       "back": "All emails",
       "selectPrompt": "Select an email to read it",
       "composeTitle": "New email",
-      "composeDesc": "If the address is on a contact, the email is added to that contact."
+      "composeDesc": "If the address is on a contact, the email is added to that contact.",
+      "foldersLabel": "Email folders",
+      "folders": {
+        "all": "All mail",
+        "sent": "Sent",
+        "failed": "Failed",
+        "attachments": "With attachments"
+      },
+      "mailbox": "Sending from",
+      "mailboxNone": "No mailbox connected",
+      "mailboxSettings": "Email settings",
+      "clearSearch": "Clear search",
+      "followUp": "Write another email",
+      "followUpTitle": "New email to {name}",
+      "followUpCancel": "Cancel"
     }
   }
 }

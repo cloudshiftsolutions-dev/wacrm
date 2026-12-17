@@ -3549,7 +3549,15 @@
         "tls": "Não foi possível estabelecer uma conexão segura com o servidor de e-mail.",
         "rejected": "O servidor de e-mail recusou este e-mail.",
         "unknown": "O servidor de e-mail retornou um erro."
-      }
+      },
+      "attachmentsInvalid": "Os anexos desta solicitação não são válidos",
+      "attachmentsTooMany": "Você pode anexar até 10 arquivos",
+      "attachmentNotFound": "Um dos anexos não foi encontrado. Remova-o e anexe novamente.",
+      "attachmentsTooLarge": "Os anexos podem somar até 15 MB",
+      "storageNotConfigured": "O armazenamento de arquivos não está configurado neste servidor, então não é possível enviar anexos.",
+      "draftInstructionRequired": "Diga sobre o que o e-mail deve ser",
+      "draftInstructionTooLong": "A instrução deve ter menos de 2.000 caracteres",
+      "draftUnreadable": "A IA não retornou um e-mail. Tente novamente."
     }
   },
   "Documents": {
@@ -3721,19 +3729,43 @@
       "send": "Enviar",
       "sent": "E-mail enviado",
       "sentNotLogged": "E-mail enviado, mas não foi possível salvá-lo no histórico",
-      "sendFailed": "Não foi possível enviar o e-mail"
+      "sendFailed": "Não foi possível enviar o e-mail",
+      "tooManyFiles": "Você pode anexar até {max} arquivos",
+      "filesTooLarge": "Os anexos podem somar até {max}",
+      "uploadFailedReason": "Não foi possível anexar {name}: {reason}",
+      "uploadFailed": "Não foi possível anexar {name}",
+      "draftFailed": "Não foi possível escrever o e-mail",
+      "aiLabel": "O que este e-mail deve dizer?",
+      "aiPlaceholder": "ex.: Retome o orçamento que enviamos na semana passada e ofereça uma ligação na sexta",
+      "aiReworkNote": "A IA vai reescrever o que você já escreveu",
+      "aiNewNote": "A IA preenche o assunto e a mensagem para você editar",
+      "aiCancel": "Cancelar",
+      "aiWriting": "Escrevendo...",
+      "aiWrite": "Escrever e-mail",
+      "aiButton": "Escrever com IA",
+      "attach": "Anexar arquivos",
+      "attachments": "Anexos",
+      "removeAttachment": "Remover {name}",
+      "savedToDocuments": "Os arquivos anexados são salvos em Documentos."
     },
     "history": {
       "failed": "Falhou",
-      "to": "Para",
       "cc": "CC",
-      "fromLabel": "De",
-      "attempted": "Tentativa",
-      "sentLabel": "Enviado",
       "by": "por {name}",
       "loading": "Carregando e-mails",
       "loadFailed": "Não foi possível carregar os e-mails",
-      "loadMore": "Carregar mais"
+      "loadMore": "Carregar mais",
+      "attachmentDeleted": "excluído de Documentos",
+      "toLine": "Para {recipient}",
+      "fromLine": "De {sender}",
+      "attachments": "{count, plural, one {# anexo} other {# anexos}}",
+      "periods": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "thisWeek": "Esta semana",
+        "thisMonth": "Este mês",
+        "earlier": "Anteriores"
+      }
     },
     "contactDialog": {
       "title": "E-mail para {name}",
@@ -3743,16 +3775,34 @@
     },
     "page": {
       "title": "E-mail",
-      "subtitle": "Todos os e-mails que sua equipe enviou aos contatos pelo Closer.",
-      "search": "Buscar por assunto ou destinatário",
+      "search": "Buscar por assunto, destinatário ou mensagem",
       "compose": "Escrever",
       "listLabel": "E-mails enviados",
       "noResults": "Nenhum e-mail corresponde à sua busca",
-      "empty": "Nenhum e-mail enviado ainda",
+      "empty": {
+        "all": "Nenhum e-mail enviado ainda",
+        "sent": "Nenhum e-mail enviado ainda",
+        "failed": "Nenhum e-mail com falha",
+        "attachments": "Nenhum e-mail com anexos ainda"
+      },
       "back": "Todos os e-mails",
       "selectPrompt": "Selecione um e-mail para ler",
       "composeTitle": "Novo e-mail",
-      "composeDesc": "Se o endereço pertence a um contato, o e-mail é adicionado a esse contato."
+      "composeDesc": "Se o endereço pertence a um contato, o e-mail é adicionado a esse contato.",
+      "foldersLabel": "Pastas de e-mail",
+      "folders": {
+        "all": "Todos os e-mails",
+        "sent": "Enviados",
+        "failed": "Com falha",
+        "attachments": "Com anexos"
+      },
+      "mailbox": "Enviando de",
+      "mailboxNone": "Nenhuma caixa de correio conectada",
+      "mailboxSettings": "Configurações de e-mail",
+      "clearSearch": "Limpar busca",
+      "followUp": "Escrever outro e-mail",
+      "followUpTitle": "Novo e-mail para {name}",
+      "followUpCancel": "Cancelar"
     }
   }
 }
