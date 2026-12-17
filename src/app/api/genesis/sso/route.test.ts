@@ -21,6 +21,9 @@ vi.mock('@/lib/auth/session-user', () => ({
       : { ok: false, response: new Response(null, { status: 401 }) },
 }));
 
+const identity = { value: {} as Record<string, unknown> };
+vi.mock('@/lib/genesis/identity', () => ({ crmIdentity: async () => identity.value }));
+
 import { ssoNextPath, safeReturnUrl } from '@/lib/genesis/sso';
 import { GET } from './route';
 
@@ -41,6 +44,7 @@ beforeEach(() => {
   crm.id = `user-${++user}`;
   crm.email = 'staff@shop.test';
   crm.confirmed = true;
+  identity.value = {};
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -62,6 +66,26 @@ describe('GET /api/genesis/sso', () => {
     expect(claims.exp - claims.iat).toBe(60);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+  });
+
+  it('tells Genesis who the person is in Closer', async () => {
+    identity.value = {
+      name: 'Asha',
+      crm_role: 'owner',
+      crm_account: 'acc-1',
+      wa_session: 'shop-session',
+    };
+    const res = await ask(`${APP}/login`);
+    const note = decodeURIComponent(new URL(res.headers.get('Location')!).hash.replace('#closer_note=', ''));
+    const claims = JSON.parse(Buffer.from(note.split('.')[1], 'base64url').toString());
+    expect(claims).toMatchObject({
+      email: 'staff@shop.test',
+      email_verified: true,
+      name: 'Asha',
+      crm_role: 'owner',
+      crm_account: 'acc-1',
+      wa_session: 'shop-session',
+    });
   });
 
   it('refuses an address that is not an allowed Genesis app, without redirecting', async () => {

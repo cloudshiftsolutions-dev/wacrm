@@ -33,6 +33,12 @@ Staff use their Closer email and password for both products.
   `#closer_error=not_configured`.
 - Genesis signs in the staff account with the same email. If there is none,
   the Genesis app says so; an admin adds the person in its Staff page.
+- The note also carries the person's name, their Closer role, the Closer
+  account id and, for an account on the WhatsApp gateway, its gateway session.
+  With auto-create switched on in Genesis, an owner or admin of the account
+  whose gateway session is the Genesis shop's own gets a staff account on
+  first sign-in. The session is what ties the two together: every Closer user
+  owns an account of their own, so the role alone grants nothing.
 
 ## Who answers a chat
 

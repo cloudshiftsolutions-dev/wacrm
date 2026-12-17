@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { relativeRedirect } from '@/lib/auth/callback';
 import { getSessionUser } from '@/lib/auth/session-user';
 import { genesisSsoSecret } from '@/lib/genesis/env';
+import { crmIdentity } from '@/lib/genesis/identity';
 import { crmSignInNote } from '@/lib/genesis/server';
 import { safeReturnUrl, SSO_PATH, withFailure, withNote } from '@/lib/genesis/sso';
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit';
@@ -53,5 +54,5 @@ export async function GET(request: Request) {
   const { email, email_confirmed_at: confirmed } = session.user;
   if (!email || !confirmed) return away(withFailure(returnUrl, 'email_unconfirmed'));
 
-  return away(withNote(returnUrl, crmSignInNote(secret, email)));
+  return away(withNote(returnUrl, crmSignInNote(secret, email, await crmIdentity())));
 }
