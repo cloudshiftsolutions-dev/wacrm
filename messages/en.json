@@ -1034,7 +1034,14 @@
       "viewResults": "View results",
       "openMenu": "Open menu",
       "emptyFilterTitle": "No broadcasts here",
-      "emptyFilterHint": "Pick another tab, or create a new broadcast"
+      "emptyFilterHint": "Pick another tab, or create a new broadcast",
+      "continueDraft": "Continue draft",
+      "deleteDraft": "Delete draft",
+      "deleteDraftTitle": "Delete this draft?",
+      "deleteDraftBody": "\"{name}\" has not been sent. Deleting it cannot be undone.",
+      "draftDeleted": "Draft deleted",
+      "draftDeleteFailed": "Could not delete the draft",
+      "cancel": "Cancel"
     },
     "status": {
       "draft": "Draft",
@@ -1103,7 +1110,8 @@
       "funnelHint": "Each bar is a share of all {total} recipients",
       "deleteDescription": "Its recipient results will be removed. This cannot be undone.",
       "pickAnotherStatus": "Pick another status",
-      "filterLabel": "Filter by status"
+      "filterLabel": "Filter by status",
+      "continueDraft": "Continue draft"
     },
     "new": {
       "title": "New broadcast",
@@ -1143,7 +1151,10 @@
         "placeholders": "Placeholders",
         "filled": "{filled} of {total} filled",
         "none": "None"
-      }
+      },
+      "titleDraft": "Continue draft",
+      "toastDraftGone": "This draft was already sent or deleted.",
+      "toastDraftTemplateMissing": "The template \"{name}\" is no longer available. Choose another one."
     },
     "wizard": {
       "next": "Next",
@@ -1299,7 +1310,8 @@
       "fetchRecipientsFailed": "Failed to fetch broadcast recipients",
       "apiRequestFailed": "Broadcast API request failed",
       "noPhoneOnContact": "No phone number on contact",
-      "unknownError": "Unknown error"
+      "unknownError": "Unknown error",
+      "draftAlreadySent": "This draft was already sent or deleted."
     }
   },
   "Automations": {

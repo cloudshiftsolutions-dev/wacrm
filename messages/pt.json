@@ -1034,7 +1034,14 @@
       "viewResults": "Ver resultados",
       "openMenu": "Abrir menu",
       "emptyFilterTitle": "Nenhum disparo aqui",
-      "emptyFilterHint": "Escolha outra aba ou crie um novo disparo"
+      "emptyFilterHint": "Escolha outra aba ou crie um novo disparo",
+      "continueDraft": "Continuar rascunho",
+      "deleteDraft": "Excluir rascunho",
+      "deleteDraftTitle": "Excluir este rascunho?",
+      "deleteDraftBody": "\"{name}\" não foi enviado. A exclusão não pode ser desfeita.",
+      "draftDeleted": "Rascunho excluído",
+      "draftDeleteFailed": "Não foi possível excluir o rascunho",
+      "cancel": "Cancelar"
     },
     "status": {
       "draft": "Rascunho",
@@ -1103,7 +1110,8 @@
       "funnelHint": "Cada barra é uma parte de todos os {total} destinatários",
       "deleteDescription": "Os resultados por destinatário serão removidos. Esta ação não pode ser desfeita.",
       "pickAnotherStatus": "Escolha outro status",
-      "filterLabel": "Filtrar por status"
+      "filterLabel": "Filtrar por status",
+      "continueDraft": "Continuar rascunho"
     },
     "new": {
       "title": "Novo disparo",
@@ -1143,7 +1151,10 @@
         "placeholders": "Variáveis",
         "filled": "{filled} de {total} preenchidas",
         "none": "Nenhuma"
-      }
+      },
+      "titleDraft": "Continuar rascunho",
+      "toastDraftGone": "Este rascunho já foi enviado ou excluído.",
+      "toastDraftTemplateMissing": "O modelo \"{name}\" não está mais disponível. Escolha outro."
     },
     "wizard": {
       "next": "Avançar",
@@ -1299,7 +1310,8 @@
       "fetchRecipientsFailed": "Falha ao buscar os destinatários do disparo",
       "apiRequestFailed": "Falha na requisição à API de disparo",
       "noPhoneOnContact": "O contato não tem número de telefone",
-      "unknownError": "Erro desconhecido"
+      "unknownError": "Erro desconhecido",
+      "draftAlreadySent": "Este rascunho já foi enviado ou excluído."
     }
   },
   "Automations": {

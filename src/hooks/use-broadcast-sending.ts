@@ -52,6 +52,11 @@ interface BroadcastPayload {
    * falls back to the template's stored URL only when this is empty.
    */
   headerMediaUrl?: string;
+  /**
+   * The saved draft being sent. Its row becomes the live broadcast
+   * instead of a second row being created next to it.
+   */
+  draftId?: string;
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -323,11 +328,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
       // ── Step 2: Create broadcast row ──────────────────────────────
       setProgress(10);
-      const { data: broadcast, error: broadcastError } = await supabase
-        .from('broadcasts')
-        .insert({
-          user_id: user.id,
-          account_id: accountId,
+      const live = {
           name: payload.name,
           template_name: payload.template.name,
           template_language: payload.template.language ?? 'en_US',
@@ -346,10 +347,28 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           read_count: 0,
           replied_count: 0,
           failed_count: 0,
-        })
-        .select()
-        .single();
+      };
+      // From a draft: claim the row with a conditional update, so the
+      // same draft opened in two tabs can only be sent once. `created_at`
+      // moves to now because the list and the results page show it as
+      // the send date.
+      const { data: broadcast, error: broadcastError } = payload.draftId
+        ? await supabase
+            .from('broadcasts')
+            .update({ ...live, created_at: new Date().toISOString() })
+            .eq('id', payload.draftId)
+            .eq('status', 'draft')
+            .select()
+            .maybeSingle()
+        : await supabase
+            .from('broadcasts')
+            .insert({ user_id: user.id, account_id: accountId, ...live })
+            .select()
+            .single();
 
+      if (payload.draftId && !broadcastError && !broadcast) {
+        throw new Error(t('draftAlreadySent'));
+      }
       if (broadcastError || !broadcast) {
         throw new Error(
           t('createBroadcastFailed', {
