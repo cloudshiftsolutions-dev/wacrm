@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { APP_CURRENCY } from "@/lib/currency";
+import { dealPayload, newDealRow } from "@/lib/pipelines/deal-row";
 import { contactSearchFilter } from "@/lib/contacts/search-filter";
 import {
   CONTACT_PICKER_LIMIT,
@@ -200,17 +200,16 @@ export function DealForm({
     }
     setSaving(true);
 
-    const payload = {
-      title: title.trim(),
-      value: parseFloat(value) || 0,
-      currency: APP_CURRENCY,
-      contact_id: contactId,
-      pipeline_id: pipelineId,
-      stage_id: stageId,
-      assigned_to: assignedTo || null,
-      notes: notes.trim() || null,
-      expected_close_date: expectedCloseDate || null,
-    };
+    const payload = dealPayload({
+      title,
+      value,
+      contactId,
+      pipelineId,
+      stageId,
+      assignedTo,
+      notes,
+      expectedCloseDate,
+    });
 
     if (deal) {
       const { error } = await supabase
@@ -239,7 +238,7 @@ export function DealForm({
       }
       const { error } = await supabase
         .from("deals")
-        .insert({ ...payload, user_id: user.id, account_id: accountId, status: "open" });
+        .insert(newDealRow(payload, { userId: user.id, accountId }));
       if (error) {
         toast.error(t("toastFailedCreate"));
         setSaving(false);

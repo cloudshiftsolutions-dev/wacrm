@@ -19,6 +19,21 @@ export interface DealSuggestion {
 }
 
 /**
+ * The deal handed to the form when there is no AI to read the chat: named
+ * after the contact, everything else left for the agent.
+ */
+export function blankDealSuggestion(contactName: string | null): DealSuggestion {
+  return {
+    title: contactName ?? '',
+    value: 0,
+    pipeline_id: null,
+    stage_id: null,
+    expected_close_date: null,
+    notes: '',
+  }
+}
+
+/**
  * The system prompt for reading a chat into a deal. Stages are numbered
  * so the model answers with a number, not an id it could garble.
  */
