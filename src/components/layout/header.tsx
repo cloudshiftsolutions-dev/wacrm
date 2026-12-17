@@ -22,6 +22,7 @@ import { SettingsSearch } from "@/components/settings/settings-search";
 const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
+  "/email": "email",
   "/notifications": "notifications",
   "/contacts": "contacts",
   "/pipelines": "pipelines",
@@ -63,7 +64,7 @@ export function Header({ onOpenSidebar, unreadNotifications = 0 }: HeaderProps) 
   // Pages drawn on the card surface get a matching top bar in light mode.
   const whiteTop =
     isSettings ||
-    ["/pipelines", "/documents", "/agents", "/automations", "/flows", "/broadcasts"].some((p) => pathname.startsWith(p));
+    ["/pipelines", "/email", "/documents", "/agents", "/automations", "/flows", "/broadcasts"].some((p) => pathname.startsWith(p));
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??

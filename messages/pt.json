@@ -53,7 +53,8 @@
     "orders": "Pedidos",
     "catalogue": "Catálogo",
     "more": "Mais",
-    "documents": "Documentos"
+    "documents": "Documentos",
+    "email": "E-mail"
   },
   "Header": {
     "dashboard": "Painel",
@@ -76,7 +77,8 @@
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
     "menuSignOut": "Sair",
-    "documents": "Documentos"
+    "documents": "Documentos",
+    "email": "E-mail"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -2274,7 +2276,8 @@
       "deals": "Negócios e moeda",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
-      "api": "Chaves de API"
+      "api": "Chaves de API",
+      "email": "E-mail"
     },
     "groups": {
       "account": "Sua conta",
@@ -2685,6 +2688,35 @@
       "readOnly": "Somente leitura",
       "modeDesc": "Escolha claro ou escuro",
       "accentDesc": "Usada na ação principal, na seleção e nos números-chave"
+    },
+    "email": {
+      "title": "E-mail",
+      "description": "Conecte sua caixa de correio para que sua equipe envie e-mails aos contatos pelo Closer.",
+      "serverTitle": "Servidor de e-mail",
+      "serverDesc": "Os dados de saída (SMTP) do seu provedor de e-mail. A senha é guardada criptografada e não é exibida novamente.",
+      "host": "Servidor SMTP",
+      "port": "Porta",
+      "portImplicit": "{port} (SSL/TLS)",
+      "portStartTls": "{port} (STARTTLS)",
+      "username": "Usuário",
+      "password": "Senha",
+      "passwordHint": "Se o seu provedor usa verificação em duas etapas, crie uma senha de aplicativo e informe-a aqui.",
+      "passwordKeepHint": "Deixe em branco para manter a senha salva.",
+      "senderTitle": "Remetente",
+      "senderDesc": "O que os destinatários veem. A maioria dos provedores só aceita um endereço De que pertença a esta caixa de correio.",
+      "fromEmail": "Endereço De",
+      "fromName": "Nome do remetente",
+      "replyTo": "Endereço de resposta",
+      "replyToHint": "As respostas chegam aqui em vez do endereço De.",
+      "verifyNote": "Fazemos login no servidor de e-mail antes de salvar",
+      "remove": "Desconectar",
+      "verifying": "Verificando...",
+      "connect": "Conectar caixa de correio",
+      "loadFailed": "Não foi possível carregar as configurações de e-mail",
+      "saveFailed": "Não foi possível salvar as configurações de e-mail",
+      "saveSuccess": "Caixa de correio conectada",
+      "removeFailed": "Não foi possível desconectar a caixa de correio",
+      "removeSuccess": "Caixa de correio desconectada"
     }
   },
   "SignupPage": {
@@ -2910,7 +2942,8 @@
       "createPipelines": "criar pipelines",
       "createDeals": "criar negócios",
       "sendMessages": "enviar mensagens",
-      "uploadDocuments": "enviar documentos"
+      "uploadDocuments": "enviar documentos",
+      "sendEmails": "enviar e-mails"
     }
   },
   "Presence": {
@@ -3478,6 +3511,41 @@
       "storageFailed": "O armazenamento de arquivos não respondeu. Tente novamente.",
       "storageNotConfigured": "O armazenamento de arquivos não está configurado neste servidor",
       "noPreview": "Este tipo de arquivo não pode ser visualizado"
+    },
+    "email": {
+      "loadConfigFailed": "Falha ao carregar as configurações de e-mail",
+      "saveConfigFailed": "Falha ao salvar as configurações de e-mail",
+      "deleteConfigFailed": "Falha ao desconectar a caixa de correio",
+      "encryptionKeyMissing": "Este servidor não tem chave de criptografia, então a senha da caixa de correio não pode ser guardada. Defina ENCRYPTION_KEY e tente novamente.",
+      "passwordRequired": "Informe a senha da caixa de correio",
+      "passwordReenter": "A senha salva da caixa de correio não pode mais ser lida. Informe-a novamente em Configurações.",
+      "hostInvalid": "Informe um servidor SMTP válido, como smtp.example.com",
+      "portInvalid": "A porta deve ser 465, 587 ou 2525",
+      "usernameRequired": "Informe o usuário da caixa de correio",
+      "passwordInvalid": "Essa senha é longa demais",
+      "fromEmailInvalid": "Informe um endereço De válido",
+      "fromNameInvalid": "O nome do remetente pode ter até 120 caracteres em uma única linha",
+      "replyToInvalid": "Informe um endereço de resposta válido",
+      "ccInvalid": "Um dos endereços em CC não é válido",
+      "ccTooMany": "Você pode colocar até 10 endereços em CC",
+      "subjectRequired": "Adicione um assunto",
+      "subjectInvalid": "O assunto pode ter até 255 caracteres em uma única linha",
+      "bodyRequired": "Escreva uma mensagem",
+      "bodyTooLong": "A mensagem é longa demais",
+      "contactNotFound": "Contato não encontrado",
+      "contactHasNoEmail": "Este contato não tem um endereço de e-mail válido",
+      "toInvalid": "Informe um endereço de destinatário válido",
+      "notConfigured": "Nenhuma caixa de correio conectada. Um administrador pode conectar uma em Configurações.",
+      "loadFailed": "Falha ao carregar os e-mails",
+      "smtp": {
+        "blocked_host": "Esse servidor de e-mail está em uma rede privada e não pode ser usado. Um operador do servidor pode liberá-lo com {envVar}.",
+        "unresolvable": "O nome do servidor de e-mail não foi encontrado. Confira o servidor SMTP.",
+        "auth": "O servidor de e-mail recusou o usuário ou a senha.",
+        "connection": "Não foi possível conectar ao servidor de e-mail. Confira o servidor e a porta.",
+        "tls": "Não foi possível estabelecer uma conexão segura com o servidor de e-mail.",
+        "rejected": "O servidor de e-mail recusou este e-mail.",
+        "unknown": "O servidor de e-mail retornou um erro."
+      }
     }
   },
   "Documents": {
@@ -3628,6 +3696,59 @@
       "truncated": "Mostrando o início do arquivo. Baixe para ver o restante.",
       "zoomIn": "Ver tamanho real",
       "zoomOut": "Ajustar à janela"
+    }
+  },
+  "Email": {
+    "composer": {
+      "notConnectedTitle": "Nenhuma caixa de correio conectada",
+      "notConnectedAdmin": "Conecte sua caixa de correio para enviar e-mails daqui.",
+      "notConnectedMember": "Peça a um administrador da conta para conectar uma caixa de correio em Configurações.",
+      "openSettings": "Abrir configurações de e-mail",
+      "from": "De {sender}",
+      "to": "Para",
+      "toPlaceholder": "nome@example.com",
+      "cc": "CC",
+      "ccPlaceholder": "Separe os endereços com vírgulas",
+      "subject": "Assunto",
+      "message": "Mensagem",
+      "plainTextNote": "Enviado como texto simples",
+      "readOnly": "Sua função não pode enviar e-mails",
+      "sending": "Enviando...",
+      "send": "Enviar",
+      "sent": "E-mail enviado",
+      "sentNotLogged": "E-mail enviado, mas não foi possível salvá-lo no histórico",
+      "sendFailed": "Não foi possível enviar o e-mail"
+    },
+    "history": {
+      "failed": "Falhou",
+      "to": "Para",
+      "cc": "CC",
+      "fromLabel": "De",
+      "attempted": "Tentativa",
+      "sentLabel": "Enviado",
+      "by": "por {name}",
+      "loading": "Carregando e-mails",
+      "loadFailed": "Não foi possível carregar os e-mails",
+      "loadMore": "Carregar mais"
+    },
+    "contactDialog": {
+      "title": "E-mail para {name}",
+      "previous": "E-mails anteriores",
+      "empty": "Nenhum e-mail enviado a este contato ainda",
+      "newEmail": "Novo e-mail"
+    },
+    "page": {
+      "title": "E-mail",
+      "subtitle": "Todos os e-mails que sua equipe enviou aos contatos pelo Closer.",
+      "search": "Buscar por assunto ou destinatário",
+      "compose": "Escrever",
+      "listLabel": "E-mails enviados",
+      "noResults": "Nenhum e-mail corresponde à sua busca",
+      "empty": "Nenhum e-mail enviado ainda",
+      "back": "Todos os e-mails",
+      "selectPrompt": "Selecione um e-mail para ler",
+      "composeTitle": "Novo e-mail",
+      "composeDesc": "Se o endereço pertence a um contato, o e-mail é adicionado a esse contato."
     }
   }
 }

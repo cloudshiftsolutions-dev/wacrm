@@ -1,7 +1,8 @@
 # Rotating the encryption key
 
-wacrm stores WhatsApp access and verify tokens, AI provider keys and
-outbound webhook signing secrets encrypted with AES-256-GCM. Nothing
+wacrm stores WhatsApp access and verify tokens, AI provider keys,
+outbound webhook signing secrets and mailbox (SMTP) passwords encrypted
+with AES-256-GCM. Nothing
 changes for existing deployments: a single `ENCRYPTION_KEY` keeps
 working exactly as before. This page is for when you want to replace
 that key, for example after it may have leaked.
@@ -53,7 +54,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    npm run secrets:reencrypt
    ```
 
-   It walks `whatsapp_config`, `ai_configs` and `webhook_endpoints` in
+   It walks `whatsapp_config`, `ai_configs`, `webhook_endpoints` and
+   `email_config` in
    batches (`--batch-size=200` by default, up to 1000) and prints counts
    per table: scanned, already current, rotated, failed, and conflicts
    (a value that changed while the script ran; the newer value is kept,
