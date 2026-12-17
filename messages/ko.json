@@ -3476,7 +3476,8 @@
       "linkTargetRequired": "연락처 또는 거래를 선택하세요",
       "messageHasNoMedia": "이 메시지에는 저장할 첨부 파일이 없습니다",
       "storageFailed": "파일 저장소가 응답하지 않았습니다. 다시 시도하세요.",
-      "storageNotConfigured": "이 서버에 파일 저장소가 설정되지 않았습니다"
+      "storageNotConfigured": "이 서버에 파일 저장소가 설정되지 않았습니다",
+      "noPreview": "이 파일 형식은 미리 볼 수 없습니다"
     }
   },
   "Documents": {
@@ -3583,7 +3584,8 @@
       "deleting": "삭제 중…",
       "deleteConfirm": "파일 삭제",
       "deleted": "파일을 삭제했습니다",
-      "deleteFailed": "파일을 삭제하지 못했습니다"
+      "deleteFailed": "파일을 삭제하지 못했습니다",
+      "details": "정보"
     },
     "drawer": {
       "title": "파일 정보",
@@ -3604,13 +3606,28 @@
       "linked": "{name}에 연결했습니다",
       "linkNote": "파일 하나를 여러 항목에 연결할 수 있습니다. 연결을 제거해도 파일은 삭제되지 않습니다.",
       "storage": "저장 위치",
-      "storageNote": "비공개입니다. 다운로드 및 공유 링크는 서명되어 있으며 15분 후 사용할 수 없습니다."
+      "storageNote": "비공개입니다. 다운로드 및 공유 링크는 서명되어 있으며 15분 후 사용할 수 없습니다.",
+      "view": "보기"
     },
     "panel": {
       "loadFailed": "문서를 불러오지 못했습니다",
       "drop": "파일을 여기에 놓거나 찾아보기로 {name}에 첨부",
       "empty": "아직 문서가 없습니다",
       "more": "문서에 {count}개 더 있음"
+    },
+    "viewer": {
+      "previous": "이전 파일",
+      "next": "다음 파일",
+      "position": "{total}개 중 {current}번째",
+      "details": "정보",
+      "openInTab": "새 탭에서 열기",
+      "close": "닫기",
+      "noPreviewTitle": "이 파일 형식은 미리 볼 수 없습니다",
+      "noPreviewHint": "파일을 다운로드해 기기에서 여세요.",
+      "loadFailed": "이 파일을 표시할 수 없습니다",
+      "truncated": "파일의 앞부분만 표시합니다. 나머지는 다운로드해 확인하세요.",
+      "zoomIn": "실제 크기로 보기",
+      "zoomOut": "창에 맞추기"
     }
   }
 }

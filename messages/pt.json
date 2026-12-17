@@ -3476,7 +3476,8 @@
       "linkTargetRequired": "Escolha um contato ou um negócio",
       "messageHasNoMedia": "Esta mensagem não tem anexo para salvar",
       "storageFailed": "O armazenamento de arquivos não respondeu. Tente novamente.",
-      "storageNotConfigured": "O armazenamento de arquivos não está configurado neste servidor"
+      "storageNotConfigured": "O armazenamento de arquivos não está configurado neste servidor",
+      "noPreview": "Este tipo de arquivo não pode ser visualizado"
     }
   },
   "Documents": {
@@ -3583,7 +3584,8 @@
       "deleting": "Excluindo…",
       "deleteConfirm": "Excluir arquivo",
       "deleted": "Arquivo excluído",
-      "deleteFailed": "Não foi possível excluir o arquivo"
+      "deleteFailed": "Não foi possível excluir o arquivo",
+      "details": "Detalhes"
     },
     "drawer": {
       "title": "Detalhes do arquivo",
@@ -3604,13 +3606,28 @@
       "linked": "Vinculado a {name}",
       "linkNote": "Um arquivo pode estar em vários registros. Remover um vínculo nunca exclui o arquivo.",
       "storage": "Armazenamento",
-      "storageNote": "Privado. Os links de download e compartilhamento são assinados e param de funcionar após 15 minutos."
+      "storageNote": "Privado. Os links de download e compartilhamento são assinados e param de funcionar após 15 minutos.",
+      "view": "Ver"
     },
     "panel": {
       "loadFailed": "Não foi possível carregar os documentos",
       "drop": "Solte arquivos aqui ou procure para anexá-los a {name}",
       "empty": "Ainda não há documentos",
       "more": "Mais {count} em Documentos"
+    },
+    "viewer": {
+      "previous": "Arquivo anterior",
+      "next": "Próximo arquivo",
+      "position": "{current} de {total}",
+      "details": "Detalhes",
+      "openInTab": "Abrir em uma nova aba",
+      "close": "Fechar",
+      "noPreviewTitle": "Sem visualização para este tipo de arquivo",
+      "noPreviewHint": "Baixe o arquivo para abri-lo no seu dispositivo.",
+      "loadFailed": "Não foi possível mostrar este arquivo",
+      "truncated": "Mostrando o início do arquivo. Baixe para ver o restante.",
+      "zoomIn": "Ver tamanho real",
+      "zoomOut": "Ajustar à janela"
     }
   }
 }

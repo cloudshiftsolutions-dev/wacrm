@@ -109,10 +109,45 @@ export function keyBelongsToAccount(key: string, accountId: string): boolean {
   return key.startsWith(accountKeyPrefix(accountId)) && !key.includes('..')
 }
 
-/** Types a browser may render in place. Never HTML or SVG. */
-export function canPreviewInline(kind: DocumentKind, mime: string): boolean {
-  if (mime === 'image/svg+xml' || mime.includes('html') || mime.includes('xml')) return false
-  return kind === 'pdf' || kind === 'image' || kind === 'audio' || kind === 'video'
+export type PreviewMode = 'image' | 'pdf' | 'audio' | 'video' | 'text' | 'none'
+
+/** How long a text preview may be. Longer files are cut and marked. */
+export const TEXT_PREVIEW_MAX_BYTES = 256 * 1024
+
+/**
+ * Content types the viewer may show in place, by extension. The type
+ * served comes from this table, never from what the uploader declared,
+ * so a file cannot pass itself off as something a browser would run.
+ * No HTML, no SVG.
+ */
+const INLINE_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
+  mp3: 'audio/mpeg', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac',
+  mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
+}
+const INLINE_BY_MIME = new Set(Object.values(INLINE_TYPES))
+const TEXT_EXTENSIONS = new Set(['txt', 'csv', 'tsv', 'md', 'json', 'log'])
+
+/** The content type to serve a file with when shown in place, or null to force a download. */
+export function inlineContentType(name: string, mime: string): string | null {
+  const byExt = INLINE_TYPES[extensionOf(name)]
+  if (byExt) return byExt
+  // No recognised extension (chat attachments often have none): trust
+  // the stored type only when it is one of the safe ones above.
+  return !EXT_KIND[extensionOf(name)] && INLINE_BY_MIME.has(mime) ? mime : null
+}
+
+/** Which viewer, if any, can show this file inside the app. */
+export function previewMode(name: string, mime: string): PreviewMode {
+  const type = inlineContentType(name, mime)
+  if (type === 'application/pdf') return 'pdf'
+  if (type?.startsWith('image/')) return 'image'
+  if (type?.startsWith('audio/')) return 'audio'
+  if (type?.startsWith('video/')) return 'video'
+  const ext = extensionOf(name)
+  if (TEXT_EXTENSIONS.has(ext) || (!ext && mime === 'text/plain')) return 'text'
+  return 'none'
 }
 
 export function contentDisposition(name: string, inline: boolean): string {

@@ -3476,7 +3476,8 @@
       "linkTargetRequired": "Elige un contacto o un negocio",
       "messageHasNoMedia": "Este mensaje no tiene un adjunto para guardar",
       "storageFailed": "El almacenamiento de archivos no respondió. Inténtalo de nuevo.",
-      "storageNotConfigured": "El almacenamiento de archivos no está configurado en este servidor"
+      "storageNotConfigured": "El almacenamiento de archivos no está configurado en este servidor",
+      "noPreview": "Este tipo de archivo no se puede previsualizar"
     }
   },
   "Documents": {
@@ -3583,7 +3584,8 @@
       "deleting": "Eliminando…",
       "deleteConfirm": "Eliminar archivo",
       "deleted": "Archivo eliminado",
-      "deleteFailed": "No se pudo eliminar el archivo"
+      "deleteFailed": "No se pudo eliminar el archivo",
+      "details": "Detalles"
     },
     "drawer": {
       "title": "Detalles del archivo",
@@ -3604,13 +3606,28 @@
       "linked": "Vinculado a {name}",
       "linkNote": "Un archivo puede estar en varios registros. Quitar un vínculo nunca elimina el archivo.",
       "storage": "Almacenamiento",
-      "storageNote": "Privado. Los enlaces de descarga y para compartir están firmados y dejan de funcionar a los 15 minutos."
+      "storageNote": "Privado. Los enlaces de descarga y para compartir están firmados y dejan de funcionar a los 15 minutos.",
+      "view": "Ver"
     },
     "panel": {
       "loadFailed": "No se pudieron cargar los documentos",
       "drop": "Suelta archivos aquí o búscalos para adjuntarlos a {name}",
       "empty": "Aún no hay documentos",
       "more": "{count} más en Documentos"
+    },
+    "viewer": {
+      "previous": "Archivo anterior",
+      "next": "Archivo siguiente",
+      "position": "{current} de {total}",
+      "details": "Detalles",
+      "openInTab": "Abrir en una pestaña nueva",
+      "close": "Cerrar",
+      "noPreviewTitle": "No hay vista previa para este tipo de archivo",
+      "noPreviewHint": "Descarga el archivo para abrirlo en tu dispositivo.",
+      "loadFailed": "No se pudo mostrar este archivo",
+      "truncated": "Se muestra el inicio del archivo. Descárgalo para ver el resto.",
+      "zoomIn": "Ver tamaño real",
+      "zoomOut": "Ajustar a la ventana"
     }
   }
 }
