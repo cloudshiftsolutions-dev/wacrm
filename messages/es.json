@@ -3788,7 +3788,9 @@
       "back": "Todos los correos",
       "selectPrompt": "Selecciona un correo para leerlo",
       "composeTitle": "Nuevo correo",
-      "composeDesc": "Si la dirección pertenece a un contacto, el correo se añade a ese contacto.",
+      "composeMinimize": "Minimizar",
+      "composeExpand": "Expandir",
+      "composeClose": "Cerrar",
       "foldersLabel": "Carpetas de correo",
       "folders": {
         "all": "Todo el correo",

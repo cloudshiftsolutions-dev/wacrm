@@ -46,6 +46,27 @@ export interface EmailRecord {
 export const EMAIL_SELECT =
   'id, contact_id, direction, status, from_email, from_name, to_email, cc, subject, body_text, error_message, sent_by, sent_by_name, sent_at, created_at, attachment_count, attachments:email_attachments(id, document_id, name, mime_type, size_bytes, position), contact:contacts(id, name, phone, email)'
 
+/** The same row without anything migration 075 added. Used when the
+ *  database is one migration behind, so history keeps working. Spelled
+ *  out, not built from parts: the Supabase client reads the literal. */
+export const EMAIL_SELECT_NO_ATTACHMENTS =
+  'id, contact_id, direction, status, from_email, from_name, to_email, cc, subject, body_text, error_message, sent_by, sent_by_name, sent_at, created_at, contact:contacts(id, name, phone, email)'
+
+/**
+ * True when a query failed because the attachment column or table is
+ * not in the database yet (migration 075 not applied): PostgREST's
+ * unknown-relationship, unknown-column and unknown-table codes, and the
+ * Postgres ones behind them.
+ */
+export function isMissingAttachmentSchema(
+  error: { code?: string | null; message?: string | null } | null | undefined,
+): boolean {
+  if (!error) return false
+  const code = error.code ?? ''
+  if (!['PGRST200', 'PGRST204', 'PGRST205', '42703', '42P01'].includes(code)) return false
+  return /attachment/i.test(error.message ?? '')
+}
+
 export interface EmailConfigStatus {
   configured: boolean
   smtp_host?: string

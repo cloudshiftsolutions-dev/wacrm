@@ -3788,7 +3788,9 @@
       "back": "Todos os e-mails",
       "selectPrompt": "Selecione um e-mail para ler",
       "composeTitle": "Novo e-mail",
-      "composeDesc": "Se o endereço pertence a um contato, o e-mail é adicionado a esse contato.",
+      "composeMinimize": "Minimizar",
+      "composeExpand": "Expandir",
+      "composeClose": "Fechar",
       "foldersLabel": "Pastas de e-mail",
       "folders": {
         "all": "Todos os e-mails",

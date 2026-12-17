@@ -3788,7 +3788,9 @@
       "back": "All emails",
       "selectPrompt": "Select an email to read it",
       "composeTitle": "New email",
-      "composeDesc": "If the address is on a contact, the email is added to that contact.",
+      "composeMinimize": "Minimize",
+      "composeExpand": "Expand",
+      "composeClose": "Close",
       "foldersLabel": "Email folders",
       "folders": {
         "all": "All mail",

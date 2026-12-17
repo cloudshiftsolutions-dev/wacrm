@@ -14,7 +14,11 @@ import {
 import { loadEmailConfigRow, toSmtpConfig } from '@/lib/email/config'
 import { smtpErrorMessage } from '@/lib/email/errors'
 import { sendSmtpMail, SmtpError, type SmtpConfig } from '@/lib/email/smtp'
-import { EMAIL_SELECT } from '@/lib/email/types'
+import {
+  EMAIL_SELECT,
+  EMAIL_SELECT_NO_ATTACHMENTS,
+  isMissingAttachmentSchema,
+} from '@/lib/email/types'
 import {
   isValidEmail,
   parseCcList,
@@ -46,38 +50,53 @@ export async function GET(request: Request) {
     const { supabase } = await getCurrentAccount()
     const params = new URL(request.url).searchParams
 
-    let query = supabase
-      .from('emails')
-      .select(EMAIL_SELECT)
-      .order('created_at', { ascending: false })
-      .order('position', { referencedTable: 'email_attachments', ascending: true })
-      .limit(PAGE_SIZE + 1)
-
     const contactId = params.get('contact_id')
-    if (contactId) {
-      if (!UUID_RE.test(contactId)) return bad(t('email.contactNotFound'))
-      query = query.eq('contact_id', contactId)
-    }
+    if (contactId && !UUID_RE.test(contactId)) return bad(t('email.contactNotFound'))
 
     const search = sanitizeEmailSearch(params.get('q') ?? '')
-    if (search) {
-      const pattern = search.replace(/_/g, '\\_')
-      query = query.or(
-        `subject.ilike.*${pattern}*,to_email.ilike.*${pattern}*,body_text.ilike.*${pattern}*`,
-      )
-    }
-
     const status = params.get('status')
-    if (status === 'sent' || status === 'failed') query = query.eq('status', status)
-    if (params.get('has_attachments') === '1') query = query.gt('attachment_count', 0)
+    const withFiles = params.get('has_attachments') === '1'
 
     const before = params.get('before')
-    if (before) {
-      if (Number.isNaN(Date.parse(before))) return bad(t('common.invalidRequestBody'))
-      query = query.lt('created_at', before)
+    if (before && Number.isNaN(Date.parse(before))) return bad(t('common.invalidRequestBody'))
+
+    const run = (attachmentSchema: boolean) => {
+      let query = supabase
+        .from('emails')
+        // One type for both shapes; the fallback rows are completed below.
+        .select((attachmentSchema ? EMAIL_SELECT : EMAIL_SELECT_NO_ATTACHMENTS) as typeof EMAIL_SELECT)
+        .order('created_at', { ascending: false })
+        .limit(PAGE_SIZE + 1)
+      if (attachmentSchema) {
+        query = query.order('position', { referencedTable: 'email_attachments', ascending: true })
+        if (withFiles) query = query.gt('attachment_count', 0)
+      }
+      if (contactId) query = query.eq('contact_id', contactId)
+      if (search) {
+        const pattern = search.replace(/_/g, '\\_')
+        query = query.or(
+          `subject.ilike.*${pattern}*,to_email.ilike.*${pattern}*,body_text.ilike.*${pattern}*`,
+        )
+      }
+      if (status === 'sent' || status === 'failed') query = query.eq('status', status)
+      if (before) query = query.lt('created_at', before)
+      return query
     }
 
-    const { data, error } = await query
+    let { data, error } = await run(true)
+    if (isMissingAttachmentSchema(error)) {
+      // The database is one migration behind (075). Emails still list;
+      // none of them can have files yet.
+      console.error('[email GET] attachment schema missing, apply migration 075:', error?.message)
+      if (withFiles) return NextResponse.json({ emails: [], next_before: null })
+      const plain = await run(false)
+      error = plain.error
+      data = (plain.data ?? []).map((row) => ({
+        ...(row as unknown as Record<string, unknown>),
+        attachment_count: 0,
+        attachments: [],
+      })) as unknown as typeof data
+    }
     if (error) {
       console.error('[email GET] list error:', error)
       return NextResponse.json({ error: t('email.loadFailed') }, { status: 500 })
@@ -208,31 +227,53 @@ export async function POST(request: Request) {
     }
 
     const now = new Date().toISOString()
-    const { data: saved, error: saveError } = await supabaseAdmin()
+    const record = {
+      account_id: accountId,
+      contact_id: contactId,
+      direction: 'outbound',
+      status: failure ? 'failed' : 'sent',
+      from_email: config.fromEmail,
+      from_name: config.fromName,
+      to_email: to,
+      cc: cc.value,
+      subject: content.value.subject,
+      body_text: content.value.body,
+      smtp_message_id: messageId,
+      error_message: failure ? smtpErrorMessage(failure) : null,
+      sent_by: userId,
+      sent_by_name: typeof profile?.full_name === 'string' ? profile.full_name : null,
+      sent_at: failure ? null : now,
+    }
+    const first = await supabaseAdmin()
       .from('emails')
-      .insert({
-        account_id: accountId,
-        contact_id: contactId,
-        direction: 'outbound',
-        status: failure ? 'failed' : 'sent',
-        from_email: config.fromEmail,
-        from_name: config.fromName,
-        to_email: to,
-        cc: cc.value,
-        subject: content.value.subject,
-        body_text: content.value.body,
-        smtp_message_id: messageId,
-        error_message: failure ? smtpErrorMessage(failure) : null,
-        sent_by: userId,
-        sent_by_name: typeof profile?.full_name === 'string' ? profile.full_name : null,
-        sent_at: failure ? null : now,
-        attachment_count: attachments.length,
-      })
+      .insert({ ...record, attachment_count: attachments.length })
       .select(EMAIL_SELECT)
       .single()
+    let saved = first.data as (Record<string, unknown> & { id: string }) | null
+    let saveError = first.error
+    let attachmentSchema = true
+    if (isMissingAttachmentSchema(saveError)) {
+      // The database is one migration behind (075). Record the email
+      // anyway: losing the history is worse than losing the file list.
+      console.error('[email POST] attachment schema missing, apply migration 075:', saveError?.message)
+      attachmentSchema = false
+      const plain = await supabaseAdmin()
+        .from('emails')
+        .insert(record)
+        .select(EMAIL_SELECT_NO_ATTACHMENTS)
+        .single()
+      saveError = plain.error
+      saved = plain.data
+        ? {
+            ...(plain.data as unknown as Record<string, unknown> & { id: string }),
+            attachment_count: 0,
+            attachments: [],
+          }
+        : null
+    }
     if (saveError) console.error('[email POST] history insert error:', saveError)
 
-    if (saved && attachments.length > 0) {
+    if (saved && attachmentSchema && attachments.length > 0) {
       const { data: attachmentRows, error: attachError } = await supabaseAdmin()
         .from('email_attachments')
         .insert(
