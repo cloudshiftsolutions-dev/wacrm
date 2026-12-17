@@ -1860,3 +1860,25 @@ html:has(.lp-page) body {
     grid-column: 1 / -1;
   }
 }
+
+/* Between tablet and laptop the hero column is too narrow for cards to
+   float over the chat without covering it, so they sit below in a row. */
+@media (max-width: 75rem) {
+  .lp-hero-stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  .lp-hero-stage .lp-chat {
+    flex: 1 1 100%;
+  }
+  .lp-float {
+    position: static;
+    flex: 1 1 14rem;
+    margin: 0;
+  }
+  .lp-today {
+    width: auto;
+  }
+}
