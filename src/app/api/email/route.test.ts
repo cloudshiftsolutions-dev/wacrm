@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   loadResult: null as null | { ok: false; error: string },
   attachmentRows: [] as Record<string, unknown>[],
   links: [] as Record<string, unknown>[],
+  /** The database has no attachment column or table (075 not applied). */
+  schemaMissing: false,
 }))
 
 const CONTACT_ID = '11111111-1111-4111-8111-111111111111'
@@ -37,10 +39,12 @@ vi.mock('@/lib/auth/account', async () => {
     return {
       from(table: string) {
         const b: Record<string, unknown> = {}
+        let selected = ''
         const chain =
           (name: string) =>
           (...args: unknown[]) => {
             if (table === 'emails') state.listFilters.push([name, ...args])
+            if (name === 'select') selected = String(args[0])
             return b
           }
         for (const m of ['select', 'eq', 'ilike', 'order', 'limit', 'or', 'lt', 'gt']) b[m] = chain(m)
@@ -50,11 +54,21 @@ vi.mock('@/lib/auth/account', async () => {
           return { data: null, error: null }
         }
         // Awaiting the builder itself is how list queries resolve.
-        b.then = (resolve: (value: unknown) => unknown) =>
-          resolve({
+        b.then = (resolve: (value: unknown) => unknown) => {
+          if (table === 'emails' && state.schemaMissing && selected.includes('email_attachments')) {
+            return resolve({
+              data: null,
+              error: {
+                code: 'PGRST200',
+                message: "Could not find a relationship between 'emails' and 'email_attachments'",
+              },
+            })
+          }
+          return resolve({
             data: table === 'contacts' ? state.matches : state.listRows,
             error: null,
           })
+        }
         return b
       },
     }
@@ -116,6 +130,19 @@ vi.mock('@/lib/automations/admin-client', () => ({
           return { select: async () => ({ data: rows, error: null }) }
         }
         row = row as Record<string, unknown>
+        if (state.schemaMissing && 'attachment_count' in row) {
+          return {
+            select: () => ({
+              single: async () => ({
+                data: null,
+                error: {
+                  code: 'PGRST204',
+                  message: "Could not find the 'attachment_count' column of 'emails'",
+                },
+              }),
+            }),
+          }
+        }
         state.inserted.push(row)
         return {
           select: () => ({
@@ -194,6 +221,7 @@ beforeEach(() => {
   state.loadResult = null
   state.attachmentRows = []
   state.links = []
+  state.schemaMissing = false
 })
 
 describe('POST /api/email', () => {
@@ -444,5 +472,38 @@ describe('GET /api/email', () => {
 
   it.each(['?contact_id=nope', '?before=yesterday-ish'])('rejects %s', async (query) => {
     expect((await get(query)).status).toBe(400)
+  })
+})
+
+describe('when the attachment migration has not been applied', () => {
+  beforeEach(() => {
+    state.schemaMissing = true
+  })
+
+  it('still records a sent email', async () => {
+    const res = await post({ contact_id: CONTACT_ID, subject: 'Hi', body: 'Hello' })
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.logged).toBe(true)
+    expect(json.email).toMatchObject({ id: 'email-1', attachment_count: 0, attachments: [] })
+    expect(state.inserted).toHaveLength(1)
+    expect(state.inserted[0]).not.toHaveProperty('attachment_count')
+  })
+
+  it('still lists emails, without attachments', async () => {
+    state.listRows = [{ id: 'email-1', created_at: '2026-01-01T00:00:00Z' }]
+    const res = await GET(new Request('http://localhost/api/email'))
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.emails).toEqual([
+      { id: 'email-1', created_at: '2026-01-01T00:00:00Z', attachment_count: 0, attachments: [] },
+    ])
+  })
+
+  it('shows an empty "with attachments" folder instead of an error', async () => {
+    state.listRows = [{ id: 'email-1', created_at: '2026-01-01T00:00:00Z' }]
+    const res = await GET(new Request('http://localhost/api/email?has_attachments=1'))
+    expect(res.status).toBe(200)
+    expect((await res.json()).emails).toEqual([])
   })
 })
