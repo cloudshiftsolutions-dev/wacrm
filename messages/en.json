@@ -53,7 +53,8 @@
     "orders": "Orders",
     "catalogue": "Catalogue",
     "more": "More",
-    "documents": "Documents"
+    "documents": "Documents",
+    "email": "Email"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -76,7 +77,8 @@
     "menuProfile": "Profile",
     "menuSettings": "Settings",
     "menuSignOut": "Sign out",
-    "documents": "Documents"
+    "documents": "Documents",
+    "email": "Email"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -2274,7 +2276,8 @@
       "deals": "Deals & currency",
       "inbox": "Inbox",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "email": "Email"
     },
     "groups": {
       "account": "Your account",
@@ -2685,6 +2688,35 @@
       "readOnly": "Read only",
       "modeDesc": "Pick light or dark",
       "accentDesc": "Used for the primary action, selection and key figures"
+    },
+    "email": {
+      "title": "Email",
+      "description": "Connect your mailbox so your team can email contacts from Closer.",
+      "serverTitle": "Mail server",
+      "serverDesc": "The outgoing (SMTP) details from your email provider. The password is stored encrypted and is never shown again.",
+      "host": "SMTP host",
+      "port": "Port",
+      "portImplicit": "{port} (SSL/TLS)",
+      "portStartTls": "{port} (STARTTLS)",
+      "username": "Username",
+      "password": "Password",
+      "passwordHint": "If your provider uses two-step sign-in, create an app password and enter it here.",
+      "passwordKeepHint": "Leave empty to keep the saved password.",
+      "senderTitle": "Sender",
+      "senderDesc": "What recipients see. Most providers only accept a From address that belongs to this mailbox.",
+      "fromEmail": "From address",
+      "fromName": "From name",
+      "replyTo": "Reply-to address",
+      "replyToHint": "Replies go here instead of the From address.",
+      "verifyNote": "We sign in to the mail server before saving",
+      "remove": "Disconnect",
+      "verifying": "Checking...",
+      "connect": "Connect mailbox",
+      "loadFailed": "Couldn't load the email settings",
+      "saveFailed": "Couldn't save the email settings",
+      "saveSuccess": "Mailbox connected",
+      "removeFailed": "Couldn't disconnect the mailbox",
+      "removeSuccess": "Mailbox disconnected"
     }
   },
   "SignupPage": {
@@ -2910,7 +2942,8 @@
       "createPipelines": "create pipelines",
       "createDeals": "create deals",
       "sendMessages": "send messages",
-      "uploadDocuments": "upload documents"
+      "uploadDocuments": "upload documents",
+      "sendEmails": "send emails"
     }
   },
   "Presence": {
@@ -3478,6 +3511,41 @@
       "storageFailed": "File storage did not respond. Try again.",
       "storageNotConfigured": "File storage is not set up on this server",
       "noPreview": "This file type cannot be previewed"
+    },
+    "email": {
+      "loadConfigFailed": "Failed to load the email settings",
+      "saveConfigFailed": "Failed to save the email settings",
+      "deleteConfigFailed": "Failed to disconnect the mailbox",
+      "encryptionKeyMissing": "This server has no encryption key, so the mailbox password cannot be stored. Set ENCRYPTION_KEY and try again.",
+      "passwordRequired": "Enter the mailbox password",
+      "passwordReenter": "The saved mailbox password can no longer be read. Enter it again in Settings.",
+      "hostInvalid": "Enter a valid SMTP host, like smtp.example.com",
+      "portInvalid": "Port must be 465, 587 or 2525",
+      "usernameRequired": "Enter the mailbox username",
+      "passwordInvalid": "That password is too long",
+      "fromEmailInvalid": "Enter a valid From address",
+      "fromNameInvalid": "From name can be up to 120 characters on one line",
+      "replyToInvalid": "Enter a valid reply-to address",
+      "ccInvalid": "One of the CC addresses is not valid",
+      "ccTooMany": "You can CC up to 10 addresses",
+      "subjectRequired": "Add a subject",
+      "subjectInvalid": "The subject can be up to 255 characters on one line",
+      "bodyRequired": "Write a message",
+      "bodyTooLong": "The message is too long",
+      "contactNotFound": "Contact not found",
+      "contactHasNoEmail": "This contact has no valid email address",
+      "toInvalid": "Enter a valid recipient address",
+      "notConfigured": "No mailbox is connected. An admin can connect one in Settings.",
+      "loadFailed": "Failed to load emails",
+      "smtp": {
+        "blocked_host": "That mail server is on a private network and cannot be used. A server operator can allow it with {envVar}.",
+        "unresolvable": "The mail server name could not be found. Check the SMTP host.",
+        "auth": "The mail server rejected the username or password.",
+        "connection": "Could not reach the mail server. Check the host and port.",
+        "tls": "Could not set up a secure connection to the mail server.",
+        "rejected": "The mail server refused this email.",
+        "unknown": "The mail server returned an error."
+      }
     }
   },
   "Documents": {
@@ -3628,6 +3696,59 @@
       "truncated": "Showing the start of the file. Download it to see the rest.",
       "zoomIn": "Show actual size",
       "zoomOut": "Fit to window"
+    }
+  },
+  "Email": {
+    "composer": {
+      "notConnectedTitle": "No mailbox connected",
+      "notConnectedAdmin": "Connect your mailbox to send emails from here.",
+      "notConnectedMember": "Ask an account admin to connect a mailbox in Settings.",
+      "openSettings": "Open email settings",
+      "from": "From {sender}",
+      "to": "To",
+      "toPlaceholder": "name@example.com",
+      "cc": "CC",
+      "ccPlaceholder": "Separate addresses with commas",
+      "subject": "Subject",
+      "message": "Message",
+      "plainTextNote": "Sent as plain text",
+      "readOnly": "Your role can't send emails",
+      "sending": "Sending...",
+      "send": "Send",
+      "sent": "Email sent",
+      "sentNotLogged": "Email sent, but it could not be saved to the history",
+      "sendFailed": "Couldn't send the email"
+    },
+    "history": {
+      "failed": "Failed",
+      "to": "To",
+      "cc": "CC",
+      "fromLabel": "From",
+      "attempted": "Tried",
+      "sentLabel": "Sent",
+      "by": "by {name}",
+      "loading": "Loading emails",
+      "loadFailed": "Couldn't load emails",
+      "loadMore": "Load more"
+    },
+    "contactDialog": {
+      "title": "Email {name}",
+      "previous": "Previous emails",
+      "empty": "No emails sent to this contact yet",
+      "newEmail": "New email"
+    },
+    "page": {
+      "title": "Email",
+      "subtitle": "Every email your team has sent to contacts from Closer.",
+      "search": "Search subject or recipient",
+      "compose": "Compose",
+      "listLabel": "Sent emails",
+      "noResults": "No emails match your search",
+      "empty": "No emails sent yet",
+      "back": "All emails",
+      "selectPrompt": "Select an email to read it",
+      "composeTitle": "New email",
+      "composeDesc": "If the address is on a contact, the email is added to that contact."
     }
   }
 }

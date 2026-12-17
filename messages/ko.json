@@ -53,7 +53,8 @@
     "orders": "주문",
     "catalogue": "카탈로그",
     "more": "더보기",
-    "documents": "문서"
+    "documents": "문서",
+    "email": "이메일"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -76,7 +77,8 @@
     "menuProfile": "프로필",
     "menuSettings": "설정",
     "menuSignOut": "로그아웃",
-    "documents": "문서"
+    "documents": "문서",
+    "email": "이메일"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -2274,7 +2276,8 @@
       "deals": "딜 & 통화",
       "inbox": "인박스",
       "members": "팀원",
-      "api": "API 키"
+      "api": "API 키",
+      "email": "이메일"
     },
     "groups": {
       "account": "내 계정",
@@ -2685,6 +2688,35 @@
       "readOnly": "읽기 전용",
       "modeDesc": "라이트 또는 다크를 선택하세요",
       "accentDesc": "기본 동작, 선택 항목, 주요 수치에 사용됩니다"
+    },
+    "email": {
+      "title": "이메일",
+      "description": "메일함을 연결하면 팀이 Closer에서 연락처에 이메일을 보낼 수 있습니다.",
+      "serverTitle": "메일 서버",
+      "serverDesc": "이메일 제공업체의 발신(SMTP) 정보입니다. 비밀번호는 암호화되어 저장되며 다시 표시되지 않습니다.",
+      "host": "SMTP 호스트",
+      "port": "포트",
+      "portImplicit": "{port} (SSL/TLS)",
+      "portStartTls": "{port} (STARTTLS)",
+      "username": "사용자 이름",
+      "password": "비밀번호",
+      "passwordHint": "제공업체가 2단계 인증을 사용한다면 앱 비밀번호를 만들어 여기에 입력하세요.",
+      "passwordKeepHint": "저장된 비밀번호를 유지하려면 비워 두세요.",
+      "senderTitle": "보내는 사람",
+      "senderDesc": "받는 사람에게 표시되는 정보입니다. 대부분의 제공업체는 이 메일함에 속한 보내는 주소만 허용합니다.",
+      "fromEmail": "보내는 주소",
+      "fromName": "보내는 사람 이름",
+      "replyTo": "회신 주소",
+      "replyToHint": "답장이 보내는 주소 대신 이 주소로 전달됩니다.",
+      "verifyNote": "저장하기 전에 메일 서버에 로그인해 확인합니다",
+      "remove": "연결 해제",
+      "verifying": "확인 중...",
+      "connect": "메일함 연결",
+      "loadFailed": "이메일 설정을 불러오지 못했습니다",
+      "saveFailed": "이메일 설정을 저장하지 못했습니다",
+      "saveSuccess": "메일함이 연결되었습니다",
+      "removeFailed": "메일함 연결을 해제하지 못했습니다",
+      "removeSuccess": "메일함 연결이 해제되었습니다"
     }
   },
   "SignupPage": {
@@ -2910,7 +2942,8 @@
       "createPipelines": "파이프라인을 만들",
       "createDeals": "거래를 만들",
       "sendMessages": "메시지를 보낼",
-      "uploadDocuments": "문서 업로드"
+      "uploadDocuments": "문서 업로드",
+      "sendEmails": "이메일 보내기"
     }
   },
   "Presence": {
@@ -3478,6 +3511,41 @@
       "storageFailed": "파일 저장소가 응답하지 않았습니다. 다시 시도하세요.",
       "storageNotConfigured": "이 서버에 파일 저장소가 설정되지 않았습니다",
       "noPreview": "이 파일 형식은 미리 볼 수 없습니다"
+    },
+    "email": {
+      "loadConfigFailed": "이메일 설정을 불러오지 못했습니다",
+      "saveConfigFailed": "이메일 설정을 저장하지 못했습니다",
+      "deleteConfigFailed": "메일함 연결을 해제하지 못했습니다",
+      "encryptionKeyMissing": "이 서버에 암호화 키가 없어 메일함 비밀번호를 저장할 수 없습니다. ENCRYPTION_KEY를 설정한 뒤 다시 시도하세요.",
+      "passwordRequired": "메일함 비밀번호를 입력하세요",
+      "passwordReenter": "저장된 메일함 비밀번호를 더 이상 읽을 수 없습니다. 설정에서 다시 입력하세요.",
+      "hostInvalid": "smtp.example.com 같은 올바른 SMTP 호스트를 입력하세요",
+      "portInvalid": "포트는 465, 587 또는 2525여야 합니다",
+      "usernameRequired": "메일함 사용자 이름을 입력하세요",
+      "passwordInvalid": "비밀번호가 너무 깁니다",
+      "fromEmailInvalid": "올바른 보내는 주소를 입력하세요",
+      "fromNameInvalid": "보내는 사람 이름은 한 줄로 120자까지 입력할 수 있습니다",
+      "replyToInvalid": "올바른 회신 주소를 입력하세요",
+      "ccInvalid": "참조 주소 중 하나가 올바르지 않습니다",
+      "ccTooMany": "참조는 최대 10개 주소까지 가능합니다",
+      "subjectRequired": "제목을 입력하세요",
+      "subjectInvalid": "제목은 한 줄로 255자까지 입력할 수 있습니다",
+      "bodyRequired": "메시지를 입력하세요",
+      "bodyTooLong": "메시지가 너무 깁니다",
+      "contactNotFound": "연락처를 찾을 수 없습니다",
+      "contactHasNoEmail": "이 연락처에는 올바른 이메일 주소가 없습니다",
+      "toInvalid": "올바른 받는 사람 주소를 입력하세요",
+      "notConfigured": "연결된 메일함이 없습니다. 관리자가 설정에서 연결할 수 있습니다.",
+      "loadFailed": "이메일을 불러오지 못했습니다",
+      "smtp": {
+        "blocked_host": "해당 메일 서버는 사설 네트워크에 있어 사용할 수 없습니다. 서버 운영자가 {envVar}로 허용할 수 있습니다.",
+        "unresolvable": "메일 서버 이름을 찾을 수 없습니다. SMTP 호스트를 확인하세요.",
+        "auth": "메일 서버가 사용자 이름 또는 비밀번호를 거부했습니다.",
+        "connection": "메일 서버에 연결할 수 없습니다. 호스트와 포트를 확인하세요.",
+        "tls": "메일 서버와 보안 연결을 설정할 수 없습니다.",
+        "rejected": "메일 서버가 이 이메일을 거부했습니다.",
+        "unknown": "메일 서버에서 오류가 발생했습니다."
+      }
     }
   },
   "Documents": {
@@ -3628,6 +3696,59 @@
       "truncated": "파일의 앞부분만 표시합니다. 나머지는 다운로드해 확인하세요.",
       "zoomIn": "실제 크기로 보기",
       "zoomOut": "창에 맞추기"
+    }
+  },
+  "Email": {
+    "composer": {
+      "notConnectedTitle": "연결된 메일함이 없습니다",
+      "notConnectedAdmin": "여기서 이메일을 보내려면 메일함을 연결하세요.",
+      "notConnectedMember": "계정 관리자에게 설정에서 메일함을 연결해 달라고 요청하세요.",
+      "openSettings": "이메일 설정 열기",
+      "from": "보내는 사람: {sender}",
+      "to": "받는 사람",
+      "toPlaceholder": "name@example.com",
+      "cc": "참조",
+      "ccPlaceholder": "주소는 쉼표로 구분하세요",
+      "subject": "제목",
+      "message": "메시지",
+      "plainTextNote": "일반 텍스트로 전송됩니다",
+      "readOnly": "현재 역할로는 이메일을 보낼 수 없습니다",
+      "sending": "보내는 중...",
+      "send": "보내기",
+      "sent": "이메일을 보냈습니다",
+      "sentNotLogged": "이메일을 보냈지만 기록에 저장하지 못했습니다",
+      "sendFailed": "이메일을 보내지 못했습니다"
+    },
+    "history": {
+      "failed": "실패",
+      "to": "받는 사람",
+      "cc": "참조",
+      "fromLabel": "보내는 사람",
+      "attempted": "시도",
+      "sentLabel": "보냄",
+      "by": "{name} 님이 보냄",
+      "loading": "이메일을 불러오는 중",
+      "loadFailed": "이메일을 불러오지 못했습니다",
+      "loadMore": "더 보기"
+    },
+    "contactDialog": {
+      "title": "{name}에게 이메일 보내기",
+      "previous": "이전 이메일",
+      "empty": "이 연락처에 보낸 이메일이 아직 없습니다",
+      "newEmail": "새 이메일"
+    },
+    "page": {
+      "title": "이메일",
+      "subtitle": "팀이 Closer에서 연락처에 보낸 모든 이메일입니다.",
+      "search": "제목 또는 받는 사람 검색",
+      "compose": "작성",
+      "listLabel": "보낸 이메일",
+      "noResults": "검색과 일치하는 이메일이 없습니다",
+      "empty": "아직 보낸 이메일이 없습니다",
+      "back": "모든 이메일",
+      "selectPrompt": "읽을 이메일을 선택하세요",
+      "composeTitle": "새 이메일",
+      "composeDesc": "주소가 연락처에 등록되어 있으면 이메일이 해당 연락처에 추가됩니다."
     }
   }
 }

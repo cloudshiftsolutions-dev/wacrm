@@ -48,6 +48,7 @@ import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import { ContactReferralSourceLine } from '@/components/contacts/contact-referral-source';
+import { ContactEmailDialog } from '@/components/email/contact-email-dialog';
 
 function QuickAction({
   label,
@@ -127,6 +128,8 @@ export function ContactDetailView({
   // find-or-creates the conversation, so no inbound message is required.
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [sendingTemplate, setSendingTemplate] = useState(false);
+  // Email — opens the in-app composer with this contact's earlier emails.
+  const [emailOpen, setEmailOpen] = useState(false);
 
   // Details tab
   const [editName, setEditName] = useState('');
@@ -498,7 +501,7 @@ export function ContactDetailView({
                   />
                   <QuickAction
                     label={t('quick.email')}
-                    href={contact.email ? `mailto:${contact.email}` : undefined}
+                    onClick={contact.email ? () => setEmailOpen(true) : undefined}
                     icon={<Mail className="size-4" />}
                   />
                   <QuickAction
@@ -523,9 +526,13 @@ export function ContactDetailView({
                   </DetailRow>
                   <DetailRow label={t('email')}>
                     {contact.email ? (
-                      <a href={`mailto:${contact.email}`} className="break-all text-primary hover:underline">
+                      <button
+                        type="button"
+                        onClick={() => setEmailOpen(true)}
+                        className="break-all text-left text-primary hover:underline"
+                      >
                         {contact.email}
-                      </a>
+                      </button>
                     ) : (
                       '--'
                     )}
@@ -900,6 +907,13 @@ export function ContactDetailView({
         open={templatePickerOpen}
         onOpenChange={setTemplatePickerOpen}
         onSelect={handleSendTemplate}
+      />
+    )}
+    {contact?.email && (
+      <ContactEmailDialog
+        open={emailOpen}
+        onOpenChange={setEmailOpen}
+        contact={{ id: contact.id, name: contact.name ?? null, email: contact.email }}
       />
     )}
     </>
