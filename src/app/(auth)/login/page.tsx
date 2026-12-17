@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ssoNextPath } from "@/lib/genesis/sso";
 import { PasswordInput } from "@/components/auth/password-input";
 import {
   AuthShell,
@@ -34,6 +35,10 @@ function LoginPageInner() {
   // account. After a successful sign-in we send them to the join
   // page to accept rather than to /dashboard.
   const inviteToken = searchParams.get("invite");
+  // Set when the Genesis app sent someone here to sign in with Closer:
+  // after signing in they go back through the hand-off route. Nothing
+  // else is accepted as a destination.
+  const ssoNext = ssoNextPath(searchParams.get("next"));
   const t = useTranslations("LoginPage");
   // Set by /auth/callback when an emailed link (confirmation, password
   // reset) could not be turned into a session — see src/lib/auth/callback.ts.
@@ -75,7 +80,9 @@ function LoginPageInner() {
     // back to /login — which looks like the page "just refreshing"
     // instead of signing in (issue #365). Mirrors the deliberate full
     // reload the invite-accept flow already uses in join/[token].
-    const destination = inviteToken
+    const destination = ssoNext
+      ? ssoNext
+      : inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
       : "/dashboard";
     window.location.href = destination;
