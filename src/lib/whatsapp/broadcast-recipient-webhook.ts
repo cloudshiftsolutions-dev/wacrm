@@ -67,7 +67,33 @@ export async function applyBroadcastRecipientStatus(
     console.error('Error updating broadcast recipient status:', error);
     return 'error';
   }
-  return data && data.length > 0 ? 'updated' : 'skipped';
+
+  // Meta does not promise "delivered" before "read": the read receipt
+  // can arrive first, or alone. The status above only ever moves
+  // forward, so without this the Delivered time stayed empty for a
+  // message that was plainly delivered. Fill it once, never overwrite:
+  //   - read with no delivered yet  -> delivered at the read time
+  //   - a late delivered after read -> its own (earlier) time
+  let filled = 0;
+  if (event.status === 'delivered' || event.status === 'read') {
+    const ids = owned.map((recipient) => recipient.id);
+    const { data: stamped, error: stampError } = await db
+      .from('broadcast_recipients')
+      .update({ delivered_at: event.occurredAt })
+      .in('id', ids)
+      .in(
+        'status',
+        event.status === 'read' ? ['read', 'replied'] : ['delivered', 'read', 'replied'],
+      )
+      .is('delivered_at', null)
+      .select('id');
+    if (stampError) {
+      console.error('Error backfilling broadcast delivered_at:', stampError);
+    } else {
+      filled = stamped?.length ?? 0;
+    }
+  }
+  return (data && data.length > 0) || filled > 0 ? 'updated' : 'skipped';
 }
 
 interface LatestBroadcastRecipient {

@@ -11,6 +11,7 @@ interface FakeRow {
   id: string;
   status: string;
   sent_at: string | null;
+  delivered_at?: string | null;
   whatsapp_message_id?: string;
   account_id?: string;
 }
@@ -68,22 +69,32 @@ function makeDb(rows: FakeRow[], options: { failUpdate?: boolean; failLookup?: b
                 ids = values;
                 return chain;
               }
-              return {
+              let onlyNull: keyof FakeRow | null = null;
+              const tail = {
+                is: (nullColumn: keyof FakeRow, value: null) => {
+                  expect(value).toBeNull();
+                  onlyNull = nullColumn;
+                  return tail;
+                },
                 select: () => {
                   updates.push({ filters, allowed: values, patch });
                   if (options.failUpdate) {
                     return Promise.resolve({ data: null, error: { message: 'boom' } });
                   }
                   const matched = rows.filter(
-                    (r) => ids.includes(r.id) && values.includes(r.status)
+                    (r) =>
+                      ids.includes(r.id) &&
+                      values.includes(r.status) &&
+                      (onlyNull === null || (r[onlyNull] ?? null) === null)
                   );
-                  for (const r of matched) r.status = String(patch.status);
+                  for (const r of matched) Object.assign(r, patch);
                   return Promise.resolve({
                     data: matched.map((r) => ({ id: r.id })),
                     error: null,
                   });
                 },
               };
+              return tail;
             },
           };
           return chain;
@@ -115,12 +126,55 @@ describe('applyBroadcastRecipientStatus', () => {
     expect(updates[0].patch).toEqual({ status: 'read', read_at: '2026-10-16T11:00:00.000Z' });
   });
 
-  it('is a no-op when a concurrent webhook already advanced the row', async () => {
-    const rows = [{ id: 'r1', status: 'sent', sent_at: null, whatsapp_message_id: 'wamid.1' }];
+  it('never moves the status backwards when a late delivered follows a read', async () => {
+    const rows: FakeRow[] = [
+      { id: 'r1', status: 'sent', sent_at: null, whatsapp_message_id: 'wamid.1' },
+    ];
     const { db } = makeDb(rows);
     await applyBroadcastRecipientStatus(db, 'acc-1', event('read'));
-    await expect(applyBroadcastRecipientStatus(db, 'acc-1', event('delivered'))).resolves.toBe('skipped');
+    await applyBroadcastRecipientStatus(db, 'acc-1', event('delivered'));
     expect(rows[0].status).toBe('read');
+  });
+
+  it('fills the delivered time when the read receipt arrives first or alone', async () => {
+    const rows: FakeRow[] = [
+      { id: 'r1', status: 'sent', sent_at: null, whatsapp_message_id: 'wamid.1' },
+    ];
+    const { db } = makeDb(rows);
+    await applyBroadcastRecipientStatus(db, 'acc-1', {
+      ...event('read'),
+      occurredAt: '2026-10-16T11:05:00.000Z',
+    });
+    expect(rows[0]).toMatchObject({
+      status: 'read',
+      read_at: '2026-10-16T11:05:00.000Z',
+      delivered_at: '2026-10-16T11:05:00.000Z',
+    });
+  });
+
+  it('keeps the real delivered time once it is known', async () => {
+    const rows: FakeRow[] = [
+      { id: 'r1', status: 'sent', sent_at: null, whatsapp_message_id: 'wamid.1' },
+    ];
+    const { db } = makeDb(rows);
+    await applyBroadcastRecipientStatus(db, 'acc-1', {
+      ...event('delivered'),
+      occurredAt: '2026-10-16T11:01:00.000Z',
+    });
+    await applyBroadcastRecipientStatus(db, 'acc-1', {
+      ...event('read'),
+      occurredAt: '2026-10-16T11:05:00.000Z',
+    });
+    // A duplicate delivered receipt later must not overwrite it either.
+    await applyBroadcastRecipientStatus(db, 'acc-1', {
+      ...event('delivered'),
+      occurredAt: '2026-10-16T11:09:00.000Z',
+    });
+    expect(rows[0]).toMatchObject({
+      status: 'read',
+      delivered_at: '2026-10-16T11:01:00.000Z',
+      read_at: '2026-10-16T11:05:00.000Z',
+    });
   });
 
   it('refuses failed once the recipient was delivered', async () => {

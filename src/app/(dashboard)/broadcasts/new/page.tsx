@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { TemplateBubble } from '@/components/broadcasts/template-bubble';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import type { AudienceConfig } from '@/lib/broadcast-audience';
+import { draftColumns, draftFromRow } from '@/lib/broadcast-draft';
 import { phoneCountryOptions } from '@/lib/contacts/phone-country';
 import {
   settingsGhostButtonClass,
@@ -47,8 +48,21 @@ const steps = [
 const chipClass =
   'inline-flex h-6 items-center gap-1.5 rounded-[6px] border border-border px-2 text-xs whitespace-nowrap text-muted-foreground';
 
+// `useSearchParams` (for `?draft=`) needs a Suspense boundary or the
+// production build fails on this page.
 export default function NewBroadcastPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewBroadcastWizard />
+    </Suspense>
+  );
+}
+
+function NewBroadcastWizard() {
   const router = useRouter();
+  /** Set when the wizard was opened from a saved draft (`?draft=<id>`). */
+  const draftId = useSearchParams().get('draft');
+  const [draftLoaded, setDraftLoaded] = useState(!draftId);
   const t = useTranslations('Broadcasts.new');
   const tw = useTranslations('Broadcasts.wizard');
   const locale = useLocale();
@@ -92,6 +106,64 @@ export default function NewBroadcastPage() {
     bodyScrollRef.current?.scrollTo({ top: 0 });
   }, [currentStep]);
 
+  // Reopen a saved draft: put its choices back and land on the first
+  // step that still needs something (a CSV audience needs its file
+  // again; a template may have been deleted or un-approved since).
+  useEffect(() => {
+    if (!draftId) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const { data: row, error } = await supabase
+        .from('broadcasts')
+        .select('id, status, name, template_name, template_language, template_variables, audience_filter')
+        .eq('id', draftId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error || !row || row.status !== 'draft') {
+        toast.error(t('toastDraftGone'));
+        router.replace('/broadcasts');
+        return;
+      }
+      const draft = draftFromRow(row);
+      const { data: found } = await supabase
+        .from('message_templates')
+        .select('*')
+        .eq('name', draft.templateName)
+        .eq('language', draft.templateLanguage)
+        .eq('status', 'APPROVED')
+        .limit(1)
+        .maybeSingle();
+      if (cancelled) return;
+      const restored = (found as MessageTemplate | null) ?? null;
+
+      setName(draft.name);
+      setAudience(draft.audience);
+      setTemplate(restored);
+      if (restored) {
+        setVariables(draft.variables);
+        setHeaderMediaUrl(draft.headerMediaUrl);
+      } else {
+        toast.warning(t('toastDraftTemplateMissing', { name: draft.templateName }));
+      }
+      const valid = [
+        !!restored,
+        isAudienceValid(draft.audience),
+        !!restored &&
+          getUnmappedPlaceholders(restored, draft.variables).length === 0 &&
+          getHeaderMediaError(restored, draft.headerMediaUrl) === null,
+      ];
+      const firstOpen = valid.findIndex((ok) => !ok);
+      setCurrentStep(firstOpen === -1 ? steps.length - 1 : firstOpen);
+      setDraftLoaded(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per draft id; `t` and `router` are stable enough here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftId]);
+
   function goToStep(index: number) {
     if (isProcessing || !canOpen(index)) return;
     setCurrentStep(index);
@@ -114,6 +186,7 @@ export default function NewBroadcastPage() {
         },
         variables,
         headerMediaUrl,
+        draftId: draftId ?? undefined,
       });
       if (interruption === 'lease_lost') toast.warning(t('toastSendTakenOver'));
       if (interruption === 'lease_error') toast.error(t('toastSendInterrupted'));
@@ -155,29 +228,44 @@ export default function NewBroadcastPage() {
       return;
     }
 
-    const { error } = await supabase.from('broadcasts').insert({
-      user_id: user.id,
-      account_id: accountId,
-      name: name.trim(),
-      template_name: template.name,
-      template_language: template.language ?? 'en_US',
-      template_variables: variables,
-      audience_filter: {
-        type: audience.type,
-        tagIds: audience.tagIds,
-        countryCode: audience.countryCode,
-      },
-      status: 'draft',
-      total_recipients: 0,
-      sent_count: 0,
-      delivered_count: 0,
-      read_count: 0,
-      replied_count: 0,
-      failed_count: 0,
+    const columns = draftColumns({
+      name,
+      templateName: template.name,
+      templateLanguage: template.language ?? 'en_US',
+      audience,
+      variables,
+      headerMediaUrl,
     });
 
-    if (error) {
-      toast.error(t('toastFailedDraft', { error: error.message }));
+    let errorMessage: string | null = null;
+    if (draftId) {
+      // Saving again updates the same draft. Guarded on status so a
+      // draft that was sent from another tab is not rewritten.
+      const { data, error } = await supabase
+        .from('broadcasts')
+        .update(columns)
+        .eq('id', draftId)
+        .eq('status', 'draft')
+        .select('id');
+      errorMessage = error?.message ?? (data?.length ? null : t('toastDraftGone'));
+    } else {
+      const { error } = await supabase.from('broadcasts').insert({
+        user_id: user.id,
+        account_id: accountId,
+        ...columns,
+        status: 'draft',
+        total_recipients: 0,
+        sent_count: 0,
+        delivered_count: 0,
+        read_count: 0,
+        replied_count: 0,
+        failed_count: 0,
+      });
+      errorMessage = error?.message ?? null;
+    }
+
+    if (errorMessage) {
+      toast.error(t('toastFailedDraft', { error: errorMessage }));
       return;
     }
     toast.success(t('toastDraftSaved'));
@@ -311,6 +399,14 @@ export default function NewBroadcastPage() {
         : template?.header_media_url || undefined
       : undefined;
 
+  if (!draftLoaded) {
+    return (
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-card dark:bg-background">
+        <Loader2 className="size-5 animate-spin text-muted-foreground" strokeWidth={1.5} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card dark:bg-background">
       {/* Top bar */}
@@ -322,7 +418,7 @@ export default function NewBroadcastPage() {
         >
           <ArrowLeft className="size-4" strokeWidth={1.5} />
         </Link>
-        <h1 className="hidden text-base font-medium text-foreground md:block">{t('title')}</h1>
+        <h1 className="hidden text-base font-medium text-foreground md:block">{draftId ? t('titleDraft') : t('title')}</h1>
         <span className={cn(chipClass, 'min-w-0 lg:hidden')}>
           <span className="truncate">
             {t('stepChip', {

@@ -1034,7 +1034,14 @@
       "viewResults": "Ver resultados",
       "openMenu": "Abrir menú",
       "emptyFilterTitle": "No hay difusiones aquí",
-      "emptyFilterHint": "Elige otra pestaña o crea una nueva difusión"
+      "emptyFilterHint": "Elige otra pestaña o crea una nueva difusión",
+      "continueDraft": "Continuar borrador",
+      "deleteDraft": "Eliminar borrador",
+      "deleteDraftTitle": "¿Eliminar este borrador?",
+      "deleteDraftBody": "\"{name}\" no se ha enviado. Eliminarlo no se puede deshacer.",
+      "draftDeleted": "Borrador eliminado",
+      "draftDeleteFailed": "No se pudo eliminar el borrador",
+      "cancel": "Cancelar"
     },
     "status": {
       "draft": "Borrador",
@@ -1103,7 +1110,8 @@
       "funnelHint": "Cada barra es una parte de los {total} destinatarios",
       "deleteDescription": "Se eliminarán sus resultados por destinatario. Esta acción no se puede deshacer.",
       "pickAnotherStatus": "Elige otro estado",
-      "filterLabel": "Filtrar por estado"
+      "filterLabel": "Filtrar por estado",
+      "continueDraft": "Continuar borrador"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1143,7 +1151,10 @@
         "placeholders": "Variables",
         "filled": "{filled} de {total} completadas",
         "none": "Ninguna"
-      }
+      },
+      "titleDraft": "Continuar borrador",
+      "toastDraftGone": "Este borrador ya se envió o se eliminó.",
+      "toastDraftTemplateMissing": "La plantilla \"{name}\" ya no está disponible. Elige otra."
     },
     "wizard": {
       "next": "Siguiente",
@@ -1299,7 +1310,8 @@
       "fetchRecipientsFailed": "No se pudieron obtener los destinatarios de la difusión",
       "apiRequestFailed": "Falló la solicitud a la API de difusión",
       "noPhoneOnContact": "El contacto no tiene número de teléfono",
-      "unknownError": "Error desconocido"
+      "unknownError": "Error desconocido",
+      "draftAlreadySent": "Este borrador ya se envió o se eliminó."
     }
   },
   "Automations": {

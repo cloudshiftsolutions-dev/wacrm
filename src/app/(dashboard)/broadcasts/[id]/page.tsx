@@ -28,6 +28,7 @@ import {
   Download,
   ChevronDown,
   Trash2,
+  Pencil,
   PlayCircle,
   RotateCcw,
   TriangleAlert,
@@ -392,6 +393,15 @@ export default function BroadcastDetailPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {broadcast.status === 'draft' && (
+              <Button
+                onClick={() => router.push(`/broadcasts/new?draft=${broadcast.id}`)}
+                className="h-9 gap-2 rounded-[8px] bg-foreground px-3 font-medium text-background hover:bg-foreground/90"
+              >
+                <Pencil className="size-4" strokeWidth={1.5} />
+                {t('continueDraft')}
+              </Button>
+            )}
             <Button
               variant="outline"
               onClick={handleExport}

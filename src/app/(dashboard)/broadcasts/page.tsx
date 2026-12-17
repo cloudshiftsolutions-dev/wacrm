@@ -11,7 +11,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { BarChart3, Loader2, MoreHorizontal, Plus, Send } from 'lucide-react';
+import { BarChart3, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
@@ -68,6 +79,29 @@ export default function BroadcastsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>('all');
+  const [draftToDelete, setDraftToDelete] = useState<Broadcast | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function deleteDraft() {
+    if (!draftToDelete) return;
+    setDeleting(true);
+    // Guarded on status: if the draft was sent from another tab in the
+    // meantime, this must not delete a live broadcast.
+    const { data, error: delErr } = await createClient()
+      .from('broadcasts')
+      .delete()
+      .eq('id', draftToDelete.id)
+      .eq('status', 'draft')
+      .select('id');
+    setDeleting(false);
+    if (delErr || !data?.length) {
+      toast.error(t('draftDeleteFailed'));
+    } else {
+      toast.success(t('draftDeleted'));
+    }
+    setDraftToDelete(null);
+    fetchBroadcasts();
+  }
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -306,7 +340,14 @@ export default function BroadcastsPage() {
                 const total = broadcast.total_recipients;
                 const deliveredPct = percent(broadcast.delivered_count, total);
                 const readPct = percent(broadcast.read_count, total);
-                const open = () => router.push(`/broadcasts/${broadcast.id}`);
+                const isDraft = broadcast.status === 'draft';
+                // A draft has no results to show: it reopens in the wizard.
+                const open = () =>
+                  router.push(
+                    isDraft
+                      ? `/broadcasts/new?draft=${broadcast.id}`
+                      : `/broadcasts/${broadcast.id}`,
+                  );
                 return (
                   <div
                     key={broadcast.id}
@@ -419,9 +460,22 @@ export default function BroadcastsPage() {
                             onClick={open}
                             className="h-[34px] gap-2.5 rounded-[6px] px-2.5 text-sm text-foreground"
                           >
-                            <BarChart3 className="size-4" strokeWidth={1.5} />
-                            {t('viewResults')}
+                            {isDraft ? (
+                              <Pencil className="size-4" strokeWidth={1.5} />
+                            ) : (
+                              <BarChart3 className="size-4" strokeWidth={1.5} />
+                            )}
+                            {isDraft ? t('continueDraft') : t('viewResults')}
                           </DropdownMenuItem>
+                          {isDraft && canCreate && (
+                            <DropdownMenuItem
+                              onClick={() => setDraftToDelete(broadcast)}
+                              className="h-[34px] gap-2.5 rounded-[6px] px-2.5 text-sm text-destructive"
+                            >
+                              <Trash2 className="size-4" strokeWidth={1.5} />
+                              {t('deleteDraft')}
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </span>
@@ -432,6 +486,26 @@ export default function BroadcastsPage() {
           )}
         </div>
       </div>
+
+      <AlertDialog
+        open={!!draftToDelete}
+        onOpenChange={(o) => !o && !deleting && setDraftToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deleteDraftTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('deleteDraftBody', { name: draftToDelete?.name ?? '' })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={deleteDraft} disabled={deleting}>
+              {t('deleteDraft')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

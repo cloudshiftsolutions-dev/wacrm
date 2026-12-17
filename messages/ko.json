@@ -1034,7 +1034,14 @@
       "viewResults": "결과 보기",
       "openMenu": "메뉴 열기",
       "emptyFilterTitle": "여기에는 브로드캐스트가 없습니다",
-      "emptyFilterHint": "다른 탭을 선택하거나 새 브로드캐스트를 만드세요"
+      "emptyFilterHint": "다른 탭을 선택하거나 새 브로드캐스트를 만드세요",
+      "continueDraft": "이어서 작성",
+      "deleteDraft": "임시저장 삭제",
+      "deleteDraftTitle": "이 임시저장을 삭제할까요?",
+      "deleteDraftBody": "\"{name}\"은(는) 아직 전송되지 않았습니다. 삭제하면 되돌릴 수 없습니다.",
+      "draftDeleted": "임시저장을 삭제했습니다",
+      "draftDeleteFailed": "임시저장을 삭제하지 못했습니다",
+      "cancel": "취소"
     },
     "status": {
       "draft": "초안",
@@ -1103,7 +1110,8 @@
       "funnelHint": "각 막대는 전체 수신자 {total}명 중 비율입니다",
       "deleteDescription": "수신자별 결과가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
       "pickAnotherStatus": "다른 상태를 선택하세요",
-      "filterLabel": "상태로 필터"
+      "filterLabel": "상태로 필터",
+      "continueDraft": "이어서 작성"
     },
     "new": {
       "title": "새 브로드캐스트",
@@ -1143,7 +1151,10 @@
         "placeholders": "변수",
         "filled": "{total}개 중 {filled}개 입력됨",
         "none": "없음"
-      }
+      },
+      "titleDraft": "임시저장 이어서 작성",
+      "toastDraftGone": "이 임시저장은 이미 전송되었거나 삭제되었습니다.",
+      "toastDraftTemplateMissing": "\"{name}\" 템플릿을 더 이상 사용할 수 없습니다. 다른 템플릿을 선택하세요."
     },
     "wizard": {
       "next": "다음",
@@ -1299,7 +1310,8 @@
       "fetchRecipientsFailed": "브로드캐스트 수신자를 가져오지 못했습니다",
       "apiRequestFailed": "브로드캐스트 API 요청 실패",
       "noPhoneOnContact": "연락처에 전화번호가 없습니다",
-      "unknownError": "알 수 없는 오류"
+      "unknownError": "알 수 없는 오류",
+      "draftAlreadySent": "이 임시저장은 이미 전송되었거나 삭제되었습니다."
     }
   },
   "Automations": {
