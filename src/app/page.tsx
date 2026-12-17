@@ -7,9 +7,9 @@ import { BRAND } from '@/lib/brand';
 // layout keeps everything else out of search results. Signed-in
 // visitors never see it: the middleware sends them to /dashboard.
 export const metadata: Metadata = {
-  title: { absolute: `${BRAND}: a WhatsApp shop that never closes` },
+  title: { absolute: `${BRAND}: every WhatsApp enquiry gets an answer` },
   description:
-    'An AI agent that takes WhatsApp orders and payments in Tamil, Tanglish or English, with a shared team inbox for your staff.',
+    'A shared WhatsApp inbox with an AI agent that answers from your own FAQs, plus pipelines, broadcasts and automations for your team.',
   robots: { index: true, follow: true },
 };
 

@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Bot, CreditCard, Hand, Languages, Package, Smartphone } from 'lucide-react';
+import { BookOpen, Bot, GitBranch, Hand, Smartphone, UsersRound } from 'lucide-react';
 import { BrandMark } from '@/components/brand-mark';
 
 import { AgentChat } from './agent-chat';
-import { AgentShareCard, HandoverCard, OrdersCard, OrdersScreen, PaidToast, TodayCard } from './feature-cards';
-import { BroadcastScreen, InboxScreen, PipelineScreen } from './product-screens';
+import { AgentShareCard, AssignedToast, DealsCard, HandoverCard, TodayCard } from './feature-cards';
+import { AutomationScreen, BroadcastScreen, InboxScreen, PipelineScreen } from './product-screens';
 import { RoiCalculator } from './roi-calculator';
 import { ScreenSwitcher } from './screen-switcher';
 import { BRAND } from '@/lib/brand';
@@ -12,22 +12,22 @@ import './marketing.css';
 
 /** Real capabilities, set under the hero where a template would put invented stats. */
 const FACTS = [
-  { icon: Languages, label: 'Tamil, Tanglish and English' },
-  { icon: CreditCard, label: 'Razorpay links in the chat' },
+  { icon: BookOpen, label: 'Answers from your own FAQs' },
   { icon: Smartphone, label: 'Your own WhatsApp number' },
+  { icon: UsersRound, label: 'Roles for the whole team' },
 ] as const;
 
 const PILLARS = [
-  { icon: Bot, title: 'Sells in the chat', line: 'Answers, builds the cart and takes the address.' },
+  { icon: Bot, title: 'Answers enquiries', line: 'Replies from your FAQs and policies, at any hour.' },
   { icon: Hand, title: 'Hands over to staff', line: 'Any chat moves to a person in one tap.' },
-  { icon: Package, title: 'Tracks every order', line: 'Payment, packing and dispatch in one list.' },
+  { icon: GitBranch, title: 'Tracks every deal', line: 'From first message to won, in one pipeline.' },
 ] as const;
 
 const ROWS = [
   {
     id: 'agent',
-    title: 'It sells while you sleep',
-    line: 'Prices and stock come from your catalogue. Paid only when Razorpay says so.',
+    title: 'It answers while you sleep',
+    line: 'Replies come from the FAQs and policies you add, with a limit per chat.',
     card: <AgentShareCard />,
   },
   {
@@ -37,28 +37,32 @@ const ROWS = [
     card: <HandoverCard />,
   },
   {
-    id: 'orders',
-    title: 'Orders, payments and dispatch together',
-    line: 'Every chat that ends in a sale lands in one order list.',
-    card: <OrdersCard />,
+    id: 'deals',
+    title: 'Every enquiry becomes a deal',
+    line: 'Stage, value and owner on one board, beside the chat it came from.',
+    card: <DealsCard />,
   },
 ] as const;
 
 const QUESTIONS = [
   [
     'Is this the official WhatsApp Business API?',
-    'No. Your number is linked as a device, like WhatsApp Web, so there are no templates to approve. Keep broadcasts to people who know you: WhatsApp limits numbers that spam.',
+    'You can use either. Connect the official WhatsApp Business API, or link your number as a device, like WhatsApp Web.',
   ],
   [
-    'Can the AI quote a wrong price?',
-    'It reads prices, sizes and stock from your catalogue in every reply, and totals come from checkout.',
+    'Where do the agent’s answers come from?',
+    'From the FAQs, policies and documents you add. When it cannot answer, it hands the chat to your team.',
   ],
   [
     'What happens when a customer complains?',
     'The agent hands the chat to your team and tells the customer a person will reply.',
   ],
-  ['Can I switch the agent off?', 'Yes, for one chat or for the whole shop, in one click.'],
+  ['Can I switch the agent off?', 'Yes, for one chat or for the whole account, in one click.'],
   ['Who sees the conversations?', 'Your team, in one inbox with roles: owner, admin, agent and viewer.'],
+  [
+    'Does it take orders and payments?',
+    'Not Closer itself. Genesis, our sales agent and order system, does that and works beside Closer on the same number.',
+  ],
 ] as const;
 
 function Brand() {
@@ -106,8 +110,8 @@ export function LandingPage() {
         <section className="lp-hero lp-hero-v3">
           <div className="lp-container lp-hero-grid">
             <div className="lp-hero-copy">
-              <h1>Your WhatsApp shop never closes.</h1>
-              <p className="lp-lead">An AI agent takes orders and payments while your team watches.</p>
+              <h1>Every WhatsApp enquiry gets an answer.</h1>
+              <p className="lp-lead">An AI agent replies from your FAQs. Your team closes the deal.</p>
               <div className="lp-actions">
                 <Link href="/signup" className="lp-btn lp-btn-primary">
                   Create account
@@ -128,7 +132,7 @@ export function LandingPage() {
             <div className="lp-stage lp-hero-stage">
               <AgentChat />
               <TodayCard className="lp-float lp-float-a" />
-              <PaidToast className="lp-float lp-float-b" />
+              <AssignedToast className="lp-float lp-float-b" />
             </div>
           </div>
         </section>
@@ -137,16 +141,16 @@ export function LandingPage() {
           <div className="lp-container">
             <div className="lp-head lp-head-center">
               <h2 id="lp-app">The agent and your team, in one app</h2>
-              <p className="lp-lead">Chats, orders, deals and broadcasts, from one WhatsApp number.</p>
+              <p className="lp-lead">Chats, deals, broadcasts and automations, from one WhatsApp number.</p>
             </div>
             <div className="lp-stage lp-app-stage">
               <ScreenSwitcher
                 label="App screens"
                 tabs={[
                   { id: 'inbox', label: 'Inbox', panel: <InboxScreen className="lp-screen-wide" /> },
-                  { id: 'orders', label: 'Orders', panel: <OrdersScreen className="lp-screen-wide" /> },
                   { id: 'pipeline', label: 'Pipeline', panel: <PipelineScreen className="lp-screen-wide" /> },
                   { id: 'broadcasts', label: 'Broadcasts', panel: <BroadcastScreen className="lp-screen-wide" /> },
+                  { id: 'automations', label: 'Automations', panel: <AutomationScreen className="lp-screen-wide" /> },
                 ]}
               />
             </div>
@@ -182,7 +186,7 @@ export function LandingPage() {
         <section className="lp-section-s" aria-labelledby="lp-strip">
           <div className="lp-container">
             <div className="lp-strip">
-              <h2 id="lp-strip">See what it is worth for your shop.</h2>
+              <h2 id="lp-strip">See what it is worth for your business.</h2>
               <a href="#roi" className="lp-btn lp-btn-outline lp-btn-sm">
                 Work it out
               </a>
@@ -208,7 +212,7 @@ export function LandingPage() {
             <div className="lp-faq-grid">
               <aside className="lp-ask">
                 <p className="lp-ask-title">Try it on your own number.</p>
-                <p className="lp-ask-line">Link it like WhatsApp Web and watch the first chat come in.</p>
+                <p className="lp-ask-line">Connect it and watch the first chat come in.</p>
                 <Link href="/signup" className="lp-btn lp-btn-primary">
                   Create account
                 </Link>
@@ -228,7 +232,7 @@ export function LandingPage() {
         <section className="lp-section-s lp-finale" aria-labelledby="lp-close">
           <div className="lp-container">
             <div className="lp-head lp-head-center">
-              <h2 id="lp-close">Open for orders tonight.</h2>
+              <h2 id="lp-close">Answer your next enquiry tonight.</h2>
               <div className="lp-actions">
                 <Link href="/signup" className="lp-btn lp-btn-primary">
                   Create account
@@ -239,7 +243,7 @@ export function LandingPage() {
               </div>
             </div>
             <div className="lp-stage lp-finale-stage">
-              <OrdersScreen className="lp-finale-screen" />
+              <PipelineScreen className="lp-finale-screen" />
             </div>
           </div>
         </section>
@@ -250,7 +254,7 @@ export function LandingPage() {
           <div className="lp-footer-cols">
             <div className="lp-footer-brand">
               <Brand />
-              <p>An AI sales agent and team inbox for WhatsApp shops.</p>
+              <p>An AI agent and team inbox for businesses on WhatsApp.</p>
             </div>
             <nav aria-label="Product" className="lp-footer-col">
               <p>Product</p>

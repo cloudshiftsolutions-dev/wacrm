@@ -15,8 +15,8 @@ const FIELDS: { key: Key; label: string; unit: string; min: number; max: number;
   { key: 'share', label: 'Chats the agent can fully handle', unit: '%', min: 0, max: 100, step: 5 },
   { key: 'wage', label: 'Staff cost per hour', unit: '₹', min: 0, max: 5000, step: 10 },
   { key: 'late', label: 'Enquiries a day after closing time', unit: '', min: 0, max: 500, step: 1 },
-  { key: 'convert', label: 'Of those, how many would order', unit: '%', min: 0, max: 100, step: 5 },
-  { key: 'order', label: 'Average order value', unit: '₹', min: 0, max: 100000, step: 50 },
+  { key: 'convert', label: 'Of those, how many would become customers', unit: '%', min: 0, max: 100, step: 5 },
+  { key: 'order', label: 'Average sale value', unit: '₹', min: 0, max: 100000, step: 50 },
 ];
 
 const START: Record<Key, number> = {
@@ -88,14 +88,14 @@ export function RoiCalculator() {
             </dd>
           </div>
           <div>
-            <dt>Orders taken after closing</dt>
+            <dt>Enquiries answered after closing</dt>
             <dd>
-              {whole.format(lateOrders)} orders, worth {rupees.format(lateSales)}
+              {whole.format(lateOrders)} new customers, worth {rupees.format(lateSales)}
             </dd>
           </div>
         </dl>
         <p id={`${id}-note`} className="lp-roi-note">
-          An estimate from your numbers over {DAYS} days, not a promise. Change any figure to match your shop.
+          An estimate from your numbers over {DAYS} days, not a promise. Change any figure to match your business.
         </p>
       </div>
     </div>

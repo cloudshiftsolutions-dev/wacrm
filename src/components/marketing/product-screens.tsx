@@ -46,12 +46,12 @@ function Screen({
 }
 
 const CONVERSATIONS = [
-  { name: 'Meera', preview: 'Can I change the delivery slot?', time: '10:42', unread: 2, active: true },
+  { name: 'Meera', preview: 'Can someone come tomorrow morning?', time: '10:42', unread: 2, active: true },
   { name: 'Arjun', preview: 'Payment done, sharing the receipt', time: '10:31', unread: 1 },
-  { name: 'Fatima', preview: 'Do you have this in a larger size?', time: '09:58' },
+  { name: 'Fatima', preview: 'Do you also install water purifiers?', time: '09:58' },
   { name: 'Daniel', preview: 'Thanks, that works for me', time: '09:20' },
-  { name: 'Sofia', preview: 'Is the weekend offer still on?', time: 'Mon' },
-  { name: 'Kiran', preview: 'Please send the catalogue', time: 'Mon' },
+  { name: 'Sofia', preview: 'Is the monthly plan still available?', time: 'Mon' },
+  { name: 'Kiran', preview: 'Please send your price list', time: 'Mon' },
 ];
 
 export function InboxScreen({ className }: { className?: string }) {
@@ -102,16 +102,16 @@ export function InboxScreen({ className }: { className?: string }) {
 
           <div className="sc-messages">
             <p className="sc-bubble">
-              Hi, my order is due today. Can I change the delivery slot?
+              Hi, my AC is leaking water. Can someone take a look?
               <time>10:38</time>
             </p>
             <p className="sc-note">Assigned to Kavya</p>
             <p className="sc-bubble sc-bubble-out">
-              Of course. We have 2 pm to 4 pm or 6 pm to 8 pm free.
+              Of course. We have 10 am or 4 pm free tomorrow.
               <time>10:40</time>
             </p>
             <p className="sc-bubble">
-              6 to 8 please.
+              10 am please.
               <time>10:42</time>
             </p>
           </div>
@@ -137,32 +137,32 @@ const STAGES = [
   {
     name: 'New lead',
     deals: [
-      { title: 'Office lunch order', who: 'Meera', value: '₹12,000' },
-      { title: 'Birthday hamper', who: 'Sofia', value: '₹4,000' },
-      { title: 'Monthly subscription', who: 'Kiran', value: '₹6,000' },
-      { title: 'School canteen trial', who: 'Daniel', value: '₹9,000' },
+      { title: 'AC service, 2 units', who: 'Meera', value: '₹1,200' },
+      { title: 'Water purifier install', who: 'Sofia', value: '₹2,500' },
+      { title: 'Kitchen plumbing', who: 'Kiran', value: '₹1,800' },
+      { title: 'Fan installation', who: 'Daniel', value: '₹900' },
     ],
   },
   {
     name: 'Qualified',
     deals: [
-      { title: 'Wedding catering', who: 'Arjun', value: '₹80,000' },
-      { title: 'Cafe wholesale', who: 'Daniel', value: '₹30,000' },
-      { title: 'Housewarming order', who: 'Fatima', value: '₹7,000' },
+      { title: 'Office deep clean', who: 'Arjun', value: '₹15,000' },
+      { title: 'Annual maintenance plan', who: 'Daniel', value: '₹6,000' },
+      { title: 'Geyser repair', who: 'Fatima', value: '₹1,500' },
     ],
   },
   {
     name: 'Proposal sent',
     deals: [
-      { title: 'Corporate gifting', who: 'Fatima', value: '₹50,000' },
-      { title: 'Festival stall', who: 'Meera', value: '₹20,000' },
+      { title: 'Apartment block contract', who: 'Fatima', value: '₹80,000' },
+      { title: 'Clinic AC servicing', who: 'Meera', value: '₹20,000' },
     ],
   },
   {
     name: 'Won',
     deals: [
-      { title: 'Team offsite snacks', who: 'Arjun', value: '₹15,000' },
-      { title: 'Anniversary cake', who: 'Sofia', value: '₹3,000' },
+      { title: 'Showroom maintenance', who: 'Arjun', value: '₹30,000' },
+      { title: 'Washing machine repair', who: 'Sofia', value: '₹1,100' },
     ],
   },
 ];
@@ -217,14 +217,14 @@ export function BroadcastScreen({ className }: { className?: string }) {
     >
       <div className="sc-broadcast" aria-hidden="true">
         <div className="sc-preview">
-          <span className="sc-strong">Weekend offer</span>
+          <span className="sc-strong">Summer service offer</span>
           <p className="sc-bubble sc-bubble-out">
-            Hi Meera, our weekend menu is open. Reply MENU to see it.
+            Hi Meera, summer AC servicing is open. Reply BOOK to pick a time.
             <time>Sat 09:00</time>
           </p>
           <span className="sc-chip">
             <Tag size={16} />
-            Sent to tag: regulars
+            Sent to tag: past customers
           </span>
         </div>
         <div className="sc-report">
@@ -310,12 +310,12 @@ export function AiDraftScreen({ className }: { className?: string }) {
   return (
     <Screen
       slot="ai-draft"
-      label="An AI draft: a customer asks about Sunday delivery, and a suggested reply is ready to send or edit."
+      label="An AI draft: a customer asks about Sunday visits, and a suggested reply is ready to send or edit."
       className={className}
     >
       <div className="sc-draft-screen" aria-hidden="true">
         <p className="sc-bubble">
-          Hi, I’d like to order for a family lunch.
+          Hi, I’d like to get my AC serviced.
           <time>11:02</time>
         </p>
         <p className="sc-bubble sc-bubble-out">
@@ -323,7 +323,7 @@ export function AiDraftScreen({ className }: { className?: string }) {
           <time>11:03</time>
         </p>
         <p className="sc-bubble">
-          Do you deliver on Sundays?
+          Do you work on Sundays?
           <time>11:05</time>
         </p>
         <div className="sc-draft">
@@ -332,10 +332,10 @@ export function AiDraftScreen({ className }: { className?: string }) {
               <Sparkles size={16} />
               Draft reply
             </span>
-            <span className="sc-muted">From: Delivery policy</span>
+            <span className="sc-muted">From: Working hours</span>
           </div>
           <p className="sc-draft-text">
-            Yes, we deliver every day, Sundays included, between 9 am and 8 pm.
+            Yes, we work every day, Sundays included, between 9 am and 8 pm.
           </p>
           <div className="sc-draft-actions">
             <span className="sc-action">
