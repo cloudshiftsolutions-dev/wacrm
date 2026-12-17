@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  ClipboardList,
+  GitBranch,
   LayoutDashboard,
   Menu,
   MessageSquare,
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
-  { href: "/genesis/orders", labelKey: "orders", icon: ClipboardList },
+  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
   { href: "/contacts", labelKey: "contacts", icon: Users },
 ] as const;
 

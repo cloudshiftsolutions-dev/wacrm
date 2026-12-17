@@ -1,4 +1,4 @@
-/** Browser client for the Genesis screens. Talks to this app's /api/genesis only. */
+/** Browser client for Genesis. Talks to this app's /api/genesis only. */
 
 export class GenesisError extends Error {
   constructor(
@@ -80,16 +80,9 @@ export async function genesis<T>(
   return (await (await request(`/api/genesis/oms${path}`, init)).json()) as T;
 }
 
-export async function genesisBlob(path: string): Promise<Blob> {
-  return (await request(`/api/genesis/oms${path}`, {})).blob();
-}
-
 export async function genesisSession<T>(
   method: 'GET' | 'POST' | 'DELETE',
   body?: unknown
 ): Promise<T> {
   return (await (await request('/api/genesis/session', { method, body })).json()) as T;
 }
-
-export const orderPath = (id: string) => `/orders/${encodeURIComponent(id)}`;
-export const orderHref = (id: string) => `/genesis${orderPath(id)}`;

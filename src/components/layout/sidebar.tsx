@@ -9,8 +9,6 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   Bell,
   Bot,
-  BookOpen,
-  ClipboardList,
   Crown,
   GitBranch,
   LayoutDashboard,
@@ -23,7 +21,6 @@ import {
   Radio,
   Settings,
   Shield,
-  Store,
   User,
   UserCog,
   Users,
@@ -93,7 +90,7 @@ interface NavItem {
    * Purely informational — doesn't affect routing or access.
    */
   beta?: boolean;
-  /** Match the path exactly (for section roots like /genesis). */
+  /** Match the path exactly, for a section root with pages under it. */
   exact?: boolean;
 }
 
@@ -114,14 +111,6 @@ const navGroups: NavGroup[] = [
       { href: "/contacts", labelKey: "contacts", icon: Users },
       { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
       { href: "/documents", labelKey: "documents", icon: FolderOpen },
-    ],
-  },
-  {
-    labelKey: "groupShop",
-    items: [
-      { href: "/genesis", labelKey: "shopOverview", icon: Store, exact: true },
-      { href: "/genesis/orders", labelKey: "orders", icon: ClipboardList },
-      { href: "/genesis/catalogue", labelKey: "catalogue", icon: BookOpen },
     ],
   },
   {

@@ -1,51 +1,53 @@
-# Genesis screens
+# Closer and Genesis
 
-The **Genesis** item in the sidebar shows the WhatsApp sales agent's orders,
-paused chats, catalogue, channels and staff. The data lives in Genesis; this
-app only displays it and passes changes on.
+Genesis (the WhatsApp sales agent and order system) is a separate product with
+its own app. Closer has no Genesis screens. The two are linked only through the
+endpoints below, and a company that does not use Genesis sets none of this.
 
-## Connect
+## Settings
 
-1. Set `GENESIS_API_URL` to the address of the Genesis API, without a trailing
-   slash. It is read at runtime by the server, so a restart is enough.
-2. Make sure `ENCRYPTION_KEY` is set. It also protects the Genesis session.
-3. Open **Genesis** and sign in with a Genesis staff account. It is separate
-   from the CRM login, and its role decides what each person can see and change.
+| Setting | What it is |
+| --- | --- |
+| `GENESIS_API_URL` | Address of the Genesis API, no trailing slash. |
+| `GENESIS_SSO_SECRET` | Secret shared with Genesis (its `CRM_SSO_SECRET`), 32 or more characters. |
+| `GENESIS_APP_URL` | Address of the Genesis app. Several may be listed, separated by commas. |
+| `ENCRYPTION_KEY` | Already required by Closer; it also protects the Genesis session cookie. |
 
-Without `GENESIS_API_URL` the page says it is not connected. Nothing else in
-the CRM changes.
+All are read at runtime by the server, so a restart is enough.
 
-## How it works
+## One login: "Sign in with Closer"
 
-- The browser calls `/api/genesis/...` on this app. The server checks the CRM
-  session, adds the Genesis token and forwards the request to `/oms/...`.
-- The token is kept in an encrypted, httpOnly cookie tied to the CRM user, so
-  page scripts cannot read it and the next person to sign in does not get it.
-- Sign-in endpoints are not reachable through the forwarding route.
+Staff use their Closer email and password for both products.
 
-The sender details on the 4×6 packing label are typed in the print dialog and
-remembered on that device, separately for each business.
+1. The Genesis app sends the browser to
+   `/api/genesis/sso?return=<its login page>`.
+2. Someone not signed in to Closer signs in first and is brought back.
+3. Closer sends the browser back to that page with a one-minute, single-use
+   note in the URL fragment (`#closer_note=...`). The Genesis app exchanges it
+   with Genesis (`POST /oms/auth/crm`) for its own session.
+
+- The note is only sent to an address listed in `GENESIS_APP_URL`. Any other
+  `return` gets a 400 and no redirect.
+- Only a confirmed Closer email is vouched for. Otherwise the browser goes
+  back with `#closer_error=email_unconfirmed`; with no secret set,
+  `#closer_error=not_configured`.
+- Genesis signs in the staff account with the same email. If there is none,
+  the Genesis app says so; an admin adds the person in its Staff page.
 
 ## Who answers a chat
 
-When Genesis has enquiry routing, each chat belongs to the CRM or to Genesis.
-The inbox header shows a **CRM / Genesis** switch on every chat, and so does
-the open chat under **Genesis → Paused chats**. Choosing Genesis also pauses
-the CRM's own AI on that chat; choosing CRM resumes it unless a teammate is
-assigned. The switch only appears when Genesis is connected, your Genesis role
-may manage chats, and the Genesis API has the `/oms/chats/owner` routes.
+Both products answer the same WhatsApp number. With Genesis's enquiry routing
+on, each chat belongs to Closer (its AI and the team) or to the Genesis agent.
 
-## The CRM's AI and the Genesis agent on one number
-
-Both answer the same WhatsApp number. When `GENESIS_API_URL` and
-`GENESIS_SSO_SECRET` are set, the CRM's AI asks Genesis who has the chat before
-each automatic reply (`GET /crm/chat-owner` on Genesis, signed with the shared
-secret) and stays silent when Genesis has it.
-
-- Genesis may still be deciding about that same message, so it answers once
-  its own turn has finished. With Genesis's routing on, the CRM's AI reply can
-  therefore take a few seconds longer.
-- If Genesis cannot be reached, is slow, has routing off or does not have this
-  route yet, the CRM's AI replies as usual. A customer is never left without
-  an answer because Genesis was down.
-- Replies typed by a person in the inbox are never held back.
+- **Switch in the inbox.** Every chat header has a Closer or Genesis switch.
+  Choosing Genesis also pauses Closer's own AI on that chat; choosing Closer
+  resumes it unless a teammate is assigned. It appears only when Genesis is
+  set up and the person's Genesis role may manage chats. The browser calls
+  `/api/genesis/...` on Closer, which adds the person's Genesis token (kept in
+  an encrypted, httpOnly cookie) and forwards the request.
+- **Closer's AI asks first.** Before each automatic reply, Closer asks Genesis
+  who has the chat (`GET /crm/chat-owner`, signed with the shared secret) and
+  stays silent when Genesis has it. Genesis answers once its own turn on that
+  message has finished, so the reply can take a few seconds longer. If
+  Genesis cannot be reached, is slow, has routing off or lacks the route,
+  Closer's AI replies as usual. Replies typed by a person are never held back.
