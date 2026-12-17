@@ -827,6 +827,8 @@ export async function processMessage(
       // Lets the bot show "typing…" (and mark the message read) while
       // the reply is generated.
       inboundMessageId: message.id,
+      // Lets the bot ask Genesis whether it has this chat (shared number).
+      contactPhone: contactRecord.phone ?? undefined,
     })
   }
 
