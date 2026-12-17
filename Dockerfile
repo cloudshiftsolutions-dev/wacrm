@@ -32,7 +32,10 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_APP_LOCALE=$NEXT_PUBLIC_APP_LOCALE \
     NEXT_TELEMETRY_DISABLED=1
 
-RUN npm run build
+# Turbopack's native workers SIGSEGV in this BuildKit worker: Alpine,
+# four worker threads, and the worker's 64MB /dev/shm. Webpack compiles
+# the same app without those workers.
+RUN npx next build --webpack
 
 # ---------------------------------------------------------------
 # Stage 3 — minimal runtime (standalone output)
