@@ -3,6 +3,9 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/session-user';
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption';
+import { genesisBaseUrl, genesisSsoSecret } from './env';
+
+export { genesisBaseUrl, genesisSsoSecret };
 
 /**
  * Server side of the Genesis screens.
@@ -21,19 +24,6 @@ const COOKIE = 'genesis_session';
 const COOKIE_PATH = '/api/genesis';
 const REQUEST_TIMEOUT_MS = 30_000;
 
-/** Base URL of the Genesis API, or null when this deployment has none. */
-export function genesisBaseUrl(): string | null {
-  const raw = process.env.GENESIS_API_URL?.trim();
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-    return url.href.replace(/\/+$/, '');
-  } catch {
-    return null;
-  }
-}
-
 export type GenesisErrorCode =
   | 'not_configured'
   | 'crm_session'
@@ -41,14 +31,7 @@ export type GenesisErrorCode =
   | 'genesis_no_staff'
   | 'unreachable';
 
-const SSO_SECRET_MIN_LENGTH = 32;
 const SSO_NOTE_SECONDS = 60;
-
-/** Secret shared with Genesis for CRM sign-in, or null when it is off. */
-export function genesisSsoSecret(): string | null {
-  const secret = process.env.GENESIS_SSO_SECRET?.trim();
-  return secret && secret.length >= SSO_SECRET_MIN_LENGTH ? secret : null;
-}
 
 /**
  * A note for Genesis's POST /oms/auth/crm: an HS256 JWT naming the CRM user's

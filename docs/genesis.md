@@ -34,3 +34,18 @@ the open chat under **Genesis → Paused chats**. Choosing Genesis also pauses
 the CRM's own AI on that chat; choosing CRM resumes it unless a teammate is
 assigned. The switch only appears when Genesis is connected, your Genesis role
 may manage chats, and the Genesis API has the `/oms/chats/owner` routes.
+
+## The CRM's AI and the Genesis agent on one number
+
+Both answer the same WhatsApp number. When `GENESIS_API_URL` and
+`GENESIS_SSO_SECRET` are set, the CRM's AI asks Genesis who has the chat before
+each automatic reply (`GET /crm/chat-owner` on Genesis, signed with the shared
+secret) and stays silent when Genesis has it.
+
+- Genesis may still be deciding about that same message, so it answers once
+  its own turn has finished. With Genesis's routing on, the CRM's AI reply can
+  therefore take a few seconds longer.
+- If Genesis cannot be reached, is slow, has routing off or does not have this
+  route yet, the CRM's AI replies as usual. A customer is never left without
+  an answer because Genesis was down.
+- Replies typed by a person in the inbox are never held back.

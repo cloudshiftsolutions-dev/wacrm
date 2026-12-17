@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  genesisHasChat: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
@@ -31,6 +32,9 @@ vi.mock('@/lib/flows/meta-send', () => ({
 }))
 vi.mock('@/lib/whatsapp/meta-api', () => ({
   sendTypingIndicator: h.sendTypingIndicator,
+}))
+vi.mock('@/lib/genesis/chat-owner-service', () => ({
+  genesisHasChat: h.genesisHasChat,
 }))
 vi.mock('./admin-client', () => ({
   supabaseAdmin: () => ({
@@ -134,6 +138,8 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.genesisHasChat.mockReset()
+  h.genesisHasChat.mockResolvedValue(false)
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
@@ -346,5 +352,40 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — Genesis has the chat', () => {
+  const withPhone = { ...ARGS, contactPhone: '919800002222' }
+
+  it('stays silent, without calling the LLM, when Genesis has the chat', async () => {
+    h.genesisHasChat.mockResolvedValue(true)
+    await dispatchInboundToAiReply(withPhone)
+    expect(h.genesisHasChat).toHaveBeenCalledWith({
+      phone: '919800002222',
+      messageId: withPhone.inboundMessageId,
+    })
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.rpcCalls).toEqual([])
+  })
+
+  it('replies when the chat is the CRM\'s', async () => {
+    await dispatchInboundToAiReply(withPhone)
+    expect(h.genesisHasChat).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not ask Genesis when an earlier gate already stopped the reply', async () => {
+    h.state.conv = { ...h.state.conv, assigned_agent_id: 'agent-1' }
+    await dispatchInboundToAiReply(withPhone)
+    expect(h.genesisHasChat).not.toHaveBeenCalled()
+  })
+
+  it('does not ask Genesis when the customer has no phone number', async () => {
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.genesisHasChat).not.toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
   })
 })

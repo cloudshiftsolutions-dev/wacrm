@@ -13,6 +13,7 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { genesisHasChat } from '@/lib/genesis/chat-owner-service'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -26,6 +27,10 @@ interface DispatchArgs {
    *  a typing indicator (which also marks it read) is shown while the
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
+  /** The customer's number. When set, and this deployment is connected
+   *  to Genesis, Genesis is asked whether it has this chat before the
+   *  bot replies. */
+  contactPhone?: string
 }
 
 /**
@@ -41,6 +46,7 @@ interface DispatchArgs {
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
  *   - the per-conversation reply cap is reached
+ *   - the Genesis sales agent has this chat (shared number, routing on)
  *   - there's nothing to reply to
  *
  * The 24h WhatsApp session window is inherently open here — we're
@@ -56,6 +62,7 @@ export async function dispatchInboundToAiReply(
     contactId,
     configOwnerUserId,
     inboundMessageId,
+    contactPhone,
   } = args
 
   try {
@@ -95,6 +102,18 @@ export async function dispatchInboundToAiReply(
 
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
+
+    // The Genesis sales agent shares this number. If it has this chat
+    // (an order is under way), it answers and we stay silent. Asked last
+    // among the cheap gates because Genesis may take a few seconds: it
+    // answers once its own turn on this message has finished. Any
+    // failure means "reply": see genesisHasChat.
+    if (
+      contactPhone &&
+      (await genesisHasChat({ phone: contactPhone, messageId: inboundMessageId }))
+    ) {
+      return
+    }
 
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
