@@ -302,6 +302,74 @@ describe("runAutomationsForTrigger — tenant isolation", () => {
   });
 });
 
+describe("create_deal — receiving a message never makes a deal", () => {
+  // An account with a message-triggered `create_deal` automation used to
+  // get a new deal for every WhatsApp message. Deals now come only from
+  // the handshake button in the chat, so the step inserts nothing.
+  const dealAutomation = (triggerType: string) => ({
+    id: "a-deal",
+    account_id: ACCOUNT,
+    user_id: "u1",
+    trigger_type: triggerType,
+    trigger_config: {},
+    is_active: true,
+    execution_count: 0,
+  });
+  const dealStep = () => ({
+    id: "s-deal",
+    automation_id: "a-deal",
+    step_type: "create_deal",
+    step_config: { pipeline_id: "p1", stage_id: "st1", title: "{{ contact.name }}", value: 0 },
+    position: 0,
+    parent_step_id: null,
+    branch: null,
+  });
+
+  it.each(["new_message_received", "first_inbound_message", "new_contact_created"] as const)(
+    "does not touch the deals table on %s",
+    async (triggerType) => {
+      h.state.owned = { id: "c1" };
+      h.state.automations = [dealAutomation(triggerType)];
+      h.state.steps = [dealStep()];
+
+      await runAutomationsForTrigger({
+        accountId: ACCOUNT,
+        triggerType,
+        contactId: "c1",
+        context: { message_text: "hello" },
+      });
+
+      // The automation did run (it logged), but no deal was written.
+      expect(h.state.logInserts).toHaveLength(1);
+      expect(h.state.fromCalls).not.toContain("deals");
+    },
+  );
+
+  it("logs the step as skipped and lets the rest of the automation finish", async () => {
+    h.state.owned = { id: "c1" };
+    h.state.automations = [dealAutomation("new_message_received")];
+    h.state.steps = [dealStep(), { ...updateStep(), automation_id: "a-deal", position: 1 }];
+
+    await runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "new_message_received",
+      contactId: "c1",
+      context: {},
+    });
+
+    const last = h.state.logUpdates.filter((u) => "status" in u).at(-1) as {
+      status: string;
+      steps_executed: { step_type: string; status: string; detail: string }[];
+    };
+    expect(last.status).toBe("success");
+    expect(last.steps_executed[0]).toMatchObject({ step_type: "create_deal", status: "success" });
+    expect(last.steps_executed[0].detail).toMatch(/^skipped/);
+    // The step after it still ran.
+    expect(h.state.updateCalls).toHaveLength(1);
+    expect(h.state.fromCalls).not.toContain("deals");
+  });
+});
+
 describe("automation_logs — status is seeded pessimistically (issue #409)", () => {
   it("writes the log row as 'failed' before any step runs", async () => {
     h.state.owned = { id: "c1" };

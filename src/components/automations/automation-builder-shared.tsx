@@ -92,7 +92,11 @@ export const STEP_META: Record<AutomationStepType, StepMeta> = {
   close_conversation: { label: "close_conversation", icon: CircleSlash, kind: "contact" },
 }
 
-/** Every addable step type, in menu order, under its group. */
+/**
+ * Every addable step type, in menu order, under its group. `create_deal`
+ * is left out: the engine no longer runs it (deals come from the chat's
+ * handshake button), but automations saved with it still show the step.
+ */
 export const STEP_GROUPS: { kind: StepKind; types: AutomationStepType[] }[] = [
   {
     kind: "messages",
@@ -104,7 +108,6 @@ export const STEP_GROUPS: { kind: StepKind; types: AutomationStepType[] }[] = [
       "add_tag",
       "remove_tag",
       "update_contact_field",
-      "create_deal",
       "assign_conversation",
       "close_conversation",
     ],

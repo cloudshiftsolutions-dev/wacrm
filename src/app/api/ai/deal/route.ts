@@ -9,6 +9,7 @@ import { logAiUsage } from '@/lib/ai/usage'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { AiError } from '@/lib/ai/types'
 import {
+  blankDealSuggestion,
   buildDealPrompt,
   parseDealSuggestion,
   transcriptMessage,
@@ -25,8 +26,13 @@ const DEAL_CONTEXT_MESSAGES = 200
  * POST /api/ai/deal  (agent+)
  *
  * Body: { conversation_id }
- * Returns: { suggestion, contact, stages } — a deal read from the chat
+ * Returns: { suggestion, contact, stages, ai } — a deal read from the chat
  * for the agent to check in the deal form. Saves nothing itself.
+ *
+ * This is what the inbox handshake button calls, and that button is the
+ * way a chat becomes a deal, so it must work without an AI key too: with
+ * no AI set up the reply is an empty deal for the same contact (`ai` is
+ * false) and the agent fills the form in by hand.
  */
 export async function POST(request: Request) {
   try {
@@ -72,21 +78,17 @@ export async function POST(request: Request) {
       }
       throw new AiError(t('ai.storedKeyUndecryptable'), { code: 'key_decrypt_failed', status: 400 })
     })
-    if (!config) {
-      return NextResponse.json({ error: t('ai.notConfigured'), code: 'ai_not_configured' }, { status: 400 })
-    }
 
     const [messages, pipelinesRes, stagesRes] = await Promise.all([
-      buildConversationContext(supabase, conversationId, DEAL_CONTEXT_MESSAGES),
+      config
+        ? buildConversationContext(supabase, conversationId, DEAL_CONTEXT_MESSAGES)
+        : Promise.resolve([]),
       supabase.from('pipelines').select('id, name').order('created_at', { ascending: true }),
       supabase
         .from('pipeline_stages')
         .select('*')
         .order('position', { ascending: true }),
     ])
-    if (messages.length === 0) {
-      return NextResponse.json({ error: t('ai.noMessages'), code: 'no_messages' }, { status: 400 })
-    }
     const pipelines = (pipelinesRes.data ?? []) as { id: string; name: string }[]
     const allStages = (stagesRes.data ?? []) as {
       id: string
@@ -96,6 +98,22 @@ export async function POST(request: Request) {
     }[]
     if (pipelines.length === 0) {
       return NextResponse.json({ error: t('ai.noPipeline'), code: 'no_pipeline' }, { status: 400 })
+    }
+
+    // No AI key, or nothing in the chat to read: hand back an empty deal
+    // for this contact rather than refusing.
+    if (!config || messages.length === 0) {
+      const pipelineId = pipelines[0].id
+      return NextResponse.json({
+        suggestion: {
+          ...blankDealSuggestion(contact?.name ?? null),
+          pipeline_id: pipelineId,
+          stage_id: allStages.find((s) => s.pipeline_id === pipelineId)?.id ?? null,
+        },
+        contact,
+        stages: allStages.filter((s) => s.pipeline_id === pipelineId),
+        ai: false,
+      })
     }
 
     const options: StageOption[] = pipelines.flatMap((p) =>
@@ -151,6 +169,7 @@ export async function POST(request: Request) {
       },
       contact,
       stages: allStages.filter((s) => s.pipeline_id === pipelineId),
+      ai: true,
     })
   } catch (err) {
     if (err instanceof AiError) {

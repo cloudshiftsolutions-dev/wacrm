@@ -151,7 +151,8 @@ export function MessageComposer({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
-  // AI deal: the chat is read into a pre-filled deal form to check and save.
+  // Handshake button, the one way a chat becomes a deal: the chat is read
+  // into a pre-filled deal form for this contact, to check and save.
   const [readingDeal, setReadingDeal] = useState(false);
   const [dealDraft, setDealDraft] = useState<{
     pipelineId: string;
@@ -335,13 +336,11 @@ export function MessageComposer({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.suggestion) {
-        toast.error(
-          data.code === "ai_not_configured"
-            ? t("aiNotConfigured")
-            : (data.error ?? t("dealFailed")),
-        );
+        toast.error(data.error ?? t("dealFailed"));
         return;
       }
+      // With no AI set up the route still answers, with an empty deal for
+      // this chat's contact, so the button always opens the form.
       const s = data.suggestion;
       setDealDraft({
         pipelineId: s.pipeline_id,

@@ -15,7 +15,6 @@ import type {
   TagStepConfig,
   UpdateContactFieldStepConfig,
   WaitStepConfig,
-  CreateDealStepConfig,
   AssignConversationStepConfig,
 } from '@/types'
 import { supabaseAdmin } from './admin-client'
@@ -27,7 +26,6 @@ import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { isBlockedDestinationError, pinnedFetch } from '@/lib/webhooks/pinned-fetch'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
-import { APP_CURRENCY } from '@/lib/currency'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -966,25 +964,12 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       return `${cfg.field} updated`
     }
 
-    case 'create_deal': {
-      const cfg = step.step_config as CreateDealStepConfig
-      if (!cfg.pipeline_id || !cfg.stage_id) throw new Error(tErr('needsPipelineStage'))
-      // Always rupees: this deployment trades in one currency, and the
-      // `deals.currency` DB default is still the old USD.
-      await db.from('deals').insert({
-        // Tenancy + audit, same split as automation_logs above.
-        account_id: args.automation.account_id,
-        user_id: args.automation.user_id,
-        pipeline_id: cfg.pipeline_id,
-        stage_id: cfg.stage_id,
-        contact_id: args.contactId,
-        title: interpolate(cfg.title, args),
-        value: cfg.value ?? 0,
-        currency: APP_CURRENCY,
-        status: 'open',
-      })
-      return 'deal created'
-    }
+    case 'create_deal':
+      // Deals are made by a person, from the handshake button in the chat
+      // or on the Pipelines page. A message trigger with this step used to
+      // add a deal for every message received, so the step no longer
+      // inserts; automations saved with it keep running their other steps.
+      return 'skipped: deals are created from the chat, not by automations'
 
     case 'send_webhook': {
       const cfg = step.step_config as SendWebhookStepConfig
