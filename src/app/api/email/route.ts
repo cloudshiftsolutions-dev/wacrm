@@ -3,6 +3,14 @@ import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/acco
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { DecryptionError, EncryptionConfigError } from '@/lib/whatsapp/encryption'
+import { addLinks } from '@/lib/documents/store'
+import { DocumentStorageConfigError } from '@/lib/documents/s3'
+import {
+  loadAttachments,
+  parseDocumentIds,
+  resolveAttachments,
+  type LoadedAttachment,
+} from '@/lib/email/attachments'
 import { loadEmailConfigRow, toSmtpConfig } from '@/lib/email/config'
 import { smtpErrorMessage } from '@/lib/email/errors'
 import { sendSmtpMail, SmtpError, type SmtpConfig } from '@/lib/email/smtp'
@@ -25,11 +33,13 @@ function bad(message: string, code?: string) {
 }
 
 /**
- * GET /api/email?contact_id=&q=&before=
+ * GET /api/email?contact_id=&q=&status=&has_attachments=&before=
  *
  * Emails for the caller's account, newest first. RLS (emails_select)
  * scopes the rows; `contact_id` narrows to one contact, `q` searches
- * subject and recipient, `before` pages by created_at.
+ * subject, recipient and message text, `status` is sent or failed,
+ * `has_attachments=1` keeps emails with files, `before` pages by
+ * created_at.
  */
 export async function GET(request: Request) {
   try {
@@ -40,6 +50,7 @@ export async function GET(request: Request) {
       .from('emails')
       .select(EMAIL_SELECT)
       .order('created_at', { ascending: false })
+      .order('position', { referencedTable: 'email_attachments', ascending: true })
       .limit(PAGE_SIZE + 1)
 
     const contactId = params.get('contact_id')
@@ -51,8 +62,14 @@ export async function GET(request: Request) {
     const search = sanitizeEmailSearch(params.get('q') ?? '')
     if (search) {
       const pattern = search.replace(/_/g, '\\_')
-      query = query.or(`subject.ilike.*${pattern}*,to_email.ilike.*${pattern}*`)
+      query = query.or(
+        `subject.ilike.*${pattern}*,to_email.ilike.*${pattern}*,body_text.ilike.*${pattern}*`,
+      )
     }
+
+    const status = params.get('status')
+    if (status === 'sent' || status === 'failed') query = query.eq('status', status)
+    if (params.get('has_attachments') === '1') query = query.gt('attachment_count', 0)
 
     const before = params.get('before')
     if (before) {
@@ -83,8 +100,10 @@ export async function GET(request: Request) {
  * Send one plain-text email from the account's mailbox and record it.
  * The recipient is either a contact (`contact_id`, whose saved address
  * is used) or a typed address (`to`), which is linked to a contact when
- * exactly that address is on one. A failed send is recorded too, so the
- * history shows the attempt and the mail server's reason.
+ * exactly that address is on one. `document_ids` attaches files that are
+ * already in the documents library; they are linked to the contact. A
+ * failed send is recorded too, so the history shows the attempt and the
+ * mail server's reason.
  */
 export async function POST(request: Request) {
   try {
@@ -136,6 +155,11 @@ export async function POST(request: Request) {
     const cc = parseCcList(body.cc, to)
     if (!cc.ok) return bad(t(`email.${cc.error}`))
 
+    const documentIds = parseDocumentIds(body.document_ids)
+    if (!documentIds.ok) return bad(t(`email.${documentIds.error}`))
+    const attachmentMetas = await resolveAttachments(supabase, accountId, documentIds.value)
+    if (!attachmentMetas.ok) return bad(t(`email.${attachmentMetas.error}`))
+
     const row = await loadEmailConfigRow(accountId)
     if (!row) return bad(t('email.notConfigured'), 'not_configured')
 
@@ -156,6 +180,13 @@ export async function POST(request: Request) {
       .eq('user_id', userId)
       .maybeSingle()
 
+    let attachments: LoadedAttachment[] = []
+    if (attachmentMetas.value.length > 0) {
+      const loaded = await loadAttachments(attachmentMetas.value)
+      if (!loaded.ok) return bad(t(`email.${loaded.error}`))
+      attachments = loaded.value
+    }
+
     let failure: SmtpError | null = null
     let messageId: string | null = null
     try {
@@ -164,6 +195,11 @@ export async function POST(request: Request) {
         cc: cc.value,
         subject: content.value.subject,
         text: content.value.body,
+        attachments: attachments.map((a) => ({
+          filename: a.name,
+          content: a.content,
+          contentType: a.mimeType,
+        })),
       })
       messageId = sent.messageId
     } catch (err) {
@@ -190,10 +226,43 @@ export async function POST(request: Request) {
         sent_by: userId,
         sent_by_name: typeof profile?.full_name === 'string' ? profile.full_name : null,
         sent_at: failure ? null : now,
+        attachment_count: attachments.length,
       })
       .select(EMAIL_SELECT)
       .single()
     if (saveError) console.error('[email POST] history insert error:', saveError)
+
+    if (saved && attachments.length > 0) {
+      const { data: attachmentRows, error: attachError } = await supabaseAdmin()
+        .from('email_attachments')
+        .insert(
+          attachments.map((a, position) => ({
+            email_id: saved.id,
+            document_id: a.documentId,
+            name: a.name,
+            mime_type: a.mimeType,
+            size_bytes: a.size,
+            position,
+          })),
+        )
+        .select('id, document_id, name, mime_type, size_bytes, position')
+      if (attachError) console.error('[email POST] attachment insert error:', attachError)
+      // The row was read back before its attachments existed.
+      saved.attachments = attachmentRows ?? []
+
+      // Keep the files on the contact, so they show under its documents.
+      if (contactId && !failure) {
+        for (const a of attachments) {
+          await addLinks(supabaseAdmin(), {
+            documentId: a.documentId,
+            accountId,
+            userId,
+            contactIds: [contactId],
+            dealIds: [],
+          }).catch((err) => console.error('[email POST] document link skipped:', err))
+        }
+      }
+    }
 
     if (failure) {
       return NextResponse.json(
@@ -211,6 +280,10 @@ export async function POST(request: Request) {
         { error: t('email.encryptionKeyMissing'), code: 'encryption_not_configured' },
         { status: 500 },
       )
+    }
+    if (err instanceof DocumentStorageConfigError) {
+      console.error('[email POST] document storage not configured:', err.message)
+      return NextResponse.json({ error: t('email.storageNotConfigured') }, { status: 500 })
     }
     if (err instanceof Error && err.message.startsWith('email_config')) {
       console.error('[email POST]', err.message)

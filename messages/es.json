@@ -3537,7 +3537,15 @@
         "tls": "No se pudo establecer una conexión segura con el servidor de correo.",
         "rejected": "El servidor de correo rechazó este correo.",
         "unknown": "El servidor de correo devolvió un error."
-      }
+      },
+      "attachmentsInvalid": "Los adjuntos de esta solicitud no son válidos",
+      "attachmentsTooMany": "Puedes adjuntar hasta 10 archivos",
+      "attachmentNotFound": "No se encontró uno de los adjuntos. Quítalo y adjúntalo de nuevo.",
+      "attachmentsTooLarge": "Los adjuntos pueden sumar hasta 15 MB",
+      "storageNotConfigured": "El almacenamiento de archivos no está configurado en este servidor, así que no se pueden enviar adjuntos.",
+      "draftInstructionRequired": "Indica de qué debe tratar el correo",
+      "draftInstructionTooLong": "La instrucción debe tener menos de 2.000 caracteres",
+      "draftUnreadable": "La IA no devolvió un correo. Inténtalo de nuevo."
     }
   },
   "Documents": {
@@ -3709,19 +3717,43 @@
       "send": "Enviar",
       "sent": "Correo enviado",
       "sentNotLogged": "Correo enviado, pero no se pudo guardar en el historial",
-      "sendFailed": "No se pudo enviar el correo"
+      "sendFailed": "No se pudo enviar el correo",
+      "tooManyFiles": "Puedes adjuntar hasta {max} archivos",
+      "filesTooLarge": "Los adjuntos pueden sumar hasta {max}",
+      "uploadFailedReason": "No se pudo adjuntar {name}: {reason}",
+      "uploadFailed": "No se pudo adjuntar {name}",
+      "draftFailed": "No se pudo redactar el correo",
+      "aiLabel": "¿Qué debe decir este correo?",
+      "aiPlaceholder": "p. ej. Haz seguimiento del presupuesto que enviamos la semana pasada y propón una llamada el viernes",
+      "aiReworkNote": "La IA reescribirá lo que ya has escrito",
+      "aiNewNote": "La IA rellena el asunto y el mensaje para que los edites",
+      "aiCancel": "Cancelar",
+      "aiWriting": "Redactando...",
+      "aiWrite": "Redactar correo",
+      "aiButton": "Redactar con IA",
+      "attach": "Adjuntar archivos",
+      "attachments": "Adjuntos",
+      "removeAttachment": "Quitar {name}",
+      "savedToDocuments": "Los archivos adjuntos se guardan en Documentos."
     },
     "history": {
       "failed": "Fallido",
-      "to": "Para",
       "cc": "CC",
-      "fromLabel": "De",
-      "attempted": "Intentado",
-      "sentLabel": "Enviado",
       "by": "por {name}",
       "loading": "Cargando correos",
       "loadFailed": "No se pudieron cargar los correos",
-      "loadMore": "Cargar más"
+      "loadMore": "Cargar más",
+      "attachmentDeleted": "eliminado de Documentos",
+      "toLine": "Para {recipient}",
+      "fromLine": "De {sender}",
+      "attachments": "{count, plural, one {# adjunto} other {# adjuntos}}",
+      "periods": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "thisWeek": "Esta semana",
+        "thisMonth": "Este mes",
+        "earlier": "Anteriores"
+      }
     },
     "contactDialog": {
       "title": "Correo a {name}",
@@ -3731,16 +3763,34 @@
     },
     "page": {
       "title": "Correo",
-      "subtitle": "Todos los correos que tu equipo ha enviado a los contactos desde Closer.",
-      "search": "Buscar por asunto o destinatario",
+      "search": "Buscar por asunto, destinatario o mensaje",
       "compose": "Redactar",
       "listLabel": "Correos enviados",
       "noResults": "Ningún correo coincide con tu búsqueda",
-      "empty": "Aún no se han enviado correos",
+      "empty": {
+        "all": "Aún no se han enviado correos",
+        "sent": "Aún no se han enviado correos",
+        "failed": "No hay correos fallidos",
+        "attachments": "Aún no hay correos con adjuntos"
+      },
       "back": "Todos los correos",
       "selectPrompt": "Selecciona un correo para leerlo",
       "composeTitle": "Nuevo correo",
-      "composeDesc": "Si la dirección pertenece a un contacto, el correo se añade a ese contacto."
+      "composeDesc": "Si la dirección pertenece a un contacto, el correo se añade a ese contacto.",
+      "foldersLabel": "Carpetas de correo",
+      "folders": {
+        "all": "Todo el correo",
+        "sent": "Enviados",
+        "failed": "Fallidos",
+        "attachments": "Con adjuntos"
+      },
+      "mailbox": "Se envía desde",
+      "mailboxNone": "Ningún buzón conectado",
+      "mailboxSettings": "Configuración de correo",
+      "clearSearch": "Borrar búsqueda",
+      "followUp": "Escribir otro correo",
+      "followUpTitle": "Nuevo correo para {name}",
+      "followUpCancel": "Cancelar"
     }
   }
 }

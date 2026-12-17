@@ -3537,7 +3537,15 @@
         "tls": "메일 서버와 보안 연결을 설정할 수 없습니다.",
         "rejected": "메일 서버가 이 이메일을 거부했습니다.",
         "unknown": "메일 서버에서 오류가 발생했습니다."
-      }
+      },
+      "attachmentsInvalid": "이 요청의 첨부 파일이 올바르지 않습니다",
+      "attachmentsTooMany": "파일은 최대 10개까지 첨부할 수 있습니다",
+      "attachmentNotFound": "첨부 파일 중 하나를 찾을 수 없습니다. 삭제한 뒤 다시 첨부하세요.",
+      "attachmentsTooLarge": "첨부 파일은 합계 15MB까지 가능합니다",
+      "storageNotConfigured": "이 서버에 파일 저장소가 설정되지 않아 첨부 파일을 보낼 수 없습니다.",
+      "draftInstructionRequired": "어떤 내용의 이메일인지 입력하세요",
+      "draftInstructionTooLong": "요청 내용은 2,000자 이내로 입력하세요",
+      "draftUnreadable": "AI가 이메일을 작성하지 못했습니다. 다시 시도하세요."
     }
   },
   "Documents": {
@@ -3709,19 +3717,43 @@
       "send": "보내기",
       "sent": "이메일을 보냈습니다",
       "sentNotLogged": "이메일을 보냈지만 기록에 저장하지 못했습니다",
-      "sendFailed": "이메일을 보내지 못했습니다"
+      "sendFailed": "이메일을 보내지 못했습니다",
+      "tooManyFiles": "파일은 최대 {max}개까지 첨부할 수 있습니다",
+      "filesTooLarge": "첨부 파일은 합계 {max}까지 가능합니다",
+      "uploadFailedReason": "{name} 파일을 첨부하지 못했습니다: {reason}",
+      "uploadFailed": "{name} 파일을 첨부하지 못했습니다",
+      "draftFailed": "이메일을 작성하지 못했습니다",
+      "aiLabel": "이 이메일에 어떤 내용을 담을까요?",
+      "aiPlaceholder": "예: 지난주에 보낸 견적을 다시 안내하고 금요일 통화를 제안해 주세요",
+      "aiReworkNote": "AI가 작성된 내용을 다듬습니다",
+      "aiNewNote": "AI가 제목과 메시지를 채워 주며, 이후 수정할 수 있습니다",
+      "aiCancel": "취소",
+      "aiWriting": "작성 중...",
+      "aiWrite": "이메일 작성",
+      "aiButton": "AI로 작성",
+      "attach": "파일 첨부",
+      "attachments": "첨부 파일",
+      "removeAttachment": "{name} 삭제",
+      "savedToDocuments": "첨부한 파일은 문서에 저장됩니다."
     },
     "history": {
       "failed": "실패",
-      "to": "받는 사람",
       "cc": "참조",
-      "fromLabel": "보내는 사람",
-      "attempted": "시도",
-      "sentLabel": "보냄",
       "by": "{name} 님이 보냄",
       "loading": "이메일을 불러오는 중",
       "loadFailed": "이메일을 불러오지 못했습니다",
-      "loadMore": "더 보기"
+      "loadMore": "더 보기",
+      "attachmentDeleted": "문서에서 삭제됨",
+      "toLine": "받는 사람: {recipient}",
+      "fromLine": "보내는 사람: {sender}",
+      "attachments": "{count, plural, other {첨부 파일 #개}}",
+      "periods": {
+        "today": "오늘",
+        "yesterday": "어제",
+        "thisWeek": "이번 주",
+        "thisMonth": "이번 달",
+        "earlier": "이전"
+      }
     },
     "contactDialog": {
       "title": "{name}에게 이메일 보내기",
@@ -3731,16 +3763,34 @@
     },
     "page": {
       "title": "이메일",
-      "subtitle": "팀이 Closer에서 연락처에 보낸 모든 이메일입니다.",
-      "search": "제목 또는 받는 사람 검색",
+      "search": "제목, 받는 사람 또는 메시지 검색",
       "compose": "작성",
       "listLabel": "보낸 이메일",
       "noResults": "검색과 일치하는 이메일이 없습니다",
-      "empty": "아직 보낸 이메일이 없습니다",
+      "empty": {
+        "all": "아직 보낸 이메일이 없습니다",
+        "sent": "아직 보낸 이메일이 없습니다",
+        "failed": "실패한 이메일이 없습니다",
+        "attachments": "첨부 파일이 있는 이메일이 아직 없습니다"
+      },
       "back": "모든 이메일",
       "selectPrompt": "읽을 이메일을 선택하세요",
       "composeTitle": "새 이메일",
-      "composeDesc": "주소가 연락처에 등록되어 있으면 이메일이 해당 연락처에 추가됩니다."
+      "composeDesc": "주소가 연락처에 등록되어 있으면 이메일이 해당 연락처에 추가됩니다.",
+      "foldersLabel": "이메일 폴더",
+      "folders": {
+        "all": "전체 메일",
+        "sent": "보낸 메일",
+        "failed": "실패",
+        "attachments": "첨부 파일 있음"
+      },
+      "mailbox": "보내는 메일함",
+      "mailboxNone": "연결된 메일함이 없습니다",
+      "mailboxSettings": "이메일 설정",
+      "clearSearch": "검색 지우기",
+      "followUp": "이메일 더 쓰기",
+      "followUpTitle": "{name}에게 새 이메일",
+      "followUpCancel": "취소"
     }
   }
 }

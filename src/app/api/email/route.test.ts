@@ -18,6 +18,12 @@ const state = vi.hoisted(() => ({
   sendCalls: [] as unknown[][],
   listFilters: [] as [string, ...unknown[]][],
   listRows: [] as Record<string, unknown>[],
+  attachmentResult: { ok: true, value: [] } as
+    | { ok: true; value: Record<string, unknown>[] }
+    | { ok: false; error: string },
+  loadResult: null as null | { ok: false; error: string },
+  attachmentRows: [] as Record<string, unknown>[],
+  links: [] as Record<string, unknown>[],
 }))
 
 const CONTACT_ID = '11111111-1111-4111-8111-111111111111'
@@ -37,7 +43,7 @@ vi.mock('@/lib/auth/account', async () => {
             if (table === 'emails') state.listFilters.push([name, ...args])
             return b
           }
-        for (const m of ['select', 'eq', 'ilike', 'order', 'limit', 'or', 'lt']) b[m] = chain(m)
+        for (const m of ['select', 'eq', 'ilike', 'order', 'limit', 'or', 'lt', 'gt']) b[m] = chain(m)
         b.maybeSingle = async () => {
           if (table === 'contacts') return { data: state.contact, error: null }
           if (table === 'profiles') return { data: { full_name: 'Asha Rao' }, error: null }
@@ -77,10 +83,39 @@ vi.mock('@/lib/auth/account', async () => {
   }
 })
 
+vi.mock('@/lib/email/attachments', () => ({
+  parseDocumentIds: (input: unknown) =>
+    Array.isArray(input) || input == null
+      ? { ok: true, value: (input as string[] | null) ?? [] }
+      : { ok: false, error: 'attachmentsInvalid' },
+  resolveAttachments: async () => state.attachmentResult,
+  loadAttachments: async (metas: Record<string, unknown>[]) =>
+    state.loadResult ?? {
+      ok: true,
+      value: metas.map((m) => ({ ...m, content: Buffer.from('bytes') })),
+    },
+}))
+
+vi.mock('@/lib/documents/store', () => ({
+  addLinks: async (_db: unknown, args: Record<string, unknown>) => {
+    state.links.push(args)
+  },
+}))
+
+vi.mock('@/lib/documents/s3', () => ({
+  DocumentStorageConfigError: class DocumentStorageConfigError extends Error {},
+}))
+
 vi.mock('@/lib/automations/admin-client', () => ({
   supabaseAdmin: () => ({
-    from: () => ({
-      insert: (row: Record<string, unknown>) => {
+    from: (table: string) => ({
+      insert: (row: Record<string, unknown> | Record<string, unknown>[]) => {
+        if (table === 'email_attachments') {
+          const rows = (row as Record<string, unknown>[]).map((r, i) => ({ id: `att-${i}`, ...r }))
+          state.attachmentRows.push(...rows)
+          return { select: async () => ({ data: rows, error: null }) }
+        }
+        row = row as Record<string, unknown>
         state.inserted.push(row)
         return {
           select: () => ({
@@ -155,6 +190,10 @@ beforeEach(() => {
   state.sendCalls = []
   state.listFilters = []
   state.listRows = []
+  state.attachmentResult = { ok: true, value: [] }
+  state.loadResult = null
+  state.attachmentRows = []
+  state.links = []
 })
 
 describe('POST /api/email', () => {
@@ -184,6 +223,7 @@ describe('POST /api/email', () => {
       cc: ['boss@example.com'],
       subject: 'Quote',
       text: 'Hello\nBob',
+      attachments: [],
     })
     expect(state.inserted[0]).toMatchObject({
       account_id: 'acct-1',
@@ -268,6 +308,96 @@ describe('POST /api/email', () => {
     expect(state.inserted[0].error_message).toContain('535 Bad credentials')
   })
 
+  describe('attachments', () => {
+    const DOC = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    const meta = {
+      documentId: DOC,
+      name: 'quote.pdf',
+      mimeType: 'application/pdf',
+      size: 5,
+      storageKey: 'accounts/acct-1/doc/quote.pdf',
+    }
+
+    it('sends the files, records them and keeps them on the contact', async () => {
+      state.attachmentResult = { ok: true, value: [meta] }
+      const res = await post({
+        contact_id: CONTACT_ID,
+        subject: 'Quote',
+        body: 'Attached.',
+        document_ids: [DOC],
+      })
+      expect(res.status).toBe(200)
+      const json = await res.json()
+
+      const sent = state.sendCalls[0][1] as { attachments: Record<string, unknown>[] }
+      expect(sent.attachments).toEqual([
+        { filename: 'quote.pdf', content: Buffer.from('bytes'), contentType: 'application/pdf' },
+      ])
+      expect(state.inserted[0]).toMatchObject({ attachment_count: 1 })
+      expect(state.attachmentRows).toEqual([
+        {
+          id: 'att-0',
+          email_id: 'email-1',
+          document_id: DOC,
+          name: 'quote.pdf',
+          mime_type: 'application/pdf',
+          size_bytes: 5,
+          position: 0,
+        },
+      ])
+      expect(json.email.attachments).toHaveLength(1)
+      expect(state.links).toEqual([
+        {
+          documentId: DOC,
+          accountId: 'acct-1',
+          userId: 'user-1',
+          contactIds: [CONTACT_ID],
+          dealIds: [],
+        },
+      ])
+    })
+
+    it('does not link files when the email went to no contact', async () => {
+      state.attachmentResult = { ok: true, value: [meta] }
+      await post({ to: 'stranger@example.com', subject: 'Hi', body: 'x', document_ids: [DOC] })
+      expect(state.attachmentRows).toHaveLength(1)
+      expect(state.links).toHaveLength(0)
+    })
+
+    it.each([
+      ['a file the caller cannot use', () => (state.attachmentResult = { ok: false, error: 'attachmentNotFound' })],
+      ['files over the size limit', () => (state.attachmentResult = { ok: false, error: 'attachmentsTooLarge' })],
+      [
+        'a file missing from storage',
+        () => {
+          state.attachmentResult = { ok: true, value: [meta] }
+          state.loadResult = { ok: false, error: 'attachmentNotFound' }
+        },
+      ],
+    ])('rejects %s without sending', async (_label, arrange) => {
+      arrange()
+      const res = await post({ contact_id: CONTACT_ID, subject: 'Hi', body: 'x', document_ids: [DOC] })
+      expect(res.status).toBe(400)
+      expect(state.sendCalls).toHaveLength(0)
+      expect(state.inserted).toHaveLength(0)
+    })
+
+    it('rejects attachments given as anything but a list of ids', async () => {
+      const res = await post({ contact_id: CONTACT_ID, subject: 'Hi', body: 'x', document_ids: '/etc/passwd' })
+      expect(res.status).toBe(400)
+      expect(state.sendCalls).toHaveLength(0)
+    })
+
+    it('records the files of a failed send but does not link them', async () => {
+      state.attachmentResult = { ok: true, value: [meta] }
+      state.sendError = new SmtpError('connection')
+      const res = await post({ contact_id: CONTACT_ID, subject: 'Hi', body: 'x', document_ids: [DOC] })
+      expect(res.status).toBe(502)
+      expect(state.attachmentRows).toHaveLength(1)
+      expect(state.links).toHaveLength(0)
+    })
+  })
+
   it('still reports success when only the history row could not be saved', async () => {
     state.insertError = { message: 'boom' }
     const res = await post({ contact_id: CONTACT_ID, subject: 'Hi', body: 'Hello' })
@@ -287,7 +417,7 @@ describe('GET /api/email', () => {
     expect(state.listFilters).toContainEqual(['eq', 'contact_id', CONTACT_ID])
     expect(state.listFilters).toContainEqual([
       'or',
-      'subject.ilike.*quoteid.eq.1*,to_email.ilike.*quoteid.eq.1*',
+      'subject.ilike.*quoteid.eq.1*,to_email.ilike.*quoteid.eq.1*,body_text.ilike.*quoteid.eq.1*',
     ])
   })
 
@@ -299,6 +429,17 @@ describe('GET /api/email', () => {
     const json = await (await get()).json()
     expect(json.emails).toHaveLength(50)
     expect(json.next_before).toBe(state.listRows[49].created_at)
+  })
+
+  it('filters by status and by having attachments', async () => {
+    await get('?status=failed&has_attachments=1')
+    expect(state.listFilters).toContainEqual(['eq', 'status', 'failed'])
+    expect(state.listFilters).toContainEqual(['gt', 'attachment_count', 0])
+  })
+
+  it('ignores an unknown status', async () => {
+    await get('?status=draft')
+    expect(state.listFilters.some(([name, column]) => name === 'eq' && column === 'status')).toBe(false)
   })
 
   it.each(['?contact_id=nope', '?before=yesterday-ish'])('rejects %s', async (query) => {

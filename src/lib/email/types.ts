@@ -1,11 +1,25 @@
 // Shapes shared by the email API routes and the components that call
 // them. Kept free of server imports so client code can use it.
 
+export const MAX_ATTACHMENTS = 10
+/** Total size of one email's attachments. Most mail servers refuse an
+ *  email over 25 MB, and base64 adds a third, so stay well under. */
+export const MAX_ATTACHMENTS_BYTES = 15 * 1024 * 1024
+
 export interface EmailContactRef {
   id: string
   name: string | null
   phone: string | null
   email: string | null
+}
+
+export interface EmailAttachmentRef {
+  id: string
+  /** Null once the document has been deleted from the library. */
+  document_id: string | null
+  name: string
+  mime_type: string
+  size_bytes: number
 }
 
 export interface EmailRecord {
@@ -24,11 +38,13 @@ export interface EmailRecord {
   sent_by_name: string | null
   sent_at: string | null
   created_at: string
+  attachment_count: number
+  attachments: EmailAttachmentRef[]
   contact: EmailContactRef | null
 }
 
 export const EMAIL_SELECT =
-  'id, contact_id, direction, status, from_email, from_name, to_email, cc, subject, body_text, error_message, sent_by, sent_by_name, sent_at, created_at, contact:contacts(id, name, phone, email)'
+  'id, contact_id, direction, status, from_email, from_name, to_email, cc, subject, body_text, error_message, sent_by, sent_by_name, sent_at, created_at, attachment_count, attachments:email_attachments(id, document_id, name, mime_type, size_bytes, position), contact:contacts(id, name, phone, email)'
 
 export interface EmailConfigStatus {
   configured: boolean
@@ -46,4 +62,6 @@ export interface SendEmailInput {
   cc?: string
   subject: string
   body: string
+  /** Documents to attach, already uploaded to the library. */
+  document_ids?: string[]
 }

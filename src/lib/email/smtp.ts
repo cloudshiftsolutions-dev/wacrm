@@ -59,11 +59,18 @@ export interface SmtpConfig {
   replyTo: string | null
 }
 
+export interface OutgoingAttachment {
+  filename: string
+  content: Buffer
+  contentType: string
+}
+
 export interface OutgoingEmail {
   to: string
   cc: string[]
   subject: string
   text: string
+  attachments?: OutgoingAttachment[]
 }
 
 interface ResolvedTarget {
@@ -198,6 +205,14 @@ export async function sendSmtpMail(
       replyTo: config.replyTo ?? undefined,
       subject: message.subject,
       text: message.text,
+      // Bytes only, read from the account's own storage: never a path or URL.
+      attachments: message.attachments?.length
+        ? message.attachments.map((a) => ({
+            filename: a.filename,
+            content: a.content,
+            contentType: a.contentType,
+          }))
+        : undefined,
     })
     const rejected = (info.rejected ?? []).map(String)
     if (rejected.includes(message.to)) {

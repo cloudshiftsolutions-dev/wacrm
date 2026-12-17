@@ -25,10 +25,21 @@ async function readJson(res: Response): Promise<Record<string, unknown>> {
   return (await res.json().catch(() => ({}))) as Record<string, unknown>;
 }
 
+export type EmailStatusFilter = 'sent' | 'failed';
+
 export interface EmailListParams {
   contactId?: string;
   q?: string;
+  status?: EmailStatusFilter;
+  hasAttachments?: boolean;
   before?: string;
+}
+
+export interface EmailDraftInput {
+  instruction: string;
+  contact_id?: string;
+  subject?: string;
+  body?: string;
 }
 
 export interface EmailListResult {
@@ -48,6 +59,8 @@ export const emailApi = {
     const query = new URLSearchParams();
     if (params.contactId) query.set('contact_id', params.contactId);
     if (params.q) query.set('q', params.q);
+    if (params.status) query.set('status', params.status);
+    if (params.hasAttachments) query.set('has_attachments', '1');
     if (params.before) query.set('before', params.before);
     const suffix = query.size > 0 ? `?${query.toString()}` : '';
     const res = await fetch(`/api/email${suffix}`, { cache: 'no-store' });
@@ -74,6 +87,23 @@ export const emailApi = {
       email: (data.email as EmailRecord | null | undefined) ?? null,
       logged: data.logged !== false,
     };
+  },
+
+  /** Ask the account's AI to write an email. Sends nothing. */
+  async draft(input: EmailDraftInput): Promise<{ subject: string; body: string }> {
+    const res = await fetch('/api/email/draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const data = await readJson(res);
+    if (!res.ok) {
+      throw new EmailApiError(
+        String(data.error ?? ''),
+        typeof data.code === 'string' ? data.code : null,
+      );
+    }
+    return { subject: String(data.subject ?? ''), body: String(data.body ?? '') };
   },
 };
 
@@ -111,11 +141,11 @@ export interface EmailListState {
 }
 
 export function useEmailList(
-  params: { contactId?: string; q?: string },
+  params: { contactId?: string; q?: string; status?: EmailStatusFilter; hasAttachments?: boolean },
   enabled = true,
 ): EmailListState {
-  const { contactId, q } = params;
-  const key = `${contactId ?? ''}|${q ?? ''}`;
+  const { contactId, q, status, hasAttachments } = params;
+  const key = `${contactId ?? ''}|${q ?? ''}|${status ?? ''}|${hasAttachments ? 1 : 0}`;
   const [state, setState] = useState<{
     key: string;
     emails: EmailRecord[];
@@ -128,7 +158,7 @@ export function useEmailList(
     if (!enabled) return;
     let cancelled = false;
     emailApi
-      .list({ contactId, q })
+      .list({ contactId, q, status, hasAttachments })
       .then((result) => {
         if (cancelled) return;
         setState({
@@ -146,7 +176,7 @@ export function useEmailList(
     return () => {
       cancelled = true;
     };
-  }, [contactId, q, key, enabled]);
+  }, [contactId, q, status, hasAttachments, key, enabled]);
 
   // Results for an older query are stale the moment the query changes.
   const current = state.key === key;
@@ -155,7 +185,7 @@ export function useEmailList(
   const loadMore = useCallback(() => {
     if (!next) return;
     emailApi
-      .list({ contactId, q, before: next })
+      .list({ contactId, q, status, hasAttachments, before: next })
       .then((result) => {
         setState((prev) =>
           prev.key === key
@@ -164,7 +194,7 @@ export function useEmailList(
         );
       })
       .catch(() => {});
-  }, [contactId, q, key, next]);
+  }, [contactId, q, status, hasAttachments, key, next]);
 
   const prepend = useCallback(
     (email: EmailRecord) => {
