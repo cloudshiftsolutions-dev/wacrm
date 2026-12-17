@@ -5,6 +5,7 @@ export const ENCRYPTED_COLUMNS = [
   { table: 'ai_configs', columns: ['api_key', 'embeddings_api_key'] },
   { table: 'webhook_endpoints', columns: ['secret'] },
   { table: 'email_config', columns: ['smtp_password'] },
+  { table: 'signals_config', columns: ['webhook_secret', 'private_key'] },
 ] as const
 
 export type EncryptedTable = {

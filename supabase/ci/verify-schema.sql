@@ -247,6 +247,25 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  -- Closer Signals attribution (076). The triggers are the rule: a
+  -- typo'd trigger name would apply cleanly and copy nothing.
+  IF to_regclass('public.deal_signals') IS NULL
+     OR to_regclass('public.contact_signals') IS NULL
+     OR to_regclass('public.deleted_deal_signals') IS NULL
+     OR to_regclass('public.signals_config') IS NULL THEN
+    RAISE EXCEPTION 'a Closer Signals table is missing — migration 076 did not apply';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_set_signal_source')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_link_signals')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_record_deleted_signals')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'contacts_protect_signal_source') THEN
+    RAISE EXCEPTION 'a Closer Signals trigger is missing — migration 076 did not apply';
+  END IF;
+  IF has_table_privilege('authenticated', 'public.signals_config', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.deal_signals', 'INSERT') THEN
+    RAISE EXCEPTION 'authenticated can read signals_config or write deal_signals';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;
