@@ -84,6 +84,7 @@ export const documentsApi = {
       '/api/documents/from-message',
       json('POST', { message_id: messageId }),
     ),
+  text: (id: string) => api<{ text: string; truncated: boolean }>(`/api/documents/${id}/text`),
   /** A link that works for 15 minutes, for sharing outside the app. */
   signedLink: (id: string) =>
     api<{ url: string; expires_in: number }>(`/api/documents/${id}/download?format=json`),

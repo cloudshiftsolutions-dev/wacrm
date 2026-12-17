@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount } from '@/lib/auth/account'
 import {
   DOCUMENT_URL_TTL_SECONDS,
-  canPreviewInline,
   contentDisposition,
+  inlineContentType,
   keyBelongsToAccount,
 } from '@/lib/documents/model'
 import { documentErrorResponse, requireId } from '@/lib/documents/respond'
@@ -32,12 +32,13 @@ export async function GET(
     }
 
     const p = new URL(request.url).searchParams
-    const inline = p.get('inline') === '1' && canPreviewInline(ref.kind, ref.mime_type)
+    const inlineType = p.get('inline') === '1' ? inlineContentType(ref.name, ref.mime_type) : null
+    const inline = inlineType !== null
     const url = await presignDownload(ref.storage_key, {
       expiresIn: DOCUMENT_URL_TTL_SECONDS,
       contentDisposition: contentDisposition(ref.name, inline),
       // Anything not previewed is served as opaque bytes, whatever was uploaded.
-      contentType: inline ? ref.mime_type : 'application/octet-stream',
+      contentType: inlineType ?? 'application/octet-stream',
     })
 
     if (p.get('format') === 'json') {

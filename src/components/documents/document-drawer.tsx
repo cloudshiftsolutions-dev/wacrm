@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { Download, IndianRupee, Link2, Loader2, Lock, Trash2, User, X } from 'lucide-react';
+import { Download, Eye, IndianRupee, Link2, Loader2, Lock, Trash2, User, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -21,6 +21,7 @@ import {
   type DocumentRecord,
   type FolderRecord,
 } from '@/lib/documents/client';
+import { previewMode } from '@/lib/documents/model';
 import { cn } from '@/lib/utils';
 import { DeleteDocumentDialog, copySignedLink } from './document-menu';
 import { CHIP, FileTile, SELECT, formatBytes } from './file-tile';
@@ -41,9 +42,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function DocumentDrawer({
   documentId,
   onOpenChange,
+  onView,
 }: {
   documentId: string | null;
   onOpenChange: (open: boolean) => void;
+  /** Open this file in the viewer. */
+  onView?: (id: string) => void;
 }) {
   const t = useTranslations('Documents.drawer');
   const tKind = useTranslations('Documents.kinds');
@@ -111,8 +115,14 @@ export function DocumentDrawer({
           ) : (
             <>
               <div className="flex-1 overflow-y-auto p-5">
-                <div className="mb-5 grid h-[200px] place-items-center overflow-hidden rounded-[12px] border border-border bg-card-2">
-                  {current.kind === 'image' && current.mime_type !== 'image/svg+xml' ? (
+                <button
+                  type="button"
+                  disabled={!onView}
+                  onClick={() => onView?.(current.id)}
+                  aria-label={t('view')}
+                  className="group relative mb-5 grid h-[200px] w-full place-items-center overflow-hidden rounded-[12px] border border-border bg-card-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 enabled:cursor-pointer"
+                >
+                  {previewMode(current.name, current.mime_type) === 'image' ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={downloadHref(current.id, true)}
@@ -126,7 +136,13 @@ export function DocumentDrawer({
                       className="size-16 rounded-[12px] bg-card text-sm"
                     />
                   )}
-                </div>
+                  {onView && (
+                    <span className="absolute right-2 bottom-2 inline-flex h-7 items-center gap-1.5 rounded-[6px] border border-border bg-card px-2 text-xs text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Eye className="size-3.5" strokeWidth={1.5} />
+                      {t('view')}
+                    </span>
+                  )}
+                </button>
 
                 <dl className="grid grid-cols-[104px_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 text-[13px]">
                   <Row label={t('type')}>{tKind(current.kind)}</Row>
@@ -233,11 +249,24 @@ export function DocumentDrawer({
               </div>
 
               <div className="flex gap-2 border-t border-border px-5 py-3">
+                {onView && (
+                  <button
+                    type="button"
+                    onClick={() => onView(current.id)}
+                    className={cn(
+                      settingsPrimaryButtonClass,
+                      'inline-flex flex-1 items-center justify-center gap-2 text-sm font-medium',
+                    )}
+                  >
+                    <Eye className="size-4" strokeWidth={1.5} />
+                    {t('view')}
+                  </button>
+                )}
                 <a
                   href={downloadHref(current.id)}
                   className={cn(
-                    settingsPrimaryButtonClass,
-                    'inline-flex flex-1 items-center justify-center gap-2 text-sm font-medium',
+                    onView ? settingsGhostButtonClass : settingsPrimaryButtonClass,
+                    'inline-flex flex-1 items-center justify-center gap-2 text-sm',
                   )}
                 >
                   <Download className="size-4" strokeWidth={1.5} />
@@ -245,13 +274,14 @@ export function DocumentDrawer({
                 </a>
                 <button
                   type="button"
+                  aria-label={tMenu('copyLink')}
+                  title={tMenu('copyLink')}
                   onClick={() =>
                     copySignedLink(current.id, tMenu('linkCopied'), tMenu('linkFailed'))
                   }
-                  className={cn(settingsGhostButtonClass, 'inline-flex items-center gap-2 text-sm')}
+                  className="grid size-9 shrink-0 place-items-center rounded-[8px] border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <Link2 className="size-4" strokeWidth={1.5} />
-                  {tMenu('copyLink')}
                 </button>
                 {canEdit && (
                   <button

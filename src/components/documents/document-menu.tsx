@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, Eye, Link2, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Download, Eye, Info, Link2, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -96,9 +96,13 @@ export function DeleteDocumentDialog({
 export function DocumentMenu({
   doc,
   onOpen,
+  onDetails,
 }: {
   doc: { id: string; name: string };
+  /** Show the file in the viewer. */
   onOpen: () => void;
+  /** Show the details panel. */
+  onDetails: () => void;
 }) {
   const t = useTranslations('Documents.menu');
   const canEdit = useCan('send-messages');
@@ -125,6 +129,10 @@ export function DocumentMenu({
           <DropdownMenuItem onClick={onOpen} className={ITEM}>
             <Eye className="size-4" strokeWidth={1.5} />
             {t('open')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onDetails} className={ITEM}>
+            <Info className="size-4" strokeWidth={1.5} />
+            {t('details')}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => window.location.assign(downloadHref(doc.id))}

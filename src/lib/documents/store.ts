@@ -25,6 +25,7 @@ export type DocumentErrorCode =
   | 'linkTargetRequired'
   | 'messageHasNoMedia'
   | 'storageFailed'
+  | 'noPreview'
 
 const STATUS: Record<DocumentErrorCode, number> = {
   invalidRequest: 400,
@@ -41,6 +42,7 @@ const STATUS: Record<DocumentErrorCode, number> = {
   linkTargetRequired: 400,
   messageHasNoMedia: 422,
   storageFailed: 502,
+  noPreview: 415,
 }
 
 export class DocumentError extends Error {

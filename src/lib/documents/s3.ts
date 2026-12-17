@@ -147,6 +147,29 @@ export async function putObject(key: string, body: Uint8Array, contentType: stri
   )
 }
 
+/** The first `maxBytes` of an object as UTF-8 text, and whether more follows. */
+export async function readObjectText(
+  key: string,
+  maxBytes: number,
+): Promise<{ text: string; truncated: boolean } | null> {
+  const { client, bucket } = storage()
+  try {
+    const res = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=0-${maxBytes - 1}` }),
+    )
+    const bytes = (await res.Body?.transformToByteArray()) ?? new Uint8Array()
+    // Content-Range is "bytes 0-N/total"; without it the whole object fit.
+    const total = Number(res.ContentRange?.split('/')[1])
+    return {
+      text: new TextDecoder('utf-8').decode(bytes),
+      truncated: Number.isFinite(total) && total > bytes.byteLength,
+    }
+  } catch (err) {
+    if (isNotFound(err)) return null
+    throw err
+  }
+}
+
 /** Deleting a missing object is not an error in S3. */
 export async function deleteObject(key: string): Promise<void> {
   const { client, bucket } = storage()

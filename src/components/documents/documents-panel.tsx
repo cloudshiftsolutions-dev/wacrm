@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import { DocumentDrawer } from './document-drawer';
 import { DocumentMenu } from './document-menu';
+import { DocumentViewer } from './document-viewer';
 import { FileTile, formatBytes } from './file-tile';
 import type { LinkTarget } from './link-picker';
 import { UploadDialog } from './upload-dialog';
@@ -42,6 +43,7 @@ export function DocumentsPanel({
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -113,12 +115,12 @@ export function DocumentsPanel({
                 key={d.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setOpenId(d.id)}
+                onClick={() => setViewId(d.id)}
                 onKeyDown={(e) => {
                   if (e.target !== e.currentTarget) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setOpenId(d.id);
+                    setViewId(d.id);
                   }
                 }}
                 className="flex cursor-pointer items-center gap-3 border-t border-border py-2 pr-1.5 pl-3 outline-none first:border-t-0 hover:bg-card-2 focus-visible:bg-card-2"
@@ -131,7 +133,11 @@ export function DocumentsPanel({
                     {format(new Date(d.created_at), 'PP', { locale: dateLocale })}
                   </p>
                 </div>
-                <DocumentMenu doc={d} onOpen={() => setOpenId(d.id)} />
+                <DocumentMenu
+                  doc={d}
+                  onOpen={() => setViewId(d.id)}
+                  onDetails={() => setOpenId(d.id)}
+                />
               </li>
             ))}
           </ul>
@@ -143,7 +149,23 @@ export function DocumentsPanel({
         </>
       )}
 
-      <DocumentDrawer documentId={openId} onOpenChange={(o) => !o && setOpenId(null)} />
+      <DocumentViewer
+        docs={docs ?? []}
+        viewId={viewId}
+        onChange={setViewId}
+        onDetails={(id) => {
+          setViewId(null);
+          setOpenId(id);
+        }}
+      />
+      <DocumentDrawer
+        documentId={openId}
+        onOpenChange={(o) => !o && setOpenId(null)}
+        onView={(id) => {
+          setOpenId(null);
+          setViewId(id);
+        }}
+      />
       <UploadDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}

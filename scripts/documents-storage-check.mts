@@ -9,6 +9,7 @@ import {
   ensureBucket,
   presignDownload,
   presignUpload,
+  readObjectText,
   statObject,
 } from '../src/lib/documents/s3.ts'
 
@@ -68,6 +69,30 @@ try {
     'presigned download',
     `HTTP ${get.status}, ${get.headers.get('content-disposition')}`,
   )
+
+  // The in-app viewer: a file served in place, inside a frame.
+  const inlineUrl = await presignDownload(key, {
+    expiresIn: 60,
+    contentDisposition: 'inline; filename="check.txt"',
+    contentType: 'application/pdf',
+  })
+  const inline = await fetch(inlineUrl)
+  await inline.arrayBuffer()
+  const frameBlock =
+    inline.headers.get('x-frame-options') ??
+    (/frame-ancestors/i.test(inline.headers.get('content-security-policy') ?? '')
+      ? 'CSP frame-ancestors'
+      : null)
+  step(
+    inline.headers.get('content-type') === 'application/pdf' &&
+      (inline.headers.get('content-disposition') ?? '').startsWith('inline') &&
+      !frameBlock,
+    'file can be viewed in place',
+    frameBlock ? `blocked by ${frameBlock}` : `${inline.headers.get('content-type')}`,
+  )
+
+  const head = await readObjectText(key, 10)
+  step(head?.text.length === 10 && head.truncated === true, 'text preview is cut at the limit')
 
   const preflight = await fetch(uploadUrl, {
     method: 'OPTIONS',

@@ -3476,7 +3476,8 @@
       "linkTargetRequired": "Choose a contact or a deal",
       "messageHasNoMedia": "This message has no attachment to save",
       "storageFailed": "File storage did not respond. Try again.",
-      "storageNotConfigured": "File storage is not set up on this server"
+      "storageNotConfigured": "File storage is not set up on this server",
+      "noPreview": "This file type cannot be previewed"
     }
   },
   "Documents": {
@@ -3583,7 +3584,8 @@
       "deleting": "Deleting…",
       "deleteConfirm": "Delete file",
       "deleted": "File deleted",
-      "deleteFailed": "Could not delete the file"
+      "deleteFailed": "Could not delete the file",
+      "details": "Details"
     },
     "drawer": {
       "title": "File details",
@@ -3604,13 +3606,28 @@
       "linked": "Linked to {name}",
       "linkNote": "One file can sit on several records. Removing a link never deletes the file.",
       "storage": "Storage",
-      "storageNote": "Private. Download and share links are signed and stop working after 15 minutes."
+      "storageNote": "Private. Download and share links are signed and stop working after 15 minutes.",
+      "view": "View"
     },
     "panel": {
       "loadFailed": "Could not load documents",
       "drop": "Drop files here or browse to attach them to {name}",
       "empty": "No documents yet",
       "more": "{count} more in Documents"
+    },
+    "viewer": {
+      "previous": "Previous file",
+      "next": "Next file",
+      "position": "{current} of {total}",
+      "details": "Details",
+      "openInTab": "Open in a new tab",
+      "close": "Close",
+      "noPreviewTitle": "No preview for this file type",
+      "noPreviewHint": "Download the file to open it on your device.",
+      "loadFailed": "This file could not be shown",
+      "truncated": "Showing the start of the file. Download it to see the rest.",
+      "zoomIn": "Show actual size",
+      "zoomOut": "Fit to window"
     }
   }
 }

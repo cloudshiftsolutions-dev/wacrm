@@ -4,6 +4,21 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
+ * Origin of the documents bucket (S3_ENDPOINT), with a leading space so
+ * it can be appended to a CSP directive. The documents feature loads
+ * files from it and uploads to it straight from the browser. Read when
+ * the config is evaluated, so it must be set at build time to land in
+ * the header; empty when documents storage is not configured.
+ */
+const documentsOrigin = (() => {
+  try {
+    return process.env.S3_ENDPOINT ? ` ${new URL(process.env.S3_ENDPOINT).origin}` : "";
+  } catch {
+    return "";
+  }
+})();
+
+/**
  * Baseline security headers applied to every response.
  *
  * CSP ships as `Content-Security-Policy-Report-Only` so the browser
@@ -51,13 +66,15 @@ const SECURITY_HEADERS = [
       "img-src 'self' data: blob: https:",
       // Outbound media previews (blob: from MediaRecorder + file picker)
       // and Supabase public-bucket audio/video the inbox renders.
-      "media-src 'self' blob: https://*.supabase.co",
-      // Genesis invoice preview (a PDF shown from a blob: URL).
-      "frame-src 'self' blob:",
+      `media-src 'self' blob: https://*.supabase.co${documentsOrigin}`,
+      // Genesis invoice preview (a PDF shown from a blob: URL), and the
+      // documents viewer, which shows PDFs straight from the bucket.
+      `frame-src 'self' blob:${documentsOrigin}`,
       "font-src 'self' data:",
       // Supabase REST + realtime (WSS). All Meta API calls happen
       // server-side, so graph.facebook.com does not belong here.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      // The documents bucket is here because browsers upload to it directly.
+      `connect-src 'self' https://*.supabase.co wss://*.supabase.co${documentsOrigin}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

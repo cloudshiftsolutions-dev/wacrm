@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 
 import { DocumentDrawer } from '@/components/documents/document-drawer';
 import { DocumentMenu } from '@/components/documents/document-menu';
+import { DocumentViewer } from '@/components/documents/document-viewer';
 import { CHIP, FileTile, KIND_BG, formatBytes } from '@/components/documents/file-tile';
 import { UploadDialog } from '@/components/documents/upload-dialog';
 import {
@@ -77,6 +78,7 @@ export default function DocumentsPage() {
   const [query, setQuery] = useState('');
 
   const [openId, setOpenId] = useState<string | null>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -387,12 +389,12 @@ export default function DocumentsPage() {
                     key={d.id}
                     role="button"
                     tabIndex={0}
-                    onClick={() => setOpenId(d.id)}
+                    onClick={() => setViewId(d.id)}
                     onKeyDown={(e) => {
                       if (e.target !== e.currentTarget) return;
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setOpenId(d.id);
+                        setViewId(d.id);
                       }
                     }}
                     className={cn(
@@ -437,7 +439,11 @@ export default function DocumentsPage() {
                     <span className="hidden font-mono text-[13px] text-muted-foreground tabular-nums md:block">
                       {formatBytes(d.size_bytes)}
                     </span>
-                    <DocumentMenu doc={d} onOpen={() => setOpenId(d.id)} />
+                    <DocumentMenu
+                      doc={d}
+                      onOpen={() => setViewId(d.id)}
+                      onDetails={() => setOpenId(d.id)}
+                    />
                   </div>
                 ))}
               </div>
@@ -530,7 +536,23 @@ export default function DocumentsPage() {
         </div>
       </div>
 
-      <DocumentDrawer documentId={openId} onOpenChange={(o) => !o && setOpenId(null)} />
+      <DocumentViewer
+        docs={visible}
+        viewId={viewId}
+        onChange={setViewId}
+        onDetails={(id) => {
+          setViewId(null);
+          setOpenId(id);
+        }}
+      />
+      <DocumentDrawer
+        documentId={openId}
+        onOpenChange={(o) => !o && setOpenId(null)}
+        onView={(id) => {
+          setOpenId(null);
+          setViewId(id);
+        }}
+      />
       <UploadDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}

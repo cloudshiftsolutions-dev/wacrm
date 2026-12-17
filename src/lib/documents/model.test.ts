@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 
 import {
   DOCUMENT_MAX_BYTES,
-  canPreviewInline,
   cleanFileName,
   contentDisposition,
   documentKind,
+  inlineContentType,
   keyBelongsToAccount,
   likePattern,
   nameFromMediaPath,
   normalizeMime,
   parseUploadRequest,
+  previewMode,
   storageKeyFor,
 } from './model'
 
@@ -76,12 +77,30 @@ describe('storage keys', () => {
 })
 
 describe('downloads', () => {
-  it('never previews HTML or SVG in place', () => {
-    expect(canPreviewInline('pdf', 'application/pdf')).toBe(true)
-    expect(canPreviewInline('image', 'image/png')).toBe(true)
-    expect(canPreviewInline('image', 'image/svg+xml')).toBe(false)
-    expect(canPreviewInline('document', 'text/html')).toBe(false)
-    expect(canPreviewInline('spreadsheet', 'text/csv')).toBe(false)
+  it('serves in-place types from the extension, never from the declared type', () => {
+    expect(inlineContentType('scan.PDF', 'application/octet-stream')).toBe('application/pdf')
+    expect(inlineContentType('photo.jpg', 'text/html')).toBe('image/jpeg')
+    // No extension (chat attachments): a safe stored type is accepted.
+    expect(inlineContentType('voice-note', 'audio/ogg')).toBe('audio/ogg')
+    expect(inlineContentType('voice-note', 'text/html')).toBeNull()
+    // A known extension wins over a claimed safe type.
+    expect(inlineContentType('page.docx', 'application/pdf')).toBeNull()
+  })
+  it('never shows HTML or SVG in place', () => {
+    expect(inlineContentType('logo.svg', 'image/svg+xml')).toBeNull()
+    expect(inlineContentType('page.html', 'text/html')).toBeNull()
+    expect(previewMode('logo.svg', 'image/svg+xml')).toBe('none')
+    expect(previewMode('page.html', 'text/html')).toBe('none')
+  })
+  it('picks a viewer per file', () => {
+    expect(previewMode('a.pdf', '')).toBe('pdf')
+    expect(previewMode('a.webp', '')).toBe('image')
+    expect(previewMode('a.mp3', '')).toBe('audio')
+    expect(previewMode('a.mp4', '')).toBe('video')
+    expect(previewMode('rates.csv', 'text/csv')).toBe('text')
+    expect(previewMode('notes', 'text/plain')).toBe('text')
+    expect(previewMode('quote.xlsx', '')).toBe('none')
+    expect(previewMode('photo.heic', 'image/heic')).toBe('none')
   })
   it('encodes names safely in Content-Disposition', () => {
     expect(contentDisposition('a"b\\c.pdf', false)).toBe(
