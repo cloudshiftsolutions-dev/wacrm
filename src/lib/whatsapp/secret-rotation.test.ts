@@ -140,6 +140,7 @@ describe('planning', () => {
       'ai_configs:api_key,embeddings_api_key',
       'webhook_endpoints:secret',
       'email_config:smtp_password',
+      'signals_config:webhook_secret,private_key',
     ])
   })
 

@@ -50,6 +50,7 @@ it. Grant the minimum.
 | `conversations:read` | List and read conversations              |
 | `broadcasts:send`    | Launch broadcast campaigns               |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
+| `signals:read`       | Read the deals linked to Closer Signals  |
 
 A key with **no scopes** still authenticates and can call
 `GET /api/v1/me` — useful for verifying a key works.
@@ -305,6 +306,23 @@ counted as `duplicates`. Response (202):
 Broadcast status + counts. Scope: `broadcasts:send`. `status` moves
 `sending` → `sent`; `delivered_count` / `read_count` keep climbing as
 Meta delivery webhooks arrive. `404` for another account's broadcast.
+
+### `GET /api/v1/signals/deals`
+
+Scope: `signals:read`. The feed [Closer Signals](./signals.md) pulls:
+every deal that carries a signal and changed at or after `?since=`
+(an ISO-8601 time, required), **oldest change first**. Deals with no
+signal are never returned. A deleted deal is returned once with
+`deleted: true` and `null` for stage, status, amount, currency and
+closed date.
+
+```bash
+curl "https://your-crm.example.com/api/v1/signals/deals?since=2027-01-31T00:00:00Z" \
+  -H "Authorization: Bearer $WACRM_API_KEY"
+```
+
+`limit` defaults to 100 (max 200). Example bodies are in
+[`docs/signals-contract/`](./signals-contract/README.md).
 
 ## Pagination
 
