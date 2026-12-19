@@ -2,7 +2,12 @@
 .github
 .next
 node_modules
-docs
+# `next build` typechecks tests that import Signals contract JSON.
+# Ignore docs contents, not the directory: Docker will not re-include
+# files whose parent directory was excluded.
+docs/*
+!docs/signals-contract
+!docs/signals-contract/**
 mcp-server
 supabase
 *.md
