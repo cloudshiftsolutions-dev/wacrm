@@ -1,5 +1,6 @@
 // ============================================================
 // POST /api/signals/token — the token for opening Closer Signals
+// GET  /api/signals/token — whether there is anything to open
 //
 // A signed-in member asks for a token and carries it to Signals. It is
 // a five-minute JWT signed with this account's private key; Signals
@@ -14,6 +15,14 @@
 // or the account has not turned Signals on, the answer is
 // `200 { "configured": false }` and nothing is signed. That is a
 // state, not an error: the caller hides the "Open Signals" entry.
+//
+// GET answers `{ "configured": boolean }` and signs nothing, so the
+// sidebar can decide whether to show the entry without minting a token
+// on every page load.
+//
+// The member opens `<url>/open#token=<token>`. The token travels in the
+// fragment, which the browser never sends to a server, so it stays out
+// of access logs and Referer headers.
 // ============================================================
 
 import { NextResponse } from 'next/server';
@@ -25,7 +34,7 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit';
 import { signalsUrl } from '@/lib/signals/env';
-import { getSigningKey } from '@/lib/signals/store';
+import { getSignalsStatus, getSigningKey } from '@/lib/signals/store';
 import { signSignalsToken } from '@/lib/signals/token';
 
 const NOT_CONFIGURED = {
@@ -34,6 +43,17 @@ const NOT_CONFIGURED = {
   url: null,
   expiresAt: null,
 };
+
+export async function GET() {
+  try {
+    const ctx = await getCurrentAccount();
+    if (!signalsUrl()) return NextResponse.json({ configured: false });
+    const status = await getSignalsStatus(ctx.accountId);
+    return NextResponse.json({ configured: status.enabled });
+  } catch (err) {
+    return toErrorResponse(err);
+  }
+}
 
 export async function POST() {
   try {

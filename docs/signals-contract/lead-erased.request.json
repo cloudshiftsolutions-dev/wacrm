@@ -1,0 +1,7 @@
+{
+  "event": "lead.erased",
+  "id": "sig_01JFIXTURE0000000000000001",
+  "tenant_id": "ten_01JFIXTURE0000000000000001",
+  "reason": "data_subject_request",
+  "erased_at": "2027-02-02T12:00:00Z"
+}

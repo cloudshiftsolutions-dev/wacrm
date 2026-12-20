@@ -49,7 +49,10 @@
     "groupGeneral": "일반",
     "more": "더보기",
     "documents": "문서",
-    "email": "이메일"
+    "email": "이메일",
+    "signals": "Closer Signals",
+    "signalsHint": "새 탭에서 Closer Signals 열기",
+    "signalsUnavailable": "Closer Signals를 열 수 없습니다. 잠시 후 다시 시도하세요."
   },
   "Header": {
     "dashboard": "대시보드",
@@ -2281,7 +2284,8 @@
       "inbox": "인박스",
       "members": "팀원",
       "api": "API 키",
-      "email": "이메일"
+      "email": "이메일",
+      "signals": "Closer Signals"
     },
     "groups": {
       "account": "내 계정",
@@ -2721,6 +2725,41 @@
       "saveSuccess": "메일함이 연결되었습니다",
       "removeFailed": "메일함 연결을 해제하지 못했습니다",
       "removeSuccess": "메일함 연결이 해제되었습니다"
+    },
+    "signals": {
+      "title": "Closer Signals",
+      "description": "Closer Signals는 회원님이 판매하는 제품을 찾는 사람들의 공개 게시물을 찾아, 좋은 것만 연락처로 보내 줍니다. 여기에서 켜고 아래 정보를 Signals에 복사하세요.",
+      "adminOnly": "이 계정의 Closer Signals는 소유자나 관리자만 설정할 수 있습니다.",
+      "offTitle": "Closer Signals가 꺼져 있습니다",
+      "offBody": "켜면 이 계정의 웹훅 시크릿과 서명 키가 만들어집니다. Closer Signals에 정보를 추가하기 전까지는 연락처에 아무것도 들어오지 않습니다.",
+      "turnOn": "켜기",
+      "turnOff": "끄기",
+      "rotate": "새 웹훅 시크릿",
+      "webhookTitle": "웹훅 URL",
+      "webhookHint": "Signals가 검증된 리드를 이 주소로 보냅니다.",
+      "issuerTitle": "발급자",
+      "issuerHint": "로그인이 어느 Closer 계정에서 왔는지 Signals에 알려 줍니다.",
+      "keyTitle": "공개 키",
+      "keyHint": "Signals는 이 키로 Closer의 로그인을 확인합니다. 비밀 정보가 아닙니다.",
+      "addressTitle": "Signals 주소",
+      "addressHint": "사이드바 링크가 팀을 데려가는 곳입니다.",
+      "addressMissing": "이 배포에는 설정되어 있지 않습니다. 사이드바 링크를 표시하려면 서버 환경에 <code>SIGNALS_URL</code>을 추가하세요. 리드는 없어도 들어옵니다.",
+      "createdOn": "{created}에 켰습니다.",
+      "rotatedOn": "{created}에 켰습니다. 웹훅 시크릿 마지막 교체: {rotated}.",
+      "secretTitle": "지금 웹훅 시크릿을 복사하세요",
+      "secretDesc": "Closer Signals에 붙여 넣으세요. 다시 볼 수 없습니다. 잃어버리면 새로 만드세요. 이전 시크릿은 바로 작동을 멈춥니다.",
+      "copy": "복사",
+      "copied": "복사했습니다",
+      "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+      "done": "완료",
+      "cancel": "취소",
+      "offConfirmTitle": "Closer Signals를 끌까요?",
+      "offConfirmDesc": "새 리드가 더 이상 들어오지 않고 사이드바 링크가 사라집니다. Signals에서 온 연락처와 거래는 출처를 유지하므로 지난 매출은 계속 집계됩니다. 다시 켜려면 새 정보를 Signals에 복사해야 합니다.",
+      "disabled": "Closer Signals가 꺼졌습니다",
+      "loadFailed": "Closer Signals 설정을 불러오지 못했습니다",
+      "enableFailed": "Closer Signals를 켜지 못했습니다",
+      "disableFailed": "Closer Signals를 끄지 못했습니다",
+      "networkError": "네트워크 오류입니다. 연결을 확인하고 다시 시도하세요."
     }
   },
   "SignupPage": {

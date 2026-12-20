@@ -49,7 +49,10 @@
     "groupGeneral": "General",
     "more": "Más",
     "documents": "Documentos",
-    "email": "Correo"
+    "email": "Correo",
+    "signals": "Closer Signals",
+    "signalsHint": "Abre Closer Signals en una pestaña nueva",
+    "signalsUnavailable": "No se pudo abrir Closer Signals. Inténtalo de nuevo en un momento."
   },
   "Header": {
     "dashboard": "Panel",
@@ -2281,7 +2284,8 @@
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
       "api": "Claves de API",
-      "email": "Correo"
+      "email": "Correo",
+      "signals": "Closer Signals"
     },
     "groups": {
       "account": "Tu cuenta",
@@ -2721,6 +2725,41 @@
       "saveSuccess": "Buzón conectado",
       "removeFailed": "No se pudo desconectar el buzón",
       "removeSuccess": "Buzón desconectado"
+    },
+    "signals": {
+      "title": "Closer Signals",
+      "description": "Closer Signals encuentra publicaciones públicas de personas que buscan lo que vendes y envía aquí las mejores como contactos. Actívalo aquí y luego copia estos datos en Signals.",
+      "adminOnly": "Solo un propietario o administrador puede configurar Closer Signals en esta cuenta.",
+      "offTitle": "Closer Signals está desactivado",
+      "offBody": "Al activarlo se crean el secreto del webhook y la clave de firma de esta cuenta. No llega nada a tus contactos hasta que añadas los datos en Closer Signals.",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "rotate": "Nuevo secreto del webhook",
+      "webhookTitle": "URL del webhook",
+      "webhookHint": "Signals envía los leads calificados a esta dirección.",
+      "issuerTitle": "Emisor",
+      "issuerHint": "Indica a Signals de qué cuenta de Closer viene un inicio de sesión.",
+      "keyTitle": "Clave pública",
+      "keyHint": "Signals comprueba los inicios de sesión de Closer con esta clave. No es secreta.",
+      "addressTitle": "Dirección de Signals",
+      "addressHint": "Adónde lleva a tu equipo el enlace de la barra lateral.",
+      "addressMissing": "No está configurada en este despliegue. Añade <code>SIGNALS_URL</code> al entorno del servidor para mostrar el enlace en la barra lateral. Los leads llegan igualmente.",
+      "createdOn": "Activado el {created}.",
+      "rotatedOn": "Activado el {created}. Último cambio del secreto del webhook: {rotated}.",
+      "secretTitle": "Copia ahora el secreto del webhook",
+      "secretDesc": "Pégalo en Closer Signals. No volverás a verlo. Si lo pierdes, crea uno nuevo; el anterior deja de funcionar de inmediato.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú.",
+      "done": "Listo",
+      "cancel": "Cancelar",
+      "offConfirmTitle": "¿Desactivar Closer Signals?",
+      "offConfirmDesc": "Dejarán de llegar leads nuevos y desaparecerá el enlace de la barra lateral. Los contactos y negocios que vinieron de Signals conservan su origen, así que los ingresos pasados siguen contando. Para volver a activarlo tendrás que copiar datos nuevos en Signals.",
+      "disabled": "Closer Signals está desactivado",
+      "loadFailed": "No se pudo cargar la configuración de Closer Signals",
+      "enableFailed": "No se pudo activar Closer Signals",
+      "disableFailed": "No se pudo desactivar Closer Signals",
+      "networkError": "Error de red. Revisa tu conexión e inténtalo de nuevo."
     }
   },
   "SignupPage": {

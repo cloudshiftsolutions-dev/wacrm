@@ -9,14 +9,23 @@ import attachResponse from '../../../docs/signals-contract/attach-to-deal.respon
 import dealsResponse from '../../../docs/signals-contract/deals-updated-since.response.json';
 import leadRequest from '../../../docs/signals-contract/lead-qualified.request.json';
 import leadResponse from '../../../docs/signals-contract/lead-qualified.response.json';
+import erasedRequest from '../../../docs/signals-contract/lead-erased.request.json';
+import erasedResponse from '../../../docs/signals-contract/lead-erased.response.json';
+import updatedRequest from '../../../docs/signals-contract/lead-updated.request.json';
+import updatedResponse from '../../../docs/signals-contract/lead-updated.response.json';
 import { isUuid } from '@/lib/api/v1/pagination';
 import { dealsUpdatedSince } from './deals';
 import {
   eventName,
+  LEAD_ERASED,
   LEAD_QUALIFIED,
+  LEAD_UPDATED,
   parseAttachSignal,
+  parseLeadErased,
   parseLeadQualified,
+  parseLeadUpdated,
 } from './events';
+import { ERASE_ACTIONS } from './inbound';
 
 describe('the Closer Signals contract fixtures', () => {
   it('lead.qualified request is an event this app files', () => {
@@ -33,8 +42,38 @@ describe('the Closer Signals contract fixtures', () => {
         platform: 'linkedin',
         snippet:
           'We are replacing our CRM this quarter. Who has done this well?',
+        outcome: 'hot',
+        score: 0.86,
       },
     });
+  });
+
+  it('lead.updated request is a rescore this app stores', () => {
+    expect(eventName(updatedRequest)).toBe(LEAD_UPDATED);
+    expect(parseLeadUpdated(updatedRequest)).toEqual({
+      ok: true,
+      value: {
+        signalId: leadRequest.id,
+        outcome: 'warm',
+        score: 0.64,
+        rescoredAt: '2027-01-19T09:15:00.000Z',
+      },
+    });
+    expect(Object.keys(updatedResponse).sort()).toEqual([
+      'contact_id',
+      'updated',
+    ]);
+    expect(isUuid(updatedResponse.contact_id)).toBe(true);
+  });
+
+  it('lead.erased request names the signal, and its response says what was done', () => {
+    expect(eventName(erasedRequest)).toBe(LEAD_ERASED);
+    expect(parseLeadErased(erasedRequest)).toEqual({
+      ok: true,
+      value: { signalId: leadRequest.id },
+    });
+    expect(Object.keys(erasedResponse).sort()).toEqual(['action', 'contact_id']);
+    expect(ERASE_ACTIONS).toContain(erasedResponse.action);
   });
 
   it('lead.qualified response has exactly the two ids', () => {

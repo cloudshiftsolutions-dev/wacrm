@@ -1,0 +1,9 @@
+{
+  "event": "lead.updated",
+  "id": "sig_01JFIXTURE0000000000000001",
+  "tenant_id": "ten_01JFIXTURE0000000000000001",
+  "outcome": "warm",
+  "score": 0.64,
+  "previous_outcome": "hot",
+  "updated_at": "2027-01-19T09:15:00Z"
+}

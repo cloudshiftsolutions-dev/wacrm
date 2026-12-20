@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   eventName,
   parseAttachSignal,
+  parseLeadErased,
   parseLeadQualified,
+  parseLeadUpdated,
   referralOf,
 } from './events';
 
@@ -36,8 +38,18 @@ describe('parseLeadQualified', () => {
         url: 'https://example.test/post',
         platform: 'linkedin',
         snippet: 'We are replacing our CRM.',
+        outcome: null,
+        score: 0.9,
       },
     });
+  });
+
+  it('keeps a score only when it is between 0 and 1', () => {
+    const out = parseLeadQualified({ ...lead, score: 7, outcome: ' hot ' });
+    const bad = parseLeadQualified({ ...lead, score: '0.5' });
+
+    expect(out.ok && out.value).toMatchObject({ score: null, outcome: 'hot' });
+    expect(bad.ok && bad.value.score).toBeNull();
   });
 
   it('accepts a lead with nothing extracted', () => {
@@ -80,6 +92,46 @@ describe('parseLeadQualified', () => {
     );
     expect(parseLeadQualified(null).ok).toBe(false);
     expect(parseLeadQualified([lead]).ok).toBe(false);
+  });
+});
+
+describe('parseLeadUpdated', () => {
+  const update = {
+    event: 'lead.updated',
+    id: 'sig_1',
+    outcome: 'warm',
+    score: 0.5,
+    updated_at: '2027-01-19T09:15:00+05:30',
+  };
+
+  it('reads the new outcome, score and the rescore time in UTC', () => {
+    expect(parseLeadUpdated(update)).toEqual({
+      ok: true,
+      value: {
+        signalId: 'sig_1',
+        outcome: 'warm',
+        score: 0.5,
+        rescoredAt: '2027-01-19T03:45:00.000Z',
+      },
+    });
+  });
+
+  it('refuses an update with no signal id or no usable time', () => {
+    expect(parseLeadUpdated({ ...update, id: '' }).ok).toBe(false);
+    expect(parseLeadUpdated({ ...update, updated_at: 'soon' }).ok).toBe(false);
+    expect(parseLeadUpdated({ ...update, updated_at: undefined }).ok).toBe(false);
+    expect(parseLeadUpdated([]).ok).toBe(false);
+  });
+});
+
+describe('parseLeadErased', () => {
+  it('needs only the signal id', () => {
+    expect(parseLeadErased({ event: 'lead.erased', id: ' sig_9 ' })).toEqual({
+      ok: true,
+      value: { signalId: 'sig_9' },
+    });
+    expect(parseLeadErased({ event: 'lead.erased' }).ok).toBe(false);
+    expect(parseLeadErased('sig_9').ok).toBe(false);
   });
 });
 
