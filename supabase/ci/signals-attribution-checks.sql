@@ -407,6 +407,132 @@ $$;
 RESET ROLE;
 
 -- ------------------------------------------------------------
+-- 077: lead.updated and lead.erased, as the service role sees them.
+-- ------------------------------------------------------------
+DO $$
+DECLARE
+  v_a uuid := current_setting('ci.signals_account_a')::uuid;
+  v_user_a uuid := 'a1000000-0000-4000-8000-000000000001';
+  v_lead jsonb;
+  v_result jsonb;
+  v_contact uuid;
+  v_worked uuid;
+  v_known uuid;
+  v_row contact_signals%ROWTYPE;
+  v_referral jsonb;
+BEGIN
+  -- The outcome and score from lead.qualified are kept.
+  v_lead := signals_receive_lead(
+    v_a, v_user_a, 'sig_ci_rescore', 'Rescored Person', NULL, '+1 555 0177', NULL,
+    '{"source":"closer_signals","signal_id":"sig_ci_rescore"}'::jsonb, 'hot', 0.86
+  );
+  SELECT * INTO v_row FROM contact_signals
+  WHERE account_id = v_a AND signal_id = 'sig_ci_rescore';
+  IF v_row.outcome IS DISTINCT FROM 'hot' OR v_row.score IS DISTINCT FROM 0.860 THEN
+    RAISE EXCEPTION 'lead.qualified did not keep its outcome and score: % %', v_row.outcome, v_row.score;
+  END IF;
+
+  -- A rescore is stored; an older one arriving late is not.
+  v_result := signals_update_lead(v_a, 'sig_ci_rescore', 'warm', 0.64, '2027-01-19T09:00:00Z');
+  IF (v_result ->> 'applied')::boolean IS NOT TRUE
+     OR (v_result ->> 'contact_id')::uuid IS DISTINCT FROM (v_lead ->> 'contact_id')::uuid THEN
+    RAISE EXCEPTION 'lead.updated was not applied: %', v_result;
+  END IF;
+  v_result := signals_update_lead(v_a, 'sig_ci_rescore', 'hot', 0.99, '2027-01-18T09:00:00Z');
+  SELECT * INTO v_row FROM contact_signals
+  WHERE account_id = v_a AND signal_id = 'sig_ci_rescore';
+  IF (v_result ->> 'applied')::boolean OR v_row.outcome <> 'warm' OR v_row.score <> 0.640 THEN
+    RAISE EXCEPTION 'an older rescore rolled the outcome back: % %', v_row.outcome, v_row.score;
+  END IF;
+
+  v_result := signals_update_lead(v_a, 'sig_ci_never_filed', 'warm', 0.5, now());
+  IF (v_result ->> 'found')::boolean OR v_result ->> 'contact_id' IS NOT NULL THEN
+    RAISE EXCEPTION 'lead.updated for an unknown signal found something: %', v_result;
+  END IF;
+
+  -- Erasing a contact the signal created, that nobody worked with,
+  -- deletes it.
+  v_contact := ((v_lead) ->> 'contact_id')::uuid;
+  v_result := signals_erase_lead(v_a, 'sig_ci_rescore');
+  IF v_result ->> 'action' <> 'deleted'
+     OR EXISTS (SELECT 1 FROM contacts WHERE id = v_contact) THEN
+    RAISE EXCEPTION 'an untouched signal contact was not deleted: %', v_result;
+  END IF;
+
+  -- And the same signal cannot bring it back.
+  v_result := signals_receive_lead(
+    v_a, v_user_a, 'sig_ci_rescore', 'Rescored Person', NULL, '+1 555 0177', NULL, NULL
+  );
+  IF (v_result ->> 'erased')::boolean IS NOT TRUE
+     OR EXISTS (SELECT 1 FROM contacts WHERE account_id = v_a AND phone_normalized = '15550177') THEN
+    RAISE EXCEPTION 'an erased signal was filed again: %', v_result;
+  END IF;
+
+  -- A contact the team has worked with is kept, without the post.
+  v_lead := signals_receive_lead(
+    v_a, v_user_a, 'sig_ci_worked', 'Worked Person', NULL, '+1 555 0178', NULL,
+    '{"source":"closer_signals","signal_id":"sig_ci_worked","snippet":"a post"}'::jsonb
+  );
+  v_worked := (v_lead ->> 'contact_id')::uuid;
+  INSERT INTO contact_notes (contact_id, user_id, account_id, note_text)
+  VALUES (v_worked, v_user_a, v_a, 'Called them');
+  v_result := signals_erase_lead(v_a, 'sig_ci_worked');
+  SELECT referral_source INTO v_referral FROM contacts WHERE id = v_worked;
+  IF v_result ->> 'action' <> 'redacted'
+     OR NOT EXISTS (SELECT 1 FROM contacts WHERE id = v_worked)
+     OR v_referral IS NOT NULL THEN
+    RAISE EXCEPTION 'a worked contact was not redacted: % %', v_result, v_referral;
+  END IF;
+  IF (SELECT source_signal_id FROM contacts WHERE id = v_worked) IS DISTINCT FROM 'sig_ci_worked' THEN
+    RAISE EXCEPTION 'erasing removed the source signal id, which attribution needs';
+  END IF;
+
+  -- A contact that existed before the signal is not touched.
+  INSERT INTO contacts (user_id, account_id, phone, name)
+  VALUES (v_user_a, v_a, '+1 555 0179', 'Known Before')
+  RETURNING id INTO v_known;
+  PERFORM signals_receive_lead(
+    v_a, v_user_a, 'sig_ci_known', 'Known Before', NULL, '+1 555 0179', NULL, NULL
+  );
+  v_result := signals_erase_lead(v_a, 'sig_ci_known');
+  IF v_result ->> 'action' <> 'kept'
+     OR NOT EXISTS (SELECT 1 FROM contacts WHERE id = v_known) THEN
+    RAISE EXCEPTION 'erasing changed a contact that existed before the signal: %', v_result;
+  END IF;
+
+  -- A signal never filed is tombstoned all the same.
+  v_result := signals_erase_lead(v_a, 'sig_ci_never_seen');
+  IF v_result ->> 'action' <> 'unknown'
+     OR NOT EXISTS (SELECT 1 FROM erased_signals WHERE account_id = v_a AND signal_id = 'sig_ci_never_seen') THEN
+    RAISE EXCEPTION 'an unknown signal was not recorded as erased: %', v_result;
+  END IF;
+END;
+$$;
+
+-- Members cannot call the 077 functions or read the tombstones.
+SET LOCAL ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM signals_update_lead(gen_random_uuid(), 'forged', 'hot', 1, now());
+    RAISE EXCEPTION 'a member called signals_update_lead';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM signals_erase_lead(gen_random_uuid(), 'forged');
+    RAISE EXCEPTION 'a member called signals_erase_lead';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM erased_signals;
+    RAISE EXCEPTION 'a member read erased_signals';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END;
+$$;
+RESET ROLE;
+
+-- ------------------------------------------------------------
 -- Deleting an account that has signal deals must still work.
 -- ------------------------------------------------------------
 DO $$

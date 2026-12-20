@@ -265,6 +265,12 @@ BEGIN
      OR has_table_privilege('authenticated', 'public.deal_signals', 'INSERT') THEN
     RAISE EXCEPTION 'authenticated can read signals_config or write deal_signals';
   END IF;
+  IF to_regclass('public.erased_signals') IS NULL
+     OR to_regprocedure('public.signals_update_lead(uuid, text, text, numeric, timestamptz)') IS NULL
+     OR to_regprocedure('public.signals_erase_lead(uuid, text)') IS NULL
+     OR to_regprocedure('public.signals_receive_lead(uuid, uuid, text, text, text, text, text, jsonb, text, numeric)') IS NULL THEN
+    RAISE EXCEPTION 'a Closer Signals lead-event object is missing — migration 077 did not apply';
+  END IF;
 
   RAISE NOTICE 'schema verification passed';
 END

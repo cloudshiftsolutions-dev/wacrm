@@ -49,7 +49,10 @@
     "groupGeneral": "General",
     "more": "More",
     "documents": "Documents",
-    "email": "Email"
+    "email": "Email",
+    "signals": "Closer Signals",
+    "signalsHint": "Opens Closer Signals in a new tab",
+    "signalsUnavailable": "Couldn't open Closer Signals. Try again in a moment."
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -2281,7 +2284,8 @@
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys",
-      "email": "Email"
+      "email": "Email",
+      "signals": "Closer Signals"
     },
     "groups": {
       "account": "Your account",
@@ -2721,6 +2725,41 @@
       "saveSuccess": "Mailbox connected",
       "removeFailed": "Couldn't disconnect the mailbox",
       "removeSuccess": "Mailbox disconnected"
+    },
+    "signals": {
+      "title": "Closer Signals",
+      "description": "Closer Signals finds public posts from people who are shopping for what you sell, and sends the good ones here as contacts. Turn it on here, then copy these details into Signals.",
+      "adminOnly": "Only an owner or admin can set up Closer Signals for this account.",
+      "offTitle": "Closer Signals is off",
+      "offBody": "Turning it on creates this account's webhook secret and signing key. Nothing reaches your contacts until you add the details to Closer Signals.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "rotate": "New webhook secret",
+      "webhookTitle": "Webhook URL",
+      "webhookHint": "Signals sends qualified leads to this address.",
+      "issuerTitle": "Issuer",
+      "issuerHint": "Tells Signals which Closer account a sign-in comes from.",
+      "keyTitle": "Public key",
+      "keyHint": "Signals checks sign-ins from Closer against this key. It isn't a secret.",
+      "addressTitle": "Signals address",
+      "addressHint": "Where the sidebar link takes your team.",
+      "addressMissing": "Not set for this deployment. Add <code>SIGNALS_URL</code> to the server environment to show the sidebar link. Leads still arrive without it.",
+      "createdOn": "Turned on {created}.",
+      "rotatedOn": "Turned on {created}. Webhook secret last replaced {rotated}.",
+      "secretTitle": "Copy the webhook secret now",
+      "secretDesc": "Paste it into Closer Signals. You won't see it again. If you lose it, make a new one, and the old one stops working straight away.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+      "done": "Done",
+      "cancel": "Cancel",
+      "offConfirmTitle": "Turn off Closer Signals?",
+      "offConfirmDesc": "New leads stop arriving and the sidebar link goes away. Contacts and deals that came from Signals keep their source, so past revenue still counts. To turn it back on you'll need to copy new details into Signals.",
+      "disabled": "Closer Signals is off",
+      "loadFailed": "Couldn't load the Closer Signals settings",
+      "enableFailed": "Couldn't turn on Closer Signals",
+      "disableFailed": "Couldn't turn off Closer Signals",
+      "networkError": "Network error. Check your connection and try again."
     }
   },
   "SignupPage": {

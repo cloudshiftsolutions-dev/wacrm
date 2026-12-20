@@ -30,6 +30,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
+import { OpenSignalsItem } from "./open-signals-item";
 
 // Per-role chip metadata used in the sidebar's account strip + the
 // Members tab roster. Keeping this near both consumers in a single
@@ -353,6 +354,9 @@ export function Sidebar({
                     </li>
                   );
                 })}
+                {group.labelKey === "groupGrowth" ? (
+                  <OpenSignalsItem collapsed={collapsed} hideOnRail={hideOnRail} />
+                ) : null}
               </ul>
             </div>
           ))}

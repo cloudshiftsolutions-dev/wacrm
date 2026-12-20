@@ -13,7 +13,13 @@
 //
 // `company_id` is always null. A company is a text field on the
 // contact here, not a record; the key is kept so the signals service
-// has one response shape.
+// has one response shape. A signal that was erased is refused with
+// 410, so it is not filed again.
+//
+// `lead.updated` stores a rescore and answers
+// `200 { "contact_id", "updated" }`. `lead.erased` removes what this
+// account holds because of the signal and answers
+// `200 { "contact_id", "action" }` (rules in migration 077).
 //
 // Any other event is acknowledged and ignored, so the sender does not
 // retry something this version does not handle.
@@ -33,10 +39,19 @@ import {
 } from '@/lib/rate-limit';
 import {
   eventName,
+  LEAD_ERASED,
   LEAD_QUALIFIED,
+  LEAD_UPDATED,
+  parseLeadErased,
   parseLeadQualified,
+  parseLeadUpdated,
 } from '@/lib/signals/events';
-import { receiveLead } from '@/lib/signals/inbound';
+import {
+  eraseLead,
+  receiveLead,
+  SignalErasedError,
+  updateLead,
+} from '@/lib/signals/inbound';
 import { isValidSignature, SIGNATURE_HEADER } from '@/lib/signals/signature';
 import { findConnectionById } from '@/lib/signals/store';
 
@@ -83,6 +98,35 @@ export async function POST(
 
     const event = eventName(body);
     if (!event) return refuse(400, "'event' is required");
+
+    if (event === LEAD_UPDATED) {
+      const update = parseLeadUpdated(body);
+      if (!update.ok) return refuse(400, update.message);
+      const outcome = await updateLead(
+        supabaseAdmin(),
+        connection.accountId,
+        update.value
+      );
+      return NextResponse.json({
+        contact_id: outcome.contactId,
+        updated: outcome.applied,
+      });
+    }
+
+    if (event === LEAD_ERASED) {
+      const erased = parseLeadErased(body);
+      if (!erased.ok) return refuse(400, erased.message);
+      const outcome = await eraseLead(
+        supabaseAdmin(),
+        connection.accountId,
+        erased.value
+      );
+      return NextResponse.json({
+        contact_id: outcome.contactId,
+        action: outcome.action,
+      });
+    }
+
     if (event !== LEAD_QUALIFIED) {
       return NextResponse.json({ ignored: true, event });
     }
@@ -90,11 +134,17 @@ export async function POST(
     const lead = parseLeadQualified(body);
     if (!lead.ok) return refuse(400, lead.message);
 
-    const outcome = await receiveLead(
-      supabaseAdmin(),
-      connection.accountId,
-      lead.value
-    );
+    let outcome;
+    try {
+      outcome = await receiveLead(
+        supabaseAdmin(),
+        connection.accountId,
+        lead.value
+      );
+    } catch (err) {
+      if (err instanceof SignalErasedError) return refuse(410, err.message);
+      throw err;
+    }
 
     return NextResponse.json({
       contact_id: outcome.contactId,

@@ -6,16 +6,20 @@ import { generateSigningKeyPair } from '@/lib/signals/token';
 const mocks = vi.hoisted(() => ({
   getCurrentAccount: vi.fn(),
   getSigningKey: vi.fn(),
+  getSignalsStatus: vi.fn(),
 }));
 
 vi.mock('@/lib/auth/account', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/auth/account')>()),
   getCurrentAccount: mocks.getCurrentAccount,
 }));
-vi.mock('@/lib/signals/store', () => ({ getSigningKey: mocks.getSigningKey }));
+vi.mock('@/lib/signals/store', () => ({
+  getSigningKey: mocks.getSigningKey,
+  getSignalsStatus: mocks.getSignalsStatus,
+}));
 
 import { UnauthorizedError } from '@/lib/auth/account';
-import { POST } from './route';
+import { GET, POST } from './route';
 
 const keys = generateSigningKeyPair();
 const accountId = '0b7f6a52-3c1d-4e8a-9f20-5d6c7b8a9e01';
@@ -128,5 +132,35 @@ describe('POST /api/signals/token — Signals not configured', () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(none);
+  });
+});
+
+describe('GET /api/signals/token', () => {
+  it('says Signals can be opened when the deployment and the account are set up', async () => {
+    mocks.getSignalsStatus.mockResolvedValue({ enabled: true });
+
+    const res = await GET();
+
+    expect(await res.json()).toEqual({ configured: true });
+    expect(mocks.getSigningKey).not.toHaveBeenCalled();
+  });
+
+  it('says no when the account has not turned Signals on', async () => {
+    mocks.getSignalsStatus.mockResolvedValue({ enabled: false });
+
+    expect(await (await GET()).json()).toEqual({ configured: false });
+  });
+
+  it('says no without asking the database when the deployment has no SIGNALS_URL', async () => {
+    vi.stubEnv('SIGNALS_URL', '');
+
+    expect(await (await GET()).json()).toEqual({ configured: false });
+    expect(mocks.getSignalsStatus).not.toHaveBeenCalled();
+  });
+
+  it('refuses a visitor who is not signed in', async () => {
+    mocks.getCurrentAccount.mockRejectedValue(new UnauthorizedError());
+
+    expect((await GET()).status).toBe(401);
   });
 });

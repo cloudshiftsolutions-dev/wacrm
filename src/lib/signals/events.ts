@@ -11,6 +11,8 @@
 // ============================================================
 
 export const LEAD_QUALIFIED = 'lead.qualified';
+export const LEAD_UPDATED = 'lead.updated';
+export const LEAD_ERASED = 'lead.erased';
 
 const MAX_ID = 200;
 const MAX_NAME = 200;
@@ -18,6 +20,7 @@ const MAX_EMAIL = 320;
 const MAX_PHONE = 40;
 const MAX_URL = 2048;
 const MAX_TEXT = 2000;
+const MAX_OUTCOME = 40;
 
 export interface LeadQualified {
   /** The signal id. Travels with the contact into its deals. */
@@ -32,6 +35,22 @@ export interface LeadQualified {
   /** The platform the post is on, e.g. `linkedin`. */
   platform: string | null;
   snippet: string | null;
+  /** The qualification outcome, e.g. `hot`. */
+  outcome: string | null;
+  /** The score, 0 to 1. */
+  score: number | null;
+}
+
+export interface LeadUpdated {
+  signalId: string;
+  outcome: string | null;
+  score: number | null;
+  /** When Signals rescored it. Only the newest rescore is kept. */
+  rescoredAt: string;
+}
+
+export interface LeadErased {
+  signalId: string;
 }
 
 export interface AttachSignal {
@@ -50,6 +69,16 @@ function optionalText(value: unknown, max: number): string | null {
   return text ? text.slice(0, max) : null;
 }
 
+function optionalScore(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return value >= 0 && value <= 1 ? value : null;
+}
+
+function signalIdOf(body: Record<string, unknown>): string | null {
+  const signalId = typeof body.id === 'string' ? body.id.trim() : '';
+  return signalId && signalId.length <= MAX_ID ? signalId : null;
+}
+
 /** The `event` name of a body, or null when it has none. */
 export function eventName(body: unknown): string | null {
   if (!isRecord(body)) return null;
@@ -60,8 +89,8 @@ export function parseLeadQualified(body: unknown): Parsed<LeadQualified> {
   if (!isRecord(body)) {
     return { ok: false, message: 'Request body must be a JSON object' };
   }
-  const signalId = typeof body.id === 'string' ? body.id.trim() : '';
-  if (!signalId || signalId.length > MAX_ID) {
+  const signalId = signalIdOf(body);
+  if (!signalId) {
     return { ok: false, message: "'id' is required (the signal id)" };
   }
   const author = typeof body.author === 'string' ? body.author.trim() : '';
@@ -81,8 +110,45 @@ export function parseLeadQualified(body: unknown): Parsed<LeadQualified> {
       url: optionalText(body.url, MAX_URL),
       platform: optionalText(body.source, MAX_NAME),
       snippet: optionalText(body.snippet, MAX_TEXT),
+      outcome: optionalText(body.outcome, MAX_OUTCOME),
+      score: optionalScore(body.score),
     },
   };
+}
+
+export function parseLeadUpdated(body: unknown): Parsed<LeadUpdated> {
+  if (!isRecord(body)) {
+    return { ok: false, message: 'Request body must be a JSON object' };
+  }
+  const signalId = signalIdOf(body);
+  if (!signalId) {
+    return { ok: false, message: "'id' is required (the signal id)" };
+  }
+  const rescoredAt =
+    typeof body.updated_at === 'string' ? Date.parse(body.updated_at) : NaN;
+  if (Number.isNaN(rescoredAt)) {
+    return { ok: false, message: "'updated_at' must be an ISO time" };
+  }
+  return {
+    ok: true,
+    value: {
+      signalId,
+      outcome: optionalText(body.outcome, MAX_OUTCOME),
+      score: optionalScore(body.score),
+      rescoredAt: new Date(rescoredAt).toISOString(),
+    },
+  };
+}
+
+export function parseLeadErased(body: unknown): Parsed<LeadErased> {
+  if (!isRecord(body)) {
+    return { ok: false, message: 'Request body must be a JSON object' };
+  }
+  const signalId = signalIdOf(body);
+  if (!signalId) {
+    return { ok: false, message: "'id' is required (the signal id)" };
+  }
+  return { ok: true, value: { signalId } };
 }
 
 export function parseAttachSignal(body: unknown): Parsed<AttachSignal> {

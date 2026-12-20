@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import erasedFixture from '../../../../../../docs/signals-contract/lead-erased.request.json';
 import leadFixture from '../../../../../../docs/signals-contract/lead-qualified.request.json';
+import updatedFixture from '../../../../../../docs/signals-contract/lead-updated.request.json';
 import { signBody } from '@/lib/signals/signature';
 
 const secret = 'c'.repeat(64);
@@ -10,13 +12,22 @@ const contactId = '0b7f6a52-3c1d-4e8a-9f20-5d6c7b8a9e01';
 const mocks = vi.hoisted(() => ({
   findConnectionById: vi.fn(),
   receiveLead: vi.fn(),
+  updateLead: vi.fn(),
+  eraseLead: vi.fn(),
 }));
 
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({}) }));
 vi.mock('@/lib/signals/store', () => ({
   findConnectionById: mocks.findConnectionById,
 }));
-vi.mock('@/lib/signals/inbound', () => ({ receiveLead: mocks.receiveLead }));
+vi.mock('@/lib/signals/inbound', async (importOriginal) => ({
+  SignalErasedError: (
+    await importOriginal<typeof import('@/lib/signals/inbound')>()
+  ).SignalErasedError,
+  receiveLead: mocks.receiveLead,
+  updateLead: mocks.updateLead,
+  eraseLead: mocks.eraseLead,
+}));
 
 import { POST } from './route';
 
@@ -157,13 +168,24 @@ describe('POST /api/signals/{connectionId}/events — idempotency and bodies', (
   });
 
   it('acknowledges an event it does not handle and files nothing', async () => {
-    const other = JSON.stringify({ event: 'lead.erased', id: 'sig_1' });
+    const other = JSON.stringify({ event: 'lead.archived', id: 'sig_1' });
 
     const res = await send(other);
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ignored: true, event: 'lead.erased' });
+    expect(await res.json()).toEqual({ ignored: true, event: 'lead.archived' });
     expect(mocks.receiveLead).not.toHaveBeenCalled();
+    expect(mocks.updateLead).not.toHaveBeenCalled();
+    expect(mocks.eraseLead).not.toHaveBeenCalled();
+  });
+
+  it('refuses a signal that was erased with 410, so the sender stops', async () => {
+    const { SignalErasedError } = await import('@/lib/signals/inbound');
+    mocks.receiveLead.mockRejectedValue(new SignalErasedError());
+
+    const res = await send(body);
+
+    expect(res.status).toBe(410);
   });
 
   it('refuses a signed body that is not JSON, has no event, or has no signal id', async () => {
@@ -182,5 +204,65 @@ describe('POST /api/signals/{connectionId}/events — idempotency and bodies', (
 
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain('fire');
+  });
+});
+
+describe('POST /api/signals/{connectionId}/events — lead.updated', () => {
+  it('stores the rescore and answers with the contact', async () => {
+    mocks.updateLead.mockResolvedValue({ contactId, applied: true });
+
+    const res = await send(JSON.stringify(updatedFixture));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ contact_id: contactId, updated: true });
+    expect(mocks.updateLead).toHaveBeenCalledWith({}, 'account-1', {
+      signalId: updatedFixture.id,
+      outcome: 'warm',
+      score: 0.64,
+      rescoredAt: '2027-01-19T09:15:00.000Z',
+    });
+    expect(mocks.receiveLead).not.toHaveBeenCalled();
+  });
+
+  it('answers a signal this account never filed with no contact', async () => {
+    mocks.updateLead.mockResolvedValue({ contactId: null, applied: false });
+
+    const res = await send(JSON.stringify(updatedFixture));
+
+    expect(await res.json()).toEqual({ contact_id: null, updated: false });
+  });
+
+  it('refuses an update with no rescore time', async () => {
+    const res = await send(
+      JSON.stringify({ ...updatedFixture, updated_at: undefined })
+    );
+
+    expect(res.status).toBe(400);
+    expect(mocks.updateLead).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/signals/{connectionId}/events — lead.erased', () => {
+  it('erases and says what it did', async () => {
+    mocks.eraseLead.mockResolvedValue({ contactId, action: 'redacted' });
+
+    const res = await send(JSON.stringify(erasedFixture));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      contact_id: contactId,
+      action: 'redacted',
+    });
+    expect(mocks.eraseLead).toHaveBeenCalledWith({}, 'account-1', {
+      signalId: erasedFixture.id,
+    });
+  });
+
+  it('answers 500 when erasing fails, so the sender retries', async () => {
+    mocks.eraseLead.mockRejectedValue(new Error('locked'));
+
+    const res = await send(JSON.stringify(erasedFixture));
+
+    expect(res.status).toBe(500);
   });
 });

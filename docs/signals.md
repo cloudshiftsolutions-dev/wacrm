@@ -11,23 +11,27 @@ as it did before. Nothing here throws when it is not configured.
 
 ## Turning it on
 
-There is no settings screen yet. An owner or admin calls the dashboard
-route with their session:
+An owner or admin opens **Settings → Closer Signals** and clicks
+**Turn on**. The screen shows what to copy into Closer Signals:
+
+| Field          | Use in Closer Signals                                  |
+| -------------- | ------------------------------------------------------ |
+| Webhook URL    | Where Signals sends this account's events              |
+| Webhook secret | The HMAC key. **Shown once.** Make a new one to rotate |
+| Issuer         | The tenant's issuer (`iss` of this account's tokens)   |
+| Public key     | The key that verifies those tokens                     |
+
+**Turn off** stops new events and hides the sidebar link. Contacts and
+deals keep the signal they came from.
+
+The screen calls the dashboard route, which can also be used directly
+with an admin's session:
 
 ```
 POST /api/account/signals      → turn on, or rotate the webhook secret
 GET  /api/account/signals      → status (never the secret)
 DELETE /api/account/signals    → turn off
 ```
-
-`POST` answers once with everything Signals needs for this account:
-
-| Field           | Use in Closer Signals                                  |
-| --------------- | ------------------------------------------------------ |
-| `webhookPath`   | The tenant's webhook URL is `<closer-url>` + this path |
-| `webhookSecret` | The HMAC key. **Shown once.** `POST` again to rotate   |
-| `issuer`        | The tenant's issuer (`iss` of this account's tokens)   |
-| `publicKey`     | The key that verifies those tokens                     |
 
 Set `SIGNALS_URL` on the deployment to the address of Closer Signals.
 Without it nobody can open Signals from Closer; the inbound routes and
@@ -51,8 +55,33 @@ body, keyed by the account's webhook secret.
   changed and keeps its own source. The signal is recorded as
   **influenced**, on the contact and on its open deals.
 - **The same signal again** — the same answer, and nothing is written.
-- **Any other event** (`lead.updated`, `lead.erased`) — answered with
-  `200 { "ignored": true }`. Not handled yet.
+- **A signal that was erased** — `410`. It is never filed again.
+
+The `outcome` and `score` are kept on the signal's `contact_signals` row.
+
+`lead.updated` (a rescore) answers `200 { "contact_id", "updated" }`.
+It replaces the outcome and score when its `updated_at` is newer than
+the rescore already stored, so events that arrive out of order cannot
+roll it back. A signal this account never filed answers
+`{ "contact_id": null, "updated": false }`.
+
+`lead.erased` (the person asked to be erased, or the post is gone)
+answers `200 { "contact_id", "action" }`:
+
+| `action`   | When                                                                          | What happens                                            |
+| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `deleted`  | The signal created the contact and nobody has worked with it                  | The contact is deleted                                  |
+| `redacted` | The signal created the contact and it has a conversation, deal, note or email | The post's link and text are removed; the contact stays |
+| `kept`     | The contact existed before the signal                                         | Nothing changes                                         |
+| `unknown`  | This account never filed the signal                                           | Nothing to change                                       |
+
+Either way the signal id is recorded in `erased_signals`, so a late or
+repeated `lead.qualified` for it is refused. The signal id itself stays
+on deals: it is an opaque id, and revenue already counted against it
+stays countable. Once the team has worked with a contact, the account's
+own retention applies to it.
+
+Any other event is answered with `200 { "ignored": true }`.
 
 `company_id` is always `null`: a company is a text field on the contact
 in Closer, not a record of its own.
@@ -119,6 +148,14 @@ five-minute JWT signed with the account's Ed25519 key:
 | `email`, `name` | When known                                   |
 
 When Signals is not set up the answer is `{ "configured": false }`.
+`GET` on the same route answers only `{ "configured": boolean }` and
+signs nothing; the sidebar uses it to decide whether to show the
+**Closer Signals** link.
+
+The link opens `<SIGNALS_URL>/open#token=<token>` in a new tab. The
+token is in the fragment, which browsers never send to a server, so it
+stays out of access logs and `Referer` headers. The Signals page reads
+it from `location.hash` and sends it as `Authorization: Bearer`.
 
 ## The attribution rules
 
@@ -136,6 +173,8 @@ alike, and a rule in one of those would be skipped by the others.
    functions can.
 5. **A deleted deal leaves a row** in `deleted_deal_signals`, which the
    pull reports once as `deleted: true`.
+6. **An erased signal stays erased.** `erased_signals` refuses it for
+   good (migration `077_signals_lead_events.sql`).
 
 `supabase/ci/signals-attribution-checks.sql` runs every one of these
 against a real database in CI. Change a rule and its check together:
