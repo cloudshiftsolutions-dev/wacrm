@@ -735,7 +735,10 @@
         "cameFrom": "유입 경로:",
         "ad": "광고",
         "post": "게시물",
-        "other": "추천"
+        "other": "추천",
+        "signalPost": "{platform} 게시물",
+        "postedOn": "{date}에 게시됨",
+        "authorProfile": "작성자 프로필"
       },
       "name": "이름",
       "phone": "전화번호",
