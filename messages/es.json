@@ -735,7 +735,10 @@
         "cameFrom": "Llegó desde:",
         "ad": "Anuncio",
         "post": "Publicación",
-        "other": "Referencia"
+        "other": "Referencia",
+        "signalPost": "Publicación de {platform}",
+        "postedOn": "Publicado el {date}",
+        "authorProfile": "Perfil del autor"
       },
       "name": "Nombre",
       "phone": "Teléfono",

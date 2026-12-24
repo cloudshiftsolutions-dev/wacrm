@@ -20,6 +20,7 @@ const MAX_EMAIL = 320;
 const MAX_PHONE = 40;
 const MAX_URL = 2048;
 const MAX_TEXT = 2000;
+const MAX_TITLE = 300;
 const MAX_OUTCOME = 40;
 
 export interface LeadQualified {
@@ -32,6 +33,12 @@ export interface LeadQualified {
   company: string | null;
   /** Where the post is, for whoever opens the contact. */
   url: string | null;
+  /** The author's public profile, where a rep can reach them. */
+  authorUrl: string | null;
+  /** The post's title or first line. */
+  title: string | null;
+  /** When the post was published, as an ISO time. */
+  postedAt: string | null;
   /** The platform the post is on, e.g. `linkedin`. */
   platform: string | null;
   snippet: string | null;
@@ -67,6 +74,23 @@ function optionalText(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
   const text = value.trim();
   return text ? text.slice(0, max) : null;
+}
+
+function optionalHttpUrl(value: unknown): string | null {
+  const text = optionalText(value, MAX_URL);
+  if (!text) return null;
+  try {
+    const url = new URL(text);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function optionalTime(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? null : new Date(time).toISOString();
 }
 
 function optionalScore(value: unknown): number | null {
@@ -108,6 +132,9 @@ export function parseLeadQualified(body: unknown): Parsed<LeadQualified> {
       phone: optionalText(extracted.phone, MAX_PHONE),
       company: optionalText(extracted.company, MAX_NAME),
       url: optionalText(body.url, MAX_URL),
+      authorUrl: optionalHttpUrl(body.author_url),
+      title: optionalText(body.title, MAX_TITLE),
+      postedAt: optionalTime(body.published_at),
       platform: optionalText(body.source, MAX_NAME),
       snippet: optionalText(body.snippet, MAX_TEXT),
       outcome: optionalText(body.outcome, MAX_OUTCOME),
@@ -179,6 +206,9 @@ export function referralOf(lead: LeadQualified): Record<string, string> {
   };
   if (lead.platform) referral.platform = lead.platform;
   if (lead.url) referral.url = lead.url;
+  if (lead.authorUrl) referral.author_url = lead.authorUrl;
+  if (lead.title) referral.title = lead.title;
+  if (lead.postedAt) referral.posted_at = lead.postedAt;
   if (lead.snippet) referral.snippet = lead.snippet;
   return referral;
 }

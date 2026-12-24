@@ -15,6 +15,9 @@ const lead = {
   author: '  Priya Raman ',
   source: 'linkedin',
   url: 'https://example.test/post',
+  author_url: 'https://www.linkedin.com/in/priya-raman/',
+  title: ' Replacing our CRM ',
+  published_at: '2026-12-17T16:28:32Z',
   snippet: 'We are replacing our CRM.',
   score: 0.9,
   extracted: {
@@ -36,12 +39,25 @@ describe('parseLeadQualified', () => {
         phone: '+91 98765 43210',
         company: 'Northwind',
         url: 'https://example.test/post',
+        authorUrl: 'https://www.linkedin.com/in/priya-raman/',
+        title: 'Replacing our CRM',
+        postedAt: '2026-12-17T16:28:32.000Z',
         platform: 'linkedin',
         snippet: 'We are replacing our CRM.',
         outcome: null,
         score: 0.9,
       },
     });
+  });
+
+  it('drops a profile link that is not a web address and a time it cannot read', () => {
+    const parsed = parseLeadQualified({
+      ...lead,
+      author_url: 'javascript:alert(1)',
+      published_at: 'yesterday',
+    });
+
+    expect(parsed.ok && parsed.value).toMatchObject({ authorUrl: null, postedAt: null });
   });
 
   it('keeps a score only when it is between 0 and 1', () => {
@@ -177,6 +193,9 @@ describe('referralOf', () => {
       signal_id: 'sig_1',
       platform: 'linkedin',
       url: 'https://example.test/post',
+      author_url: 'https://www.linkedin.com/in/priya-raman/',
+      title: 'Replacing our CRM',
+      posted_at: '2026-12-17T16:28:32.000Z',
       snippet: 'We are replacing our CRM.',
     });
     expect(referralOf(bare.value)).toEqual({

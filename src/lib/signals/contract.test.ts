@@ -38,7 +38,10 @@ describe('the Closer Signals contract fixtures', () => {
         email: 'priya.raman@northwind.example',
         phone: '+91 98765 43210',
         company: 'Northwind Traders',
-        url: 'https://www.linkedin.com/posts/example-activity-7300000000000000000',
+        url: 'https://www.linkedin.com/posts/priya-raman-4a1b2c_crm-activity-7300000000000000000-AbCd',
+        authorUrl: 'https://www.linkedin.com/in/priya-raman-4a1b2c/',
+        title: 'Replacing our CRM this quarter',
+        postedAt: '2027-01-12T08:30:00.000Z',
         platform: 'linkedin',
         snippet:
           'We are replacing our CRM this quarter. Who has done this well?',

@@ -11,6 +11,12 @@ export interface ContactReferralSource {
   video_url?: string
   thumbnail_url?: string
   ctwa_clid?: string
+  /** A Closer Signals lead: the platform the post is on, e.g. `linkedin`. */
+  platform?: string
+  /** A Closer Signals lead: the author's public profile. */
+  author_url?: string
+  /** A Closer Signals lead: when the post was published. */
+  posted_at?: string
 }
 
 type ReferralField = keyof ContactReferralSource
@@ -22,6 +28,8 @@ const TEXT_FIELD_LIMITS: Partial<Record<ReferralField, number>> = {
   body: 2000,
   media_type: 32,
   ctwa_clid: 512,
+  platform: 32,
+  posted_at: 40,
 }
 
 const URL_FIELDS: ReferralField[] = [
@@ -29,6 +37,7 @@ const URL_FIELDS: ReferralField[] = [
   'image_url',
   'video_url',
   'thumbnail_url',
+  'author_url',
 ]
 
 const MAX_URL_LENGTH = 2048
@@ -53,9 +62,27 @@ function boundedText(value: unknown, maxLength: number): string | null {
   return Array.from(trimmed).slice(0, maxLength).join('')
 }
 
+/**
+ * Closer Signals stores its own shape (see `referralOf` in
+ * lib/signals/events.ts). Read it in the shape every other source uses.
+ */
+function fromSignals(input: Record<string, unknown>): Record<string, unknown> {
+  return {
+    source_type: 'signal',
+    source_id: input.signal_id,
+    source_url: input.url,
+    headline: input.title,
+    body: input.snippet,
+    platform: input.platform,
+    author_url: input.author_url,
+    posted_at: input.posted_at,
+  }
+}
+
 export function parseReferral(raw: unknown): ContactReferralSource | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const input = raw as Record<string, unknown>
+  const given = raw as Record<string, unknown>
+  const input = given.source === 'closer_signals' ? fromSignals(given) : given
   const referral: ContactReferralSource = {}
 
   for (const [field, limit] of Object.entries(TEXT_FIELD_LIMITS)) {
@@ -64,6 +91,7 @@ export function parseReferral(raw: unknown): ContactReferralSource | null {
   }
   if (referral.source_type) referral.source_type = referral.source_type.toLowerCase()
   if (referral.media_type) referral.media_type = referral.media_type.toLowerCase()
+  if (referral.platform) referral.platform = referral.platform.toLowerCase()
 
   for (const field of URL_FIELDS) {
     const url = safeReferralUrl(input[field])

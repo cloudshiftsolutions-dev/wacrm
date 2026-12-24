@@ -735,7 +735,10 @@
         "cameFrom": "Came from:",
         "ad": "Ad",
         "post": "Post",
-        "other": "Referral"
+        "other": "Referral",
+        "signalPost": "{platform} post",
+        "postedOn": "Posted {date}",
+        "authorProfile": "Author's profile"
       },
       "name": "Name",
       "phone": "Phone",

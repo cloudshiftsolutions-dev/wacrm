@@ -38,6 +38,43 @@ describe('ContactReferralSourceLine', () => {
     expect(html).not.toContain('javascript:')
   })
 
+  it('shows a Closer Signals lead: the post, when it was posted and the author', () => {
+    const html = render({
+      source: 'closer_signals',
+      signal_id: 'sig_1',
+      platform: 'linkedin',
+      url: 'https://www.linkedin.com/posts/izharullah-umari-28592526b_erp-activity-1',
+      author_url: 'https://www.linkedin.com/in/izharullah-umari-28592526b/',
+      title: 'Software for a dry fruits trading business',
+      posted_at: '2026-12-17T16:28:32.821Z',
+      snippet: 'We need an ERP for our dry fruits trading business in Lahore.',
+    })
+
+    expect(html).toContain('LinkedIn post')
+    expect(html).toContain('href="https://www.linkedin.com/posts/izharullah-umari-28592526b_erp-activity-1"')
+    expect(html).toContain('Posted Dec 17, 2026')
+    expect(html).toContain('href="https://www.linkedin.com/in/izharullah-umari-28592526b/"')
+    expect(html).toContain('Author&#x27;s profile')
+    expect(html).toContain('Software for a dry fruits trading business')
+    expect(html).toContain('We need an ERP for our dry fruits trading business in Lahore.')
+  })
+
+  it('shows a lead filed before Signals sent the author, from what it has', () => {
+    const html = render({
+      source: 'closer_signals',
+      signal_id: 'sig_2',
+      platform: 'linkedin',
+      url: 'https://www.linkedin.com/posts/a_b-activity-1',
+      snippet: 'Looking for a developer.',
+      author_url: 'javascript:alert(1)',
+    })
+
+    expect(html).toContain('LinkedIn post')
+    expect(html).toContain('Looking for a developer.')
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('profile')
+  })
+
   it('renders nothing for a contact without a referral', () => {
     expect(render(null, null)).toBe('')
   })
