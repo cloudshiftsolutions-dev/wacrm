@@ -17,16 +17,24 @@ interface UsageResponse {
     prompt_tokens: number;
     completion_tokens: number;
     total_tokens: number;
+    cost_inr: number;
+  };
+  pricing: {
+    usd_to_inr: number;
+    buffer: number;
+    model: string | null;
+    inr_per_mtok: { in: number; out: number };
   };
   by_mode: {
-    auto_reply: { calls: number; tokens: number };
-    draft: { calls: number; tokens: number };
+    auto_reply: { calls: number; tokens: number; cost_inr: number };
+    draft: { calls: number; tokens: number; cost_inr: number };
   };
   by_model: {
     model: string;
     provider: string;
     calls: number;
     tokens: number;
+    cost_inr: number;
   }[];
   daily: { date: string; tokens: number; calls: number }[];
 }
@@ -86,6 +94,12 @@ export function AiUsageCard() {
   if (profileLoading || !canView) return null;
 
   const nf = new Intl.NumberFormat(locale);
+  const inr = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const hasSpend = (data?.totals.total_tokens ?? 0) > 0;
   const daily = data?.daily ?? [];
   const peak = Math.max(1, ...daily.map((d) => d.tokens));
@@ -144,23 +158,24 @@ export function AiUsageCard() {
 
   const avg = data.totals.calls > 0 ? Math.round(data.totals.total_tokens / data.totals.calls) : 0;
   const cells: [string, string, string][] = [
+    [t('cost'), inr.format(data.totals.cost_inr), t('costHint')],
     [t('totalTokens'), nf.format(data.totals.total_tokens), t('window', { days: data.window_days })],
     [t('llmCalls'), nf.format(data.totals.calls), t('avgTokens', { count: nf.format(avg) })],
     [
       t('autoReply'),
       nf.format(data.by_mode.auto_reply.tokens),
-      t('callsCount', { count: data.by_mode.auto_reply.calls }),
+      `${t('callsCount', { count: data.by_mode.auto_reply.calls })} · ${inr.format(data.by_mode.auto_reply.cost_inr)}`,
     ],
     [
       t('drafts'),
       nf.format(data.by_mode.draft.tokens),
-      t('callsCount', { count: data.by_mode.draft.calls }),
+      `${t('callsCount', { count: data.by_mode.draft.calls })} · ${inr.format(data.by_mode.draft.cost_inr)}`,
     ],
   ];
 
   return (
     <div className="pb-10">
-      <div className="grid grid-cols-2 border-b border-border md:grid-cols-4">
+      <div className="grid grid-cols-2 border-b border-border md:grid-cols-5">
         {cells.map(([label, value, sub], i) => (
           <div
             key={label}
@@ -168,7 +183,7 @@ export function AiUsageCard() {
               'min-w-0 px-4 py-[18px] sm:px-6 lg:px-8',
               i % 2 === 1 && 'border-l border-border',
               i >= 2 && 'border-t border-border md:border-t-0',
-              i === 2 && 'md:border-l',
+              i > 0 && i % 2 === 0 && 'md:border-l',
             )}
           >
             <p className="truncate text-[13px] text-muted-foreground">{label}</p>
@@ -225,7 +240,8 @@ export function AiUsageCard() {
               <div className="mb-1.5 flex justify-between gap-3 text-[13px]">
                 <span className="min-w-0 truncate font-mono text-foreground">{m.model}</span>
                 <span className="shrink-0 text-muted-foreground tabular-nums">
-                  {t('modelCalls', { tokens: formatCompactNumber(m.tokens), count: m.calls })}
+                  {t('modelCalls', { tokens: formatCompactNumber(m.tokens), count: m.calls })} ·{' '}
+                  {inr.format(m.cost_inr)}
                 </span>
               </div>
               <div className="h-1 rounded-full bg-muted">
@@ -239,7 +255,15 @@ export function AiUsageCard() {
               </div>
             </div>
           ))}
-          <p className="mt-5 text-[13px] text-muted-foreground">{t('countsOnly')}</p>
+          <p className="mt-5 text-[13px] text-muted-foreground">
+            {t('pricedAt', {
+              in: inr.format(data.pricing.inr_per_mtok.in),
+              out: inr.format(data.pricing.inr_per_mtok.out),
+              rate: data.pricing.usd_to_inr,
+              buffer: Math.round(data.pricing.buffer * 100),
+            })}
+          </p>
+          <p className="mt-2 text-[13px] text-muted-foreground">{t('countsOnly')}</p>
           {data.truncated ? (
             <p className="mt-2 text-xs text-muted-foreground">{t('partialWindow')}</p>
           ) : null}
