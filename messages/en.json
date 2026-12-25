@@ -2933,7 +2933,10 @@
       "countsOnly": "We only store the counts, never the messages",
       "lastBarToday": "The latest day is highlighted",
       "emptyTitle": "No AI usage in the last {days} days",
-      "windowShort": "{days} days"
+      "windowShort": "{days} days",
+      "cost": "Estimated cost",
+      "costHint": "In rupees, estimated",
+      "pricedAt": "Priced at {in} per million tokens in and {out} per million out: the OpenRouter price at ₹{rate} to the dollar, plus {buffer}% for exchange rates and retries. Your provider's bill may differ."
     },
     "tabKnowledge": "Knowledge",
     "status": {

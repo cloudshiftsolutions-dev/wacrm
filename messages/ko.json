@@ -2933,7 +2933,10 @@
       "countsOnly": "횟수만 저장하며 메시지는 저장하지 않습니다",
       "lastBarToday": "가장 최근 날짜가 강조 표시됩니다",
       "emptyTitle": "지난 {days}일 동안 AI 사용 없음",
-      "windowShort": "{days}일"
+      "windowShort": "{days}일",
+      "cost": "예상 비용",
+      "costHint": "루피 기준 추정치",
+      "pricedAt": "입력 토큰 100만 개당 {in}, 출력 100만 개당 {out}로 계산합니다. OpenRouter 가격에 1달러당 ₹{rate} 환율을 적용하고 환율 변동과 재시도를 위해 {buffer}%를 더했습니다. 실제 청구액은 다를 수 있습니다."
     },
     "tabKnowledge": "지식",
     "status": {

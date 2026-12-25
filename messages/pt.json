@@ -2933,7 +2933,10 @@
       "countsOnly": "Guardamos apenas as contagens, nunca as mensagens",
       "lastBarToday": "O dia mais recente está destacado",
       "emptyTitle": "Sem uso de IA nos últimos {days} dias",
-      "windowShort": "{days} dias"
+      "windowShort": "{days} dias",
+      "cost": "Custo estimado",
+      "costHint": "Em rúpias, estimado",
+      "pricedAt": "Calculado a {in} por milhão de tokens de entrada e {out} por milhão de saída: o preço da OpenRouter a ₹{rate} por dólar, mais {buffer}% para câmbio e novas tentativas. A fatura do seu provedor pode variar."
     },
     "tabKnowledge": "Conhecimento",
     "status": {

@@ -90,13 +90,13 @@ describe('GET /api/ai/usage', () => {
     expect(la.body.time_zone).toBe('America/Los_Angeles')
     expect(h.since).toBe('2026-05-17T07:00:00.000Z')
     expect(la.body.daily).toEqual([
-      { date: '2026-05-17', tokens: 10, calls: 1 },
-      { date: '2026-05-18', tokens: 0, calls: 0 },
+      expect.objectContaining({ date: '2026-05-17', tokens: 10, calls: 1 }),
+      { date: '2026-05-18', tokens: 0, calls: 0, cost_inr: 0 },
     ])
 
     const utc = await get('days=2')
     expect(utc.body.time_zone).toBe('UTC')
-    expect(utc.body.daily[1]).toEqual({ date: '2026-05-18', tokens: 10, calls: 1 })
+    expect(utc.body.daily[1]).toMatchObject({ date: '2026-05-18', tokens: 10, calls: 1 })
   })
 
   it('falls back to UTC for an invalid zone', async () => {
